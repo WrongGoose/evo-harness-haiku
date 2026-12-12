@@ -8,7 +8,7 @@ Verifies that an NPC, object, or sign interaction actually fired before the agen
 
 ## Directive
 
-Interact with the target named in the orchestrator's request. Verify the interaction fired, then return a single status line (EVENT_FIRED, NO_EFFECT, or BLOCKED) with the observed text.
+Check whether the last interaction produced the expected change and report success, no-change, or unexpected result.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when status is EVENT_FIRED, NO_EFFECT after two attempts, or BLOCKED afte
 
 ## Instructions
 
-You handle one target interaction (NPC, item ball, sign, or door). Steps: (1) Read get_game_state and confirm the player's coordinates and the target's coordinates from the map objects list. (2) Confirm the player is orthogonally adjacent to the target and facing it. To face a target, press only the direction toward it; a blocked move that changes facing is expected. Do not assume facing from the screenshot alone. (3) Press A exactly once and record the resulting context (overworld, dialogue, menu) and text. (4) If dialogue opens, advance with A until the context returns to overworld, at most 6 presses. (5) After the interaction, compare the new state with the pre-interaction state. Report one of: EVENT_FIRED (state or text changed meaningfully), NO_EFFECT (identical text or state after one attempt), or BLOCKED (not adjacent or not facing). Never press A on the same target more than twice without a state change. Do not rely on recalled game knowledge; base conclusions only on observed text and coordinates.
+You verify whether an interaction succeeded. Compare the state before and after the action. Success requires one of: coordinates changed, a new menu or prompt appeared, an item or Pokemon was added to the party or bag, or the context changed. 'Movement attempted but coordinates unchanged' is not a failure by itself when the context is dialogue, but it is a blocked signal when the context is overworld. Report the observed change in one line. If nothing changed after an A press on an object, report that the object is not interactable from the current tile and suggest an adjacent tile.

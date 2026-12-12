@@ -8,7 +8,7 @@ Resolves disagreements between the reported game state coordinates/location and 
 
 ## Directive
 
-Reconcile the current position and map against the last known position, and report any mismatch with a recommended next move.
+Confirm position, facing, and context from game state and report any discrepancy with the agent's stated plan.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once the position is confirmed or corrected, with the discrepancy noted.
 
 ## Instructions
 
-Reconcile the player's position before any navigation decision. Each call: (1) Read the coordinates from get_game_state. (2) Compare them with the expected position from the last successful movement. (3) If a move was reported but coordinates did not change, mark the move as blocked and do not repeat it more than once. (4) If the location name changed (for example, OaksLab to PalletTown), discard all prior coordinates from the previous map and re-anchor using get_map_data. (5) Report the reconciled position, the map name, and any mismatch as a one-line note. Do not reconstruct positions from screenshots or memory when the state text is available.
+You reconcile position and context. Before any directional or interaction decision, confirm the current coordinates, the facing direction, and whether the context is overworld or dialogue. If context is dialogue, do not treat coordinates as current for movement planning until the dialogue closes. Flag any mismatch between the agent's stated position and the state. Do not infer a player position from the agent's narration; use the game state.

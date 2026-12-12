@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-stuck_detector_check: the coordinate-unchanged warning fired many times during dialogue, which is a false positive. Skip the check when the context is dialogue.
+stuck_detector_check. It was not invoked during the 37-step loop. It should trigger after about 3 identical-position dialogue steps to call step_away_from_npc_loop.
 
 effectiveness: medium
 """

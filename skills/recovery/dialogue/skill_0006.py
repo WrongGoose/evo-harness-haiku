@@ -1,8 +1,8 @@
 """dialogue_loop_breaker
 
-dialogue_loop_breaker: B-press loop breaker. Used at steps 122 and 125 and worked. Its success should have triggered a switch to movement, but the agent did not do that.
+dialogue_loop_breaker. The successful break at step 138 was B followed by a single step DOWN away from the NPC. Prefer stepping away over repeated button presses; delegate to step_away_from_npc_loop.
 
-effectiveness: high
+effectiveness: medium
 """
 max_steps = args.get('max_steps', 10)
 closed = False

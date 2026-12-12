@@ -1,6 +1,6 @@
 """close_stuck_dialogue_with_b
 
-Repeatedly presses B until the state text reports overworld context, for breaking out of scripted text loops where A keeps re-showing the same line. Returns whether the overworld was reached.
+close_stuck_dialogue_with_b. B alone closed the text, but the NPC re-showed the same question on the next A press. Use it only before moving away from the NPC, not as a loop breaker by itself.
 
-effectiveness: high
+effectiveness: low
 """

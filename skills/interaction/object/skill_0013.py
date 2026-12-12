@@ -1,6 +1,6 @@
 """interact_with_adjacent_object
 
-From the overworld, turns to face a direction (a blocked move only turns the player), presses A once, and reports the resulting state. Use it to talk to NPCs or inspect Poke Balls once the player is adjacent. Call close_stuck_dialogue_with_b first if a dialogue box is open.
+interact_with_adjacent_object. Worked on the Charmander ball from (6,4) facing UP after the movement preview showed the ball blocks movement. Stand orthogonally adjacent and press the direction toward the object, then A.
 
-effectiveness: medium
+effectiveness: high
 """
