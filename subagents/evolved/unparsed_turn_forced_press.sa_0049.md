@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed-turn forced press: send direct press_buttons along the current route until coords change, up to 5 turns, then return control.
+After 3 stalled or unparsed turns, override with a direct press_buttons and check that the coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Lower the trigger threshold: fire after 3 unparsed or repr-leaked turns in the overworld rather than a longer run. Once fired, send exactly one press_buttons per turn for up to 5 turns, using the next tile along the current route. Do not attempt tool_calls until coords have changed at least once. If the agent is on a route with a low-HP party member, prioritize the direction toward the nearest Pokemon Center or the gate, and do not stop to re-plan.
+Fire when 3 or more consecutive turns show the same coordinates or an unparsed response. Replace the pending tool_calls with a single press_buttons in the direction of the objective, or of the nearest non-grass walkable tile if HP is below 25%. Do not skip this trigger if the agent's reasoning says it will 'act now' without an action; that is a stall signature.

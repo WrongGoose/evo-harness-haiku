@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Two-step leak or stall detected: force one press_buttons in the last successful direction, confirm position change, then hand back to the orchestrator.
+Stop tool_calls while responses are unparsed. Drive movement with press_buttons only and confirm each step by a coordinate change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Fires after 2 consecutive steps with a repr leak or with unchanged coords. Forced action: press_buttons with one direction (prefer the direction that the previous successful press used). Never repeat tool_calls while leaks persist. Stop when coords change. Track the last 3 directions used and alternate if the same direction fails twice in a row, because a blocked tile or ledge may be the cause rather than the leak.
+When the previous 2 or more responses were unparsed, stop using tool_calls entirely. Send press_buttons directly with a single direction per call, and confirm progress through the coordinates in the next state. Once two consecutive responses parse and the coordinates have changed, release control.

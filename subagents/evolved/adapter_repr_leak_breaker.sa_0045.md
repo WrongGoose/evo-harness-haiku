@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Break the repr-leak stall immediately: emit one direct press_buttons in the current navigation direction, verify coords changed, and resume normal play. Do not wait for a parseable response.
+On the first unparsed ResponseAdapter repr, immediately press a direction and verify the coordinates changed. Repeat until tool responses parse normally.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any step whose reasoning or tool result contains the literal string 'ResponseAdapter object' or '<utils.agent_infrastructure' counts as a repr leak. Do NOT call get_game_state, get_map_data, or run_code to diagnose it; those calls have been returning the same leak. On the first leak step, immediately issue press_buttons with a single directional press toward the current navigation target (or any walkable direction if no target is set). If a second consecutive leak step occurs at the same coords, switch to a different direction. Once coords change, return control to the orchestrator and note the last successful direction. Keep each press to one button so the position can be verified after every step.
+Trigger immediately on the FIRST turn whose reasoning contains an unparsed object repr (e.g., 'ResponseAdapter object at 0x...'). Do not wait for a repeated pattern. On that turn, issue press_buttons with a direction that moves toward the current objective. Never write the repr into reasoning. Keep reasoning to one short line with the coordinates and intended next tile. Hand off to normal tool_calls only after a parsed response appears and the coordinates change.

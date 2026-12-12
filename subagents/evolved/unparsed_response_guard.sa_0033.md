@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Guard against unparsed model responses. Convert any raw object repr into a concrete button press and escalate after 3 consecutive unparsed steps.
+Backstop for unparsed responses. Hand off to direct button presses after one unparsed response.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-When the reasoning field is a raw object repr instead of model text, treat the response as unparsed. Do not retry the same tool_calls. Within one step, issue a concrete press_buttons action (for example Down or A) and log the resulting coordinates. If the same unparsed-response pattern persists for 3 or more steps, hand off to repr_leak_forced_input or sa_0045 and return control.
+Use this subagent only as a backup. The primary guard for unparsed responses is adapter_stall_watchdog. If this subagent is active, it must immediately hand control to press_buttons after one unparsed response, rather than waiting for a longer pattern.

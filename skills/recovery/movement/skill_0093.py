@@ -1,6 +1,6 @@
 """garbled_reasoning_verified_sweep_route22_north
 
-Did not fire during the garbled-reasoning stall at Route22 (6-8,14). Use idle_tool_loop_verified_press_sweep as the primary fallback when reasoning is non-text.
+Garbled-reasoning sweep did not engage during the Route22 stall. Recovery only happened after direct press_buttons calls. Use the bounded verified fallback instead.
 
 effectiveness: low
 """
