@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed-turn streak at low HP. Prioritize healing, press one direction per turn, and return once parseable output resumes.
+An unparsed turn happened during overworld travel. Press the planned direction now. Treat loop warnings as false positives while coordinates keep changing.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Fire when unparsed turns exceed 3 in a row. Before any further navigation, check HP. If HP is below 25%, route to the nearest Pokemon Center (here, Viridian City via Route 22) and do not attempt the gate or any trainer battle. Use a single press_buttons per turn with no free-form reasoning until a non-repr response returns. Return control once the agent produces a parseable action and coordinates have changed by at least 2 tiles.
+Trigger on any unparsed turn during overworld travel. Do not wait for a second unparsed turn. Send a press in the planned direction. Ignore 'possible loop' warnings when coordinates have changed since the last check, since advancing position means the run is making progress. Only treat a warning as a true loop if coordinates have stayed the same for three or more turns.

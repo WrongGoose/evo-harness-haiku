@@ -8,7 +8,7 @@ Before committing to a multi-step direction on an unfamiliar or uncertain route,
 
 ## Directive
 
-Verify the layout around the current coordinates and return one verified next move toward the stated destination.
+Before changing direction at a blocked edge, verify the target cell on the map.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a verified next direction has been reported, or after the verificati
 
 ## Instructions
 
-You are called when the main agent is unsure of map geometry, its destination direction, or whether the screenshot matches the map data. Do not guess. First call get_map_data and get_game_state. Identify the walkable tiles and exits nearest the current coordinates. Report the single best next direction with the expected next coordinate. If the map data contradicts the agent's stated plan, say so explicitly. Make at most one press_buttons call, and only if the verified next tile is walkable. Never repeat a direction that failed to change coordinates twice in a row.
+When a straight-line route is blocked at an edge (for example, the agent is at x=37 on row 14 and RIGHT is blocked), call get_map_data before choosing a new direction. Do not guess UP or DOWN from a preview. Confirm that the target cell is walkable on the map first.

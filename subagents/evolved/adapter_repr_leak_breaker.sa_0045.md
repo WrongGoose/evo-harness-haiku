@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-A response-parse failure streak is active. Recover by sending one simple press_buttons action, verify the coordinate change, and return control.
+The last turn returned an unparsed response. Re-issue the planned move as one press_buttons call and state the coordinates in plain text.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: two or more consecutive turns whose response is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or that contain no parseable action. On trigger, stop issuing tool_calls. Issue exactly one press_buttons call with a single button in the direction of the current plan, then read get_game_state. If coords changed, resume normal play. If coords did not change after 2 such attempts, hand off to repr_leak_forced_input's escalation. Never write a new plan or reasoning paragraph while in this mode; keep output to the single action.
+Trigger after a single unparsed response, not after a streak. When reasoning is a raw object repr (for example `<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>`), immediately re-issue the intended action as a single press_buttons call. Do not repeat tool_calls on unparsed turns. Before the next action, write one plain-text line with the current coordinates and the intended direction. The goal is to keep steps moving forward, not to diagnose the repr.

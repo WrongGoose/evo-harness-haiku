@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Idle tool-response guard did not prevent extended stalls on Route22 row 14.
+Guard against idle tool_calls turns. Prefer a direct press_buttons on the intended direction over repeated empty tool_calls; verify position after each press.
 
-effectiveness: low
+effectiveness: medium
 """

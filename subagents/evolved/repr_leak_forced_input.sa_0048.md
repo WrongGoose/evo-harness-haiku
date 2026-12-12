@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Coordinate stall with repr-only responses at a fixed tile. Rotate directions with press_buttons and commit to the first direction that moves the player.
+Multiple unparsed turns have occurred without movement. Force one press in the last successful direction and verify coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Use this when the same coordinate persists for 4 or more steps while the agent's responses are unparsed or repr-only. Rotate through directions in this order: the planned direction, then the two perpendicular directions, then the reverse. Use press_buttons for each attempt with no tool_calls. After each press, call get_game_state and compare coords. Once any press moves the player, commit to that direction for 3 presses before reassessing. Do not use the same blocked direction more than twice in a row.
+Use this when two or more consecutive turns return unparsed responses without movement. Send a forced press in the current travel direction (or the last successful direction). Check the coordinates on the next state. If they changed, continue with normal press_buttons turns. If they did not, switch to a perpendicular direction. Do not chain more than two unparsed turns before forcing a press.
