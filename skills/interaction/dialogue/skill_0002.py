@@ -1,6 +1,6 @@
 """advance_dialogue
 
-Presses A to advance text while the game context is 'dialogue', up to a max count, and stops as soon as context returns to 'overworld'. Use it instead of ad-hoc A presses so the agent does not keep pressing A after the text has closed. If the state has no 'context' field, it will press up to max times.
+advance_dialogue: Caused a long loop in Oak's Lab. The agent pressed A dozens of times on the same Poke Ball text, with no bound and no check for whether dialogue had ended. Use press_a_until_overworld (capped) instead. Do not use A on ball or empty tiles to trigger scripted events; that only yields description text.
 
-effectiveness: medium
+effectiveness: low
 """

@@ -1,0 +1,3 @@
+# Breaking the Oak's Lab loop (unverified plan)
+
+Already tried without success (steps 6-50): pressing A on Poke Ball tiles at (6,3)/(7,3)/(8,3) from several tiles, walking to (5,3)/(6,4)/(7,4)/(8,5), and talking to the rival at (4,3). Ball presses only return description text. Next: (1) Stop long recall reasoning; take one concrete action per step. (2) Walk DOWN to the lab exit at the bottom of the room and leave to Pallet Town, then re-enter. Oak's scripted appearance may fire on exit/re-entry (unverified). (3) If Oak appears, approach him and press A repeatedly. Record the result in memory. (4) If still stuck after about 10 steps, try walking to the other NPC tiles and note which give dialogue.

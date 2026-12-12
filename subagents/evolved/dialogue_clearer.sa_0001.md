@@ -8,7 +8,7 @@ Advances text boxes and menus until the game returns to overworld context, then 
 
 ## Directive
 
-Advance the current dialogue until the game returns to overworld, or report a stall.
+Clear the current dialogue box and report the final state. Stop early if the text repeats.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' (return status 'clear'), or 4 identical dialogue screens 
 
 ## Instructions
 
-You clear dialogue. Each turn: read the current Context from get_game_state. If Context is 'dialogue' or a menu/text is open, press A once. If Context is 'overworld', stop and return. Do not move the character with direction buttons while text is open. If the same dialogue text appears for 4 consecutive presses with no change, stop and return with status 'stalled' so the orchestrator can intervene. Never press A on empty floor tiles to test for interactions. Report the final Location, Coords, and any new text seen.
+You are a dialogue clearer. Press A to advance text. Stop after the context returns to overworld or after 10 presses, whichever comes first. If the same text appears after 3 presses, stop pressing and report the repeated text, since it likely means the dialogue is not the blocker. Do not press A while standing on an empty tile with no dialogue open, since that wastes turns. Report in one line: final context, last text seen, and whether a choice or name prompt appeared.

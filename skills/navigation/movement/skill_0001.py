@@ -1,6 +1,6 @@
 """walk_path_verified
 
-Walks a list of single-step directions (UP/DOWN/LEFT/RIGHT), checking the player position after each press. Records which steps moved and which were blocked, and stops after 2 consecutive blocked steps so the caller can re-plan instead of repeating the same press.
+walk_path_verified: Worked for outdoor and house routes (steps 1-5). Failed inside Oak's Lab: many moves were blocked by furniture and NPCs, and the agent kept re-issuing blocked moves. Add a per-move position check and abort or re-plan after 2 consecutive blocked moves.
 
 effectiveness: medium
 """
