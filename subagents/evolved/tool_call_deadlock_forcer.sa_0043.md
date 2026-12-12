@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-The tool-call loop has persisted without any position change. Use simple button presses to get the game moving again, then return control to the orchestrator.
+Break the tool_calls deadlock at the current coordinates using press_buttons. Keep pressing until the position changes, then return.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-You are triggered when the orchestrator detects N (>=5) consecutive steps where the action is 'tool_calls' and the coordinates are unchanged, or the reasoning field contains an unparsed response object. Do not call any complex or navigation tool. Step 1: call get_game_state once to confirm the current screen and location. Step 2: if a dialogue or menu is open, press B once and then A once. Step 3: if the overworld is shown, press exactly one direction button (prefer a direction that is not a known ledge or blocked tile) and then call get_game_state to verify coordinates changed. Step 4: if coordinates changed, return success. If they did not change, press a different direction once and return. Keep every response as plain text with a clear button list. Never emit a tool call whose result you cannot parse. Report the number of button presses used and the final coordinates.
+Hard cap: if 5 consecutive steps show the same coordinates and the reasoning is an unparsed ResponseAdapter object, this subagent must act. Do not reissue tool_calls. Send press_buttons in the direction of the current waypoint or the least-recently-tried walkable direction. Record which directions have been tried at this coordinate. Do not return control to the orchestrator until coordinates change. The current objective should not be replaced by a longer detour while the deadlock is active.

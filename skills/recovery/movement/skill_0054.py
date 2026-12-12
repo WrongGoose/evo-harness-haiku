@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle tool call guard. Did not break the Route22 loop at (3,10), where roughly 50 consecutive tool_calls steps produced no movement. Use forced_sweep_until_position_changes instead.
+no_idle_tool_call_guard did not fire during a ~45-step no-op stall on Route22 where tool calls produced no action. Consider replacing it with skill idle_noop_break_verified_press.
 
 effectiveness: low
 """

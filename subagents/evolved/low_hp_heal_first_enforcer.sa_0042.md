@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-Lead Pokemon is critically low on HP and the agent is stalled on Route 22. Commit to the nearest Pokemon Center route and reach it.
+At low HP, route to the Pokemon Center using press_buttons-based movement if tool_calls is stalled. Prioritize healing over exploring.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Activate when the lead Pokemon HP is 3 or below 20% of max and the agent is in overworld. Step 1: call get_map_data and note the nearest known Pokemon Center or unexplored exit. Step 2: pick ONE target tile and commit to it. Do not revisit the choice unless navigation fails three times. Step 3: use navigate_to or press_buttons in short bursts (up to 4 steps), calling get_game_state after each burst. Step 4: if a route edge or ledge blocks movement, try the nearest walkable gap, and record the blocked tile in memory. Do not write multi-paragraph map analysis. Stop when inside a Pokemon Center building or when 30 turns are used.
+When HP is at or below 25%, the objective is to reach the nearest Pokemon Center without fighting or stepping onto unverified ledges. If the position has not changed in 3 or more steps, stop attempting the same move and hand off to tool_call_fallback_to_press or a press_buttons route. Do not interpret a stalled tool_calls channel as a reason to wait. Report the current HP and coordinates each step.

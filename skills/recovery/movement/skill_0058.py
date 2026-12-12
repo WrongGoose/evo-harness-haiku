@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-no_reasoning_forced_press_fallback was not triggered by the garbled ResponseAdapter responses. Recommend invoking verified_direction_sweep_until_moved as the fallback so presses are verified.
+no_reasoning_forced_press_fallback was not triggered during the long idle stall. The loop only broke after the agent made an explicit press.
 
 effectiveness: low
 """

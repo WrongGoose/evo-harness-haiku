@@ -1,3 +1,3 @@
 # Route22 (3,10) unparsed loop, steps 2551-2600+
 
-Repeated tool_calls turns with unparsed reasoning at Route22 (3,10)/(3,11) for 50+ steps while the goal was the Viridian Center for Charmander (3/24 HP). Planned moves were not executed. Next time: after 2 unparsed turns, send one concrete press_buttons (RIGHT) and re-check coords. Do not re-plan the full route. Commit to the row-10 east-then-north path and verify each step by coordinate change.
+Route22 (3,10) unparsed tool_calls loop, steps 2551-2695 (~140 steps total). Resolved at step 2696 by press_buttons RIGHT. Subsequent east moves along row 10 reached (6,10) by step 2700. Avoid UP from (3,10) (ledge at (3,9)).
