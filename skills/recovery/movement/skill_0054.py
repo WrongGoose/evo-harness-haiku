@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Idle tool-call guard failed to stop roughly 30 consecutive no-output tool_calls on Route22. Strengthen it to force a concrete press after N empty responses.
+Guard against idle tool-call steps. Trajectory shows runs of 4 to 9 consecutive tool_calls steps with no position change and unreadable reasoning, which wasted steps. When a tool_calls step does not change position, the next action must be a concrete directional press (or the verified_direction_walk_bounded skill), not another idle call.
 
-effectiveness: low
+effectiveness: medium
 """

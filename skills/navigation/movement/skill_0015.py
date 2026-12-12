@@ -1,6 +1,6 @@
 """check_context_before_move
 
-check_context_before_move was ignored during the stall. Use it at the start of every walk step to confirm overworld context and detect hidden dialogue.
+Check context before moving. Route22 westward walking succeeded when each step was a direct LEFT press with a position check. Stalls occurred when the agent interleaved non-acting tool calls.
 
 effectiveness: medium
 """

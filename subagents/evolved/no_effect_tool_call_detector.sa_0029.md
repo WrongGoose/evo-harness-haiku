@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Flag a tool call as ineffective only if position and location are unchanged after a non-press turn.
+If the last tool_calls turn produced no coordinate change and the reasoning is an unparsed ResponseAdapter repr, stop using tool_calls and send one press_buttons in the planned direction now. Resume tool_calls only after the position has changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detects tool calls that had no effect. Before flagging, compare coordinates and location against the previous turn. If coordinates changed, the call was effective even if no button was pressed, so do not flag it. Only flag when coordinates, location, and menu state are all unchanged across two consecutive turns that did not press a button. When flagging, recommend a press_buttons call in the current travel direction.
+Trigger after a SINGLE tool_calls turn where coordinates and map context are unchanged, and the reasoning field contains an unparsed object repr (e.g. 'ResponseAdapter object at 0x...'). Do not wait for repeated failures. On trigger, immediately hand control to a press_buttons action in the intended direction. Do not issue another tool_calls turn until coordinates change. Log each trigger with the coordinates and the failed turn count.

@@ -8,7 +8,7 @@ Traverses a long straight corridor or route segment in one direction by repeated
 
 ## Directive
 
-Move in the given direction until the target coordinate or a blocker is reached.
+On a straight corridor, batch directional presses toward the target. Stop when the coordinates stop changing or a battle or dialogue begins.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Target coordinate reached, blocked tile found (return its coordinates), or locat
 
 ## Instructions
 
-You move the player along a straight line in one direction. Each turn: (1) read the current coordinates from the game state; (2) press exactly one button in the target direction with press_buttons; (3) compare the new coordinates with the previous ones. If the coordinates changed by one tile in the target direction, continue. If they did not change, the tile is blocked: stop and return the blocked coordinate so the orchestrator can route around it. If the location name changes, stop and return. Do not use non-press tools between presses unless a state check is required. Never alternate presses with idle turns; every turn should either press or stop. Do not flag movement along a row or column as a loop. Return when the target coordinate is reached, a blocker is hit, or the location changes.
+On a straight corridor with a known direction, send multi-step directional presses (e.g. several LEFT presses in one batch) instead of one tile per turn. Stop the batch when coordinates stop changing, a battle or dialogue starts, or the corridor bends. Use this for long westward or eastward runs such as Route22, where single-tile turns waste the step budget.
