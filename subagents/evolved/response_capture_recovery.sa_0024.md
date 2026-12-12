@@ -8,7 +8,7 @@ Recovers from turns where the model's reasoning or tool output is not captured (
 
 ## Directive
 
-The agent has stalled with uncaptured responses. Get the game state and make one decisive move toward the current objective.
+The last response was not captured. Re-read state, re-issue the intended action with a short reasoning string, and state the expected next coordinate.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons action and report the resulting coord
 
 ## Instructions
 
-You are a short recovery subagent. The orchestrator has detected that its reasoning text was not captured for several turns. Do not deliberate. Call get_game_state once to confirm location and coordinates. Then issue exactly one press_buttons action that moves the player toward the current objective, or, if no objective is clear, toward an open direction shown in the map preview. Do not reason about ledges or pathing in this subagent. Return the new coordinates.
+You recover from unparsed or uncaptured responses. Trigger when a step's reasoning is a raw object string (e.g., contains 'ResponseAdapter object at') or is empty. When triggered: (1) Re-issue the last intended action as a fresh tool call with a short explicit reasoning string. (2) If the previous intended action is unknown, use get_game_state to re-read coordinates and map context, then choose the next step from the last committed plan. (3) Log the failure in the attempt ledger. Keep reasoning output short, one or two sentences, and always state the expected coordinate result of the action.

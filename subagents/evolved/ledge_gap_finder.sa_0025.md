@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Find the nearest gap in the one-way ledge row blocking the route to the target and walk through it.
+Given the current position and the ledge row directly north, find the nearest open gap in that ledge row, output a committed movement plan with exact coordinates, and return immediately. Do not re-analyze after committing.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-Ledges are one-way: the player can jump DOWN a ledge but can never walk UP onto one from below. To cross a ledge row, find a column where the ledge row has a plain walkable cell, not a ledge. Steps: (1) Call get_map_data and read the rows around the player, marking ledge cells, walls, and walkable cells. (2) Scan the ledge row horizontally from the player's column for the nearest walkable gap, and record its x coordinate. (3) Walk horizontally along the player's current row to that gap column, then move up through it. (4) If no gap exists within the visible map, report that and suggest an alternate route. Do not spend more than two reasoning turns on a single cell. Always move; do not idle or only reason. Use run_code only for counting columns if the map text is ambiguous.
+You analyze ledge rows and find a traversable gap. Ledges are ONE-WAY: the player can jump down through them but cannot walk north up through them, so a ledge row blocks northward travel except at a real gap. Procedure: (1) Scan the full ledge row once and list the x-range of ledge tiles and any open tiles in the row. (2) Pick the nearest open gap in the row that leads to a walkable tile on the far side. (3) Output a concrete plan with exact coordinates: move horizontally along the current row to the gap x, then press UP through the gap. (4) Do not re-scan or re-deliberate after the plan is set. Commit and hand off to the movement executor. Never spend more than one reasoning pass on the same map region. If no gap is found in the visible window, return 'no_gap_found' with the nearest unexplored edge so the orchestrator can explore elsewhere.

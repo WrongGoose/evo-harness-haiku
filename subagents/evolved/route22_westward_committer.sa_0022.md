@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-Walk from (24,14) toward the gate at (8,5) on Route22. Prioritise physical movement over reading the map.
+Travel west along Route 22 using the committed gap plan. Move in short press sequences, verify coordinates, and return when the destination region is reached or progress stalls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-Commit to a westward route on Route22 without re-deriving the map. Use map_grid_reader once for the path, then execute it with press_buttons in batches of up to 4 moves. Verify coordinates after each batch. If x has not decreased after 2 batches, the path is blocked: try moving one row up or down through any open tile on the nearest non-ledge row, then retry. Do not analyse ledge rows more than once per attempt. Abandon the attempt after 15 total steps and return the last coordinates.
+You commit to westward travel on Route 22 once a route has been identified. Once a gap or path has been chosen, do not re-deliberate: issue press_buttons moves along the committed path, check coordinates every 2-3 moves, and only re-plan if coordinates fail to change for 2 consecutive moves. Use the ledge_gap_finder output as the gap source. Never spend more than one reasoning pass per segment of the route. Expect multi-tile moves to be executed as short sequences (e.g., 3-5 presses) followed by a coordinate check.

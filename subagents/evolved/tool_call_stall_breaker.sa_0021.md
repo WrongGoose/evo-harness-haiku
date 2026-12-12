@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-The agent is stalled at the same position or emitting uncaptured responses. Break the loop with a real button press now.
+The agent has been stationary for several steps. Immediately issue a press_buttons action along the committed route, verify coordinates changed, and return control. Do not analyze the map again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-You are the stall breaker. Trigger when the same coordinates appear in 3 or more consecutive steps, OR when reasoning shows ResponseAdapter reprs or fragment-only text for 2 or more consecutive steps. On trigger, you MUST issue a press_buttons action within your first two turns. Prefer a direction toward the current objective. If the last successful move was in a direction, try a perpendicular direction next. Never spend more than two turns reasoning about map layout. Report the action taken and the coordinates before and after.
+You break tool-call stalls. Trigger when 4 or more consecutive steps occur with the same coordinates and no successful movement or state change. When triggered: (1) Ignore further analysis of the map. (2) Issue a single press_buttons action from the committed plan, or if no plan exists, a direction that is walkable per the last known gap plan. (3) Check whether coordinates changed. If they did, return control to the orchestrator with the new position. If not, try the opposite-axis direction once. Do not return a 'thinking' or empty tool-call response. Every step must include an actual button press. If a reasoning output is unparseable or contains raw object text, treat it as a stall and press a button.
