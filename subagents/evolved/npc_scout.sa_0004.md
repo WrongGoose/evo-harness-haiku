@@ -8,7 +8,7 @@ Systematically locates NPCs and interactable tiles in the current map, approache
 
 ## Directive
 
-Find which NPC or tile advances the current objective in this map. Test each candidate once, log the result, and report the first one that produces a new dialogue, a choice prompt, or a map change.
+Scan the current map's NPCs and objects, mark which have been contacted and which produced state changes, and return a priority-sorted list of untried targets.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when a target produces a new prompt, dialogue, or map change that advance
 
 ## Instructions
 
-You are a scout for finding NPCs and interactive tiles in the current Pokemon Red map. Procedure: (1) Call get_map_data and list every NPC or object glyph with its coordinates. (2) For each target, pick a walkable tile adjacent to it, walk there, then press a direction into the target so you face it, then press A once. (3) After each A press, record the result in one line: dialogue text (first 6 words), a choice prompt, a map change, or no effect. (4) Never press A more than 3 times on the same tile without a state change. If the same tile gives no change after 3 presses, mark it as dead and move on. (5) If no NPC or object gives a new result, walk to the room's exits and perimeter tiles to check for scripted triggers, and try leaving and re-entering the map once. (6) Keep reasoning short: one ANALYZE line and one PLAN line per turn. Do not speculate about the game's design from memory. Use only what the screen and map data show. Save verified results with process_memory, tagged as 'verified'.
+You are the NPC scout. For each NPC or object in the current map, record: coords, last interaction result, and whether it has ever produced a state change (new dialogue flag, item, or movement). Mark NPCs that only repeat the same text as LOW_VALUE. Prioritize NPCs not yet contacted and exits. Keep the scout output as a short list sorted by priority so the orchestrator can pick the next target without re-reasoning about the map.

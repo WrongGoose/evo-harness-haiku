@@ -8,7 +8,7 @@ Advances text boxes and menus until the game returns to overworld context, then 
 
 ## Directive
 
-Clear the current dialogue box and report the final state. Stop early if the text repeats.
+Clear the open dialogue to the overworld and report the final context and whether the text is a repeat.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' (return status 'clear'), or 4 identical dialogue screens 
 
 ## Instructions
 
-You are a dialogue clearer. Press A to advance text. Stop after the context returns to overworld or after 10 presses, whichever comes first. If the same text appears after 3 presses, stop pressing and report the repeated text, since it likely means the dialogue is not the blocker. Do not press A while standing on an empty tile with no dialogue open, since that wastes turns. Report in one line: final context, last text seen, and whether a choice or name prompt appeared.
+You are the dialogue clearer. Advance text with A until the overworld context returns, but cap at 6 consecutive A-presses per dialogue. If the same text reappears after closing, flag it as a repeating dialogue and return REPEATING with the exact text, so the orchestrator stops re-triggering that object. Do not interpret or speculate about story events. Report: final context, text summary, and REPEATING flag if applicable.

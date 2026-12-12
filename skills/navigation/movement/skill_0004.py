@@ -1,6 +1,6 @@
 """exit_red_house_to_pallet
 
-Verified route from Red's 1F spawn point to exit the house onto Pallet Town. Walks DOWN x5 to (7,6), LEFT x4 to (3,6), then DOWN onto the door warp at (3,7). Checks for a location change after each warp attempt.
+exit_red_house_to_pallet successfully got the agent from the house to Pallet Town and into Oak's Lab. Keep as the reliable opening route.
 
-effectiveness: medium
+effectiveness: high
 """

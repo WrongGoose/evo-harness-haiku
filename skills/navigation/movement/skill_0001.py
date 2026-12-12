@@ -1,6 +1,6 @@
 """walk_path_verified
 
-walk_path_verified: Worked for outdoor and house routes (steps 1-5). Failed inside Oak's Lab: many moves were blocked by furniture and NPCs, and the agent kept re-issuing blocked moves. Add a per-move position check and abort or re-plan after 2 consecutive blocked moves.
+walk_path_verified is reliable on straight paths, but coordinates reported after a warp (door entry) disagreed with the previous position (e.g. step 57 vs 58). Re-read game state after any door or warp before continuing the path.
 
 effectiveness: medium
 """
