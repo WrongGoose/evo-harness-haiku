@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Monitor for frozen position (no coordinate change over 5 steps). When triggered, hand off to frozen_position_breaker and resume the main objective only after coordinates change.
+Break the stall at the current coordinates now. Press a direction that has not been tried here yet. Report the new coordinates and any blocked direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger threshold: if the player's (x,y) is unchanged for 5 consecutive steps, invoke frozen_position_breaker immediately. Do not perform further map analysis before that invocation. Treat repeated 'wall ruled out' reasoning with no coordinate change as a stall signal, not as progress. Retain the prior stall-breaking behavior otherwise.
+This subagent must not spend turns reading map rows. When invoked, the first action must be press_buttons, not analysis. Use a fixed rotation of directions and record blocked directions per coordinate in the return summary. After 2 blocked presses at the same coordinates, move to a different adjacent tile and then resume. Stop analysis loops: if you find yourself writing more than one sentence of planning without a button press, press a button immediately.

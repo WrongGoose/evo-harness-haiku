@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard is the right concept but was ineffective here: the agent made tool calls that produced no movement. Guard should also require a position change within 3 calls, not only a non-empty tool call.
+no_idle_tool_call_guard failed in this trace. The agent produced about 50 tool_calls with no button press. Use forced_move_guard_verified, which always presses and checks position, instead.
 
-effectiveness: medium
+effectiveness: low
 """

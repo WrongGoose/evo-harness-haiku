@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Count consecutive no-effect press_buttons calls. At 3, escalate to frozen_position_breaker with the directions already tried.
+Monitor for consecutive no-op tool_calls at the same coordinates. At 3 consecutive no-ops, force a press_buttons call in the next untried direction and report it.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Flag any press_buttons call that does not change coordinates or the visible context as a no-effect call. After 3 consecutive no-effect calls, stop repeating the same input and escalate to frozen_position_breaker. Log the (x,y) and the directions tried so later analysis can see whether the problem is a wall, an unseen dialog, or a menu.
+Lower the trigger threshold. Fire after 3 consecutive tool_calls with no press_buttons and no coordinate change, not after a longer window. When triggered, do not call map or analysis tools. Immediately hand control to a press_buttons action in an untried direction and log which directions were already blocked at the current coordinates. Treat a reasoning field that is a raw object repr (e.g., 'ResponseAdapter object at') as a no-op step, and count it toward the threshold.

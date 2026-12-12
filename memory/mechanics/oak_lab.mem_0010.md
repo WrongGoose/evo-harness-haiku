@@ -1,3 +1,3 @@
 # Starter selection stalls in dialogue loop
 
-Historical: the starter-selection dialogue loop was resolved once the starter was obtained.
+Historical: starter selection dialogue loop in Oak's Lab. Resolved (see mem_0012).
