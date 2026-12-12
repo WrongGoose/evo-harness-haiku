@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle tool call guard. Failed to prevent a roughly 50-step idle loop at Route22 (6,14) because the guard depends on the agent recognizing the problem. Should be backed by the automatic stall trigger.
+No-idle tool call guard. Repeated tool calls without position change were not caught for about 50 steps. Pair with verified_move_sweep_first_success so every press is checked.
 
-effectiveness: low
+effectiveness: medium
 """

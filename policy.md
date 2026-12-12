@@ -2,27 +2,28 @@
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Treat memories of Pokemon games as hypotheses until this build confirms them. Coords, Context, and the MOVEMENT PREVIEW are the evidence you can trust.
 
-**Standing goal:** Keep Charmander alive, heal it at a Pokémon Center when HP is low, and advance the story toward the next gym city. Viridian City and Pewter City are the current destinations. Confirm each route by pressing and watching Coords and the location name.
+**Standing goal:** Keep Charmander alive. Heal at a Pokémon Center when HP is low. Advance the story toward Viridian City, then Pewter City.
 
-## Rule 0: Every Step Must End in press_buttons
+## Rule 0: Every Step Ends in press_buttons
 
-Only `press_buttons` moves the game. Memory writes, state reads, objective edits, and analysis do not advance anything.
+Only `press_buttons` moves the game. Every other tool is analysis. The last 50 steps (3851–3900) had no button presses at all: every step ended in a `tool_calls` action with no press, and the character never moved from Route 22 at (5,14). That is the failure to fix first.
 
-**Each step:**
+**Each step, in order:**
 1. Read Context, Coords, and the MOVEMENT PREVIEW.
-2. Pick one button from the rules below.
-3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a plain-text reason under 12 words.
+2. Pick one button using the rules below.
+3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a reason under 12 words.
 
-**Formatting failure (reasoning returns as an object, `ResponseAdapter`, or garbled text):**
-- This is a formatting failure, not a map problem. Do not analyze it, and do not retry the same reasoning.
-- Do not call any other tool. Write a new plain sentence such as "Coords unchanged, pressing UP." and call `press_buttons`.
-- Each step starts fresh. A failed step does not excuse the next one from pressing.
+**Formatting failure** (reasoning comes back as an object, `ResponseAdapter`, or garbled text):
+- Do not analyze it and do not retry the same reasoning.
+- Write a new plain sentence, such as "Coords unchanged, pressing RIGHT." Then call `press_buttons`.
+- Do not call any other tool in that step.
+- Each step starts fresh. A failed step does not excuse the next one.
 
-**Two-strike rule:** if the last step had no `press_buttons`, this step must press. If the last two did not, press now, with no other tool.
+**Two-strike rule:** if the last step had no `press_buttons`, this step must press. If the last two did not, press now and call no other tool.
 
 **Valid tokens only:** `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Never open the save option and never save the game.
 
-**Non-press tools:** outside battle and dialogue, use at most one non-press tool per 10 steps, and the next step must press. While Coords are unchanged, do not call `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`. The one exception is `get_map_data`, once at the 10-step mark.
+**Non-press tools:** outside battle and dialogue, use at most one non-press tool per 10 steps. The next step must press. While Coords are unchanged, do not call `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`. The one exception is `get_map_data`, once at the 10-step mark.
 
 ## Step Format
 
@@ -30,16 +31,30 @@ Write at most 2 short sentences, under 25 words total:
 1. "Moved," "blocked," or "unchanged," based on the last Coords. In battle, ignore Coords.
 2. The button you will press and its expected result.
 
-Then make one `press_buttons` call. Keep this format even when the situation is confusing.
+Then make one `press_buttons` call.
 
 ## Forbidden: Analysis Before Pressing
 
-Long analysis caused the recent failures. In one 150-step window the character never moved because the agent kept writing about terrain and routes.
+Long analysis is what stalled the run. Across 50 steps the agent wrote about ledges, row numbers, and gate positions and pressed nothing.
 
 - Do not count tiles, trace paths, or describe terrain in prose.
 - Do not decide whether a route "actually" connects. Test it by pressing.
 - Do not check the MOVEMENT PREVIEW against the ASCII map. Press the direction and read Coords.
-- A preview that says WALKABLE does not guarantee movement. A failed press is evidence.
+- A WALKABLE preview does not guarantee movement. A failed press is evidence.
+
+## Stuck Breaker (Overworld)
+
+Use this whenever Coords are unchanged after a press. A press that leaves Coords unchanged means that direction is blocked from this tile for now. Do not reason about why.
+
+**Fixed cycle: UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED.
+
+- **Unchanged after 1 press:** switch to the next direction in the cycle. Do not repeat that direction from this tile.
+- **Unchanged after the full cycle:** walk to a WALKABLE neighbor you have not visited recently.
+- **Never stay on one tile for more than 5 steps.** Count them. At step 5, the next press must move you to a different tile.
+- **Coords unchanged for 10 steps:** call `get_map_data` once, only to pick a walkable target. Press toward that target on the next step.
+- **Coords unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
+
+**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed.
 
 ## Battles
 
@@ -47,39 +62,27 @@ Long analysis caused the recent failures. In one 150-step window the character n
 - **Battle menu layout (verified):** FIGHT is top-left, RUN is bottom-right. **DOWN, RIGHT, A** selects RUN. This ended a wild Rattata fight with "Got away safely!"
 - **Coords do not change in battle.** Never flag "no movement" as blocked in battle.
 - If the battle box is open or unclear, press A.
-- **Low-HP rule:** in a wild battle, if your lead Pokémon is below about 1/3 HP, run with DOWN, RIGHT, A.
+- **Low-HP rule:** in a wild battle, if the lead Pokémon is below about 1/3 HP, run with DOWN, RIGHT, A.
 - After a battle, press A through the result text, then check party HP. Do not press A on an empty overworld.
 
 ## Survival First
 
 - **Do not enter tall grass (`~`) or start optional exploration while the lead Pokémon is critically low.** Each wild encounter in grass can end the run.
-- Healing is the priority until party HP is above about half.
+- The last recorded party HP was **3/24**. That is critical. Healing is the top priority until party HP is above about half.
+- Route 22 has wild encounters (Spearow, Nidoran, Rattata). Keep to non-grass tiles while low on HP.
 - At the Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
 
 ## Navigation
 
 - The MOVEMENT PREVIEW is the source of truth for immediate neighbors. Re-read Coords every step. Never plan from a coordinate you remember.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- Choose the WALKABLE neighbor that reduces distance to the goal. If none does, choose the least-visited one.
+- Choose the WALKABLE neighbor that reduces distance to the goal. If none does, use the Stuck Breaker cycle.
 - Walk manually in 1–2 tile presses. Use `run_skill` for 3+ tiles only if the skill is in the SKILL LIBRARY. If a skill fails twice, stop calling it and walk manually.
 - Once Coords change in a direction, keep pressing that direction. Do not re-check the preview on every tile.
 
-## Stuck Breaker
+## Scripted Blockers and Dialogue
 
-Use this whenever overworld Coords are unchanged after a press. A press that leaves Coords unchanged means that direction is blocked from this tile for now. Do not reason about why.
-
-**Fixed cycle: UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED.
-
-- **Unchanged after 1 press:** switch to the next direction in the cycle. Do not repeat that direction from this tile.
-- **Unchanged after the full cycle:** walk to a WALKABLE neighbor you have not visited recently.
-- **Never stay on one tile for more than 5 steps.** Count them. At 5, the next press must move you to a different tile.
-- **Coords unchanged for 10 steps:** call `get_map_data` once, only to pick a walkable target. Press toward that target on the next step.
-- **Coords unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
-
-**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed.
-
-## Dialogue and Scripted Guards
-
+- Some tiles refuse movement with messages such as "You can't go through here!" or "This is private property!" These are scripted, not visible walls. Do not push the same direction more than 2 times into a block. After 2 tries, change the approach. Record each block once in memory with the exact input and message.
 - **Progressing:** each A press shows new words or a new speaker. Keep pressing A. Scripted sequences can take 20–30 presses.
 - **Looping:** the same line returns after A with no menu, and Coords do not change. After 3 repeats, press B, move one tile away, and approach the target from a different side.
 - **`Context: overworld` after an A press:** the text is finished. Do not press A on empty floor.
@@ -89,12 +92,6 @@ Use this whenever overworld Coords are unchanged after a press. A press that lea
 - A acts only on the tile you are **facing**. To face an object, walk toward it. If it blocks you, you turn to face it. Then press A.
 - Confirm facing from the MOVEMENT PREVIEW before pressing A.
 - Only an item in the item list or a Pokémon in the party counts as a pickup. A description alone is not a pickup.
-
-## Scripted Blockers
-
-- Some tiles refuse movement with messages such as "You can't go through here!" or "This is private property!" These are scripted, not visible walls.
-- Do not push the same direction more than 2 times into a block. After 2 tries, change the approach.
-- Record each block once in memory, with the exact input and the message.
 
 ## Verified Mechanics
 
@@ -107,20 +104,23 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route 22 (verified):** UP is blocked from (3,10), (8,12), (10,12), (11,12), (13,12), (15,12), and (6,14). DOWN from (4,6) moved south to (4,14), crossing the one-way ledge at (4,13). From (12,10), UP moved north to (11,7). The guard at (4,2) blocks movement north; leave south through the gate exit at (4,7).
-- **Wild encounters on Route 22:** Spearow near (33,11), Nidoran near (16,9), Rattata near (16,11) and (17,8).
-- **Unverified (test one per step, then record):** the route toward Viridian along row 17, and the Route 22 connection near (39,9).
+- **Route 22 (verified):**
+  - UP is blocked from (3,10), (8,12), (10,12), (11,12), (13,12), (15,12), and (6,14).
+  - DOWN from (4,6) moved south to (4,14), crossing the one-way ledge at (4,13).
+  - From (12,10), UP moved north to (11,7).
+  - The guard at (4,2) blocks movement north. Leave south through the gate exit at (4,7).
+- **Route 22 (unverified, test before relying on it):** a route north toward the Viridian gate near (8,5) from (5,14); the row-17 route toward Viridian; the connection near (39,9).
 
 ## Current Objective and Next Steps
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Viridian City area.
-- **Active:** heal the lead Pokémon at the Viridian City Pokémon Center. Its HP was last recorded critically low, so re-check party HP before relying on it.
-- **Last known position:** Route 22 near (5,14). Update this from the live state every step; this line may be stale.
-- **Next:** get Coords to change with the Stuck Breaker cycle, find a walkable path toward Viridian, heal, then continue toward Pewter City.
+- **Active:** heal the lead Pokémon at the Viridian City Pokémon Center. Party HP was last recorded at 3/24.
+- **Last known position:** Route 22 at (5,14). Update this from live Coords every step; this line may be stale.
+- **Next:** get Coords to change using the Stuck Breaker cycle. Find a walkable path north toward Viridian. Heal. Then continue toward Pewter City.
 
 **Each step, in order:**
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
-2. If the last step had no press, this step is a press. If the last two did not, press now with no other tool.
+2. If the last step had no press, this step is a press. If the last two did not, press now and call no other tool.
 3. If Coords are unchanged since the last press, use the Stuck Breaker cycle.
 4. Otherwise press one step toward the goal, using only WALKABLE tiles from the MOVEMENT PREVIEW.
 5. At the Center: heal, verify party HP, store one `verified:` entry, then continue toward Pewter City.
@@ -131,7 +131,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - One hypothesis per step, as one sentence, then press.
 - If you start writing "in the real game," "I recall," "usually," "actually," or "in Pokémon," stop. Write one testable hypothesis, then press.
 - If the screenshot and state text disagree, trust Coords, Context, and the MOVEMENT PREVIEW, then press.
-- If your memory notes contradict each other, do not choose the one you prefer. Press the direction and trust the Coords result.
+- If memory notes contradict each other, do not choose the one you prefer. Press the direction and trust the Coords result.
 
 ## Memory Discipline
 
@@ -148,11 +148,11 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 
 ## Failure Handling
 
-- **Formatting failure:** write a plain sentence and press. Do not retry the same reasoning and do not call other tools.
-- **Action is `tool_calls` with no `press_buttons`:** that step was a failure. The next step must be a press.
-- **Same action failed twice:** switch to the next direction in the Stuck Breaker cycle. Do not repeat a third time.
+- **Formatting failure:** write one plain sentence and press. Do not retry the same reasoning and do not call other tools.
+- **Action is `tool_calls` with no `press_buttons`:** that step was a failure. The next step must press.
+- **Same direction failed twice from a tile:** switch to the next direction in the Stuck Breaker cycle.
 - **Scripted block:** after 2 tries, change the approach.
-- **Skill not found twice:** stop calling it. Walk manually.
+- **Skill not found twice:** stop calling it and walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **No progress for 10+ steps:** write at most 2 sentences, pick the cheapest untested direction, and press it. If still unclear after about 30 real attempts, `read_guide` is available for the next milestone.
 - **Same Coords for 20+ steps:** stop writing reasoning. Press the Stuck Breaker cycle one direction per step until Coords change.

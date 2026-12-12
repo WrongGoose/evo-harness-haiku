@@ -8,7 +8,7 @@ Plans a movement route across an outdoor map with one-way ledges by verifying ea
 
 ## Directive
 
-Plan a route to the healing point that avoids upward ledge moves, then execute it with press_buttons and verify by coordinates.
+Plan a route from the current position to the north gate of Route22 that does not require climbing a one-way ledge. Output waypoints with coordinates, and mark the route as healing-first if HP is critically low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player reaches the target location or exits the map, OR a battle starts, OR 6 co
 
 ## Instructions
 
-When planning a route that crosses ledges, treat ledges as one-way down-only. Never plan an upward step onto a ledge tile. If the agent is at low HP and the nearest heal point requires passing a ledge, choose the route that uses open tiles even if it is longer. Commit to the chosen route and execute it with press_buttons, confirming each step by coordinate change rather than map re-analysis.
+Routing rule for one-way ledges: a ledge row (e.g. row 13 on Route22) can be crossed downward only. Never plan a path that requires moving upward across a ledge row. When the destination lies on the far side of a ledge row, plan a route that uses the nearest passable gap along the row or a different corridor, and check that every waypoint is reachable from the current side. If the agent is at low HP (under 25%), prioritize routes to a Pokemon Center over exploring toward the objective, and say so explicitly in the plan. Return a concrete list of waypoints with coordinates.

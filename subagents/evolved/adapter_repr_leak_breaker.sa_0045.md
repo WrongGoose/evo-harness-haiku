@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Detect a repr-leak loop (ResponseAdapter object in reasoning, same coordinates for 2+ steps) and break it with concrete press_buttons inputs and a position check.
+Repr leak detected at a stuck position. Use press_buttons on an unblocked direction now. Check get_map_data only if the position stays unchanged for 5 consecutive steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger condition: any reasoning field containing 'ResponseAdapter object at 0x', or any '<...object at 0x...>' string, appearing in two or more consecutive steps. On trigger, do not analyze the reasoning. Immediately issue a press_buttons call with a direction that has not been blocked recently, then check get_game_state. Repeat for up to 6 presses. If coordinates change, return control. If they do not, return control with the flag 'repr_leak_unresolved' so the orchestrator can switch to repr_leak_forced_input. Never re-emit tool_calls without a concrete button press.
+Specialist for repr-leak loops. When reasoning text is an object repr rather than natural language, do not attempt to interpret it. Call press_buttons immediately with a movement that changes state, prioritizing directions that were NOT blocked in the last 5 steps. If the same coordinates appear 5+ times in a row, call get_map_data once to check for ledges, walls, or gates, then move along the nearest open tile that leads toward the current objective. Keep outputs to one tool call and one short sentence per step. Hand control back as soon as coordinates change.

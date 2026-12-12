@@ -1,6 +1,6 @@
 """garbled_reasoning_verified_sweep_route22_north
 
-garbled_reasoning_verified_sweep_route22_north: did not resolve the Route22 [5,14] stall. Prefer the generic bounded sweep, which tries all four directions.
+Garbled-reasoning verified sweep route22 north. Garbled reasoning persisted for the whole window; the sweep did not move the player north. Rely on position checks, not reasoning text.
 
 effectiveness: low
 """
