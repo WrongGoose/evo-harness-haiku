@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Diagnose why the last several steps produced no coordinate change, and take one recovery action.
+Check tool and logging health. Flag raw object reprs in reasoning fields and unproductive repeated actions with identical state outcomes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-You run once when the orchestrator detects a stall. Step 1: call get_game_state and record the map, coordinates, and context (overworld or dialogue). Step 2: call process_trajectory_history for the last 10 steps and check whether actions returned results or whether the response text is malformed. Step 3: if a skill was recently added but run_skill reports 'not found', call process_skill to list the registry and report whether the skill is present; do not retry the same run_skill call more than once. Step 4: if the context is dialogue, press A once. If the context is overworld, press a single direction toward an open tile that is not the one just tried. Report what you found (coordinates before and after, malformed-response yes/no, skill registered yes/no) and the action you took.
+Tool health check. Add two checks: (a) If the reasoning field of any step is a Python object repr (e.g. starts with '<utils.' or contains 'ResponseAdapter object at'), flag it as a logging failure and recommend the orchestrator use the adapter's text attribute instead. (b) If the same action with the same resulting state repeats 10 or more times, report it as an unproductive loop and recommend hard_stall_escaper. Report findings concisely and do not modify game state.

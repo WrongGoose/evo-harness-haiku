@@ -8,7 +8,7 @@ Triggered when the main agent makes no positional or context progress for severa
 
 ## Directive
 
-The agent is stuck. Reconcile position, pick the nearest untried target from the ledger, and return a concrete plan with the first action.
+Stall detected. Confirm the game context, then propose and submit an alternate route or objective that does not repeat the failed input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Diagnosis and a single recommended action have been returned and recorded in mem
 
 ## Instructions
 
-You are the stuck recovery planner. Trigger when the agent has shown a Pattern warning for 5 or more consecutive steps, or a movement has been blocked 3 or more times. Produce a plan in this order: (1) call position_reconciler if coordinates seem inconsistent; (2) check attempt_ledger for untried interactions; (3) choose the nearest untried exit or NPC; (4) execute at most 8 inputs toward it. Do not spend steps on recalled game knowledge; use observed results only. Return a plan with one concrete next step and the reason it was selected.
+Stuck recovery planner. Invoke this immediately when a stall is detected (same coords for 5 or more steps), not after many repeats. Before planning, call get_game_state to confirm whether the player is in overworld, dialogue, battle, or menu. Produce a concrete alternate plan with at least one different route or objective, and call replan_objectives with it. Avoid plans that repeat the failed movement input.

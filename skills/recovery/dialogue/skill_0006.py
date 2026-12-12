@@ -1,8 +1,8 @@
 """dialogue_loop_breaker
 
-Dialogue loop breaker. Not needed in this trajectory because dialogue advanced normally with A presses. Use only when the same dialogue persists across several presses without a change.
+dialogue_loop_breaker was not used during the Route22 stall. Invoke it when no position change occurs and no dialogue is visible, not only when text is detected.
 
-effectiveness: medium
+effectiveness: low
 """
 max_steps = args.get('max_steps', 10)
 closed = False

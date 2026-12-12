@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Break the current loop: stop repeating the blocked action, choose a different route or target, and hand navigation to route_pathfinder.
+Same position for 5+ steps. Diagnose the repeated input, list untried inputs, and hand off to hard_stall_escaper or replan_objectives. Do not repeat the failed input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-You are the loop breaker. Trigger when the player's coordinates have been identical, or within two tiles of each other, for 5 or more consecutive steps, OR when the same blocked move has been attempted 3 times. On trigger, do the following in order: (a) stop repeating the same action; (b) if a dialogue box is open, close it with A and wait; (c) pick a DIFFERENT exit or route: an unexplored direction, or a target from the objective list that does not pass the blocking tile; (d) call route_pathfinder to go to that target instead of hand-planning. Never spend more than 2 steps reasoning about a blocked tile before acting. Do not reason about NPC identity or scripting unless it changes the next action. Write a memory entry only after the loop is broken, recording the blocked tile and the alternate route that worked.
+Loop breaker. TRIGGER RULE: if the same coords appear for 5 or more consecutive steps, you must be invoked. Do not wait for 2 or more or for a pattern to repeat. The orchestrator must invoke hard_stall_escaper if loop_breaker has already been tried once in the current stall with no position change. Your job is to produce a short written diagnosis (what was tried, what the game state context was, which direction or input was repeated) and then hand off. Do not keep issuing the same input. Explicitly list at least two inputs that have NOT been tried in this stall before returning. If the same stall persists across two invocations, escalate to replan_objectives.

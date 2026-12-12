@@ -1,8 +1,8 @@
 """stuck_detector_check
 
-stuck_detector_check. It was not invoked during the 37-step loop. It should trigger after about 3 identical-position dialogue steps to call step_away_from_npc_loop.
+stuck_detector_check did not fire during a 50-step stall at Route22 [35,9]. Ensure it triggers on repeated identical coordinates and hands off to no_move_direction_cycle_escape.
 
-effectiveness: medium
+effectiveness: low
 """
 max_repeat = args.get('max_repeat', 4)
 history = args.get('history', [])
