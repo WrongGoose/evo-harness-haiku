@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Repr leak detected. Stop using tool_calls and send press_buttons directly, with a committed direction, until a readable response returns.
+The previous turn produced an unparsed or repr-leaked response. Send press_buttons now in the last productive direction. Verify the coordinate change and return control once the position updates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger after the second consecutive turn whose reasoning is an unparsed object repr (for example, '<utils...ResponseAdapter object at 0x...>'), not after five or more. On trigger, immediately issue a single press_buttons call with a direction chosen from the current objective or from the last successful movement direction. Do not attempt to re-issue the same tool call that produced the repr. Continue issuing press_buttons calls until a turn returns readable reasoning. Never leave a turn with no action.
+Trigger: any single turn whose reasoning contains a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or whose action is tool_calls with no parsed result. Do NOT retry the same tool_call. Immediately issue press_buttons with the next direction toward the current objective. If the last successful move was in direction D, press D first. If there is no known direction, cycle RIGHT, DOWN, UP, LEFT. Return to the orchestrator after one successful position change or after 3 forced presses, whichever comes first. Never spend more than 2 consecutive turns on tool_calls without a position change.

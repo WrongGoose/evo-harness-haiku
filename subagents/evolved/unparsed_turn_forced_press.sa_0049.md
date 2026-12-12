@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed turn: send a committed multi-press in one direction via press_buttons. Do not alternate directions.
+Stall detected at the current coordinates with repeated unparsed turns. Force press_buttons in the last productive direction now and resume planning only after the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-When the previous turn's reasoning was unparsed, send press_buttons instead of tool_calls. Use a multi-press sequence (3 to 5 presses) in one direction rather than a single press, to reduce the number of unparsed turns. Keep the direction stable across turns; do not alternate LEFT and RIGHT on consecutive turns unless a blocking message appears. Log the coordinate after each batch so the oscillation can be detected.
+Priority watchdog. If any position-stall pattern appears (same coordinates for 3 or more consecutive turns with unparsed or tool_calls actions), override the planned action and call press_buttons directly. Do not call get_game_state or process_memory during the stall, since those calls appear to contribute to the unparsed loop. Resume normal planning only after coordinates change. Log the stalled coordinate so blocked_direction_memory (sa_0034) can record it.
