@@ -1,6 +1,6 @@
 """interact_with_adjacent_object
 
-interact_with_adjacent_object. Worked on the Charmander ball from (6,4) facing UP after the movement preview showed the ball blocks movement. Stand orthogonally adjacent and press the direction toward the object, then A.
+Interact with adjacent object. Successful for the Poke Ball at (6,3) once the player was directly below it and facing up.
 
 effectiveness: high
 """

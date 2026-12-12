@@ -1,6 +1,6 @@
 """step_away_from_npc_loop
 
-Breaks NPC-triggered dialogue loops by closing any open text with B and then stepping one tile away from the NPC. Use when the same dialogue re-appears after repeated A/B presses while the player stands next to an NPC.
+Step away from NPC loop. Stepping DOWN from (5,3) to (5,4) returned the overworld and broke the Oak question loop, which confirms the approach.
 
 effectiveness: high
 """

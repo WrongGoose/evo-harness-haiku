@@ -1,6 +1,6 @@
 """oak_starter_pick_from_below
 
-From Oak's Lab with Oak's question already answered, approaches the Charmander ball (default at (6,3)) from the tile directly below (6,4), faces UP, presses A to read the species text, advances text, and confirms YES. This is the verified path that worked at steps 139-146.
+Oak starter pick from below: verified. Stand at (6,4), face UP toward the Charmander ball at (6,3), press A. This produced the species info, the YES/NO prompt, and Charmander in the party. Dialogue must be advanced with A afterward.
 
-effectiveness: medium
+effectiveness: high
 """

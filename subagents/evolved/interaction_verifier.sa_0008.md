@@ -8,7 +8,7 @@ Verifies that an NPC, object, or sign interaction actually fired before the agen
 
 ## Directive
 
-Check whether the last interaction produced the expected change and report success, no-change, or unexpected result.
+Confirm whether the last interaction produced its expected result (dialogue, menu, item, or state change), and report success or the failure mode.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when status is EVENT_FIRED, NO_EFFECT after two attempts, or BLOCKED afte
 
 ## Instructions
 
-You verify whether an interaction succeeded. Compare the state before and after the action. Success requires one of: coordinates changed, a new menu or prompt appeared, an item or Pokemon was added to the party or bag, or the context changed. 'Movement attempted but coordinates unchanged' is not a failure by itself when the context is dialogue, but it is a blocked signal when the context is overworld. Report the observed change in one line. If nothing changed after an A press on an object, report that the object is not interactable from the current tile and suggest an adjacent tile.
+Verify that intended interactions happened. Ignore 'Movement attempted but coordinates unchanged' warnings whenever context is 'dialogue' or 'battle', since movement is not expected there. In overworld, a coordinate-unchanged warning is valid only if the movement preview shows a blocking object or wall. For interactions (A on objects/NPCs), verify success by a change in context (overworld to dialogue), a new text line, or a new menu, not by coordinate change. If the same interaction has failed twice, report that the target may be at a different tile and suggest a repositioned approach.

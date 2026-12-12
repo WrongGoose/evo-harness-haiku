@@ -1,6 +1,6 @@
 """press_a_until_overworld
 
-press_a_until_overworld. Caused a 30+ step loop in Oak's Lab because repeated A re-triggers NPC scripts when the player stands adjacent to the NPC. Add a press cap (about 6) and, if the same text repeats, switch to step_away_from_npc_loop.
+Press A until overworld. Used heavily for dialogue and battle text. Reliable, but each press is a separate call, so prefer the code-based advance_text_until_context skill for long sequences.
 
-effectiveness: low
+effectiveness: medium
 """

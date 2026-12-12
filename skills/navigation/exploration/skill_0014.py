@@ -1,6 +1,6 @@
 """oak_starter_pick_flow
 
-Oak's Lab starter sequence: close any open dialogue with B, verify overworld, then face the chosen Poke Ball from its adjacent tile and press A. Confirm the selection with A on the yes prompt. Intended for OaksLab at the ball row y=3 with the rival adjacent. Verify coordinates after each step.
+Oak starter pick flow. Pressing A at (5,3) with Oak directly above re-shows the 'which Pokemon?' question and loops. Do not rely on this path. Prefer approaching the ball from a tile that directly faces it (see skill_0017).
 
 effectiveness: low
 """

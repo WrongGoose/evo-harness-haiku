@@ -1,3 +1,3 @@
 # Starter selection stalls in dialogue loop
 
-RESOLVED: starter loop closed by B then moving to (5,4). Use the verified starter acquisition procedure in mechanics/oak_lab.
+Historical: starter selection dialogue loop, resolved. See oak_lab_loop entry for the workaround.
