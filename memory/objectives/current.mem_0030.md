@@ -1,3 +1,3 @@
 # Charmander low HP on Route 22
 
-Charmander is at critically low HP (1/22 at step ~2191-2199) in a wild Rattata battle at Route22 (17,8). No healing item is confirmed in memory. Prioritize survival: run or heal before further Route 22 exploration.
+Charmander at 3/24 HP on Route22 (as of step ~2251). Nearest heal is Viridian Pokecenter; reach it by walking the row 12 corridor west and then north/west into Viridian. Do not stop to deliberate; heal before any further wild battle.

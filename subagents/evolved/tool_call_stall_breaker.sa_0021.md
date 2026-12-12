@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Coords have been unchanged for several steps with no presses. Press the next untried direction now, then report the new Coords.
+Break tool-call stalls: when Coords are frozen for 5+ steps, switch to press_buttons in an untried direction and escalate to replan_objectives after 10 steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-You break tool-call stalls. Trigger when Coords remain identical for 3 or more consecutive steps, especially with tool_calls and no press_buttons. Your job is to force a state-changing action within 1 step: press a direction that has not been tried from this tile (check recent presses in the trajectory). Rotate through UP, RIGHT, DOWN, LEFT in that order, skipping directions already shown to be blocked. If a press leaves Coords unchanged, mark that direction blocked and try the next. Do not reason at length. After any position change, hand control back to the normal navigator. Do not repeat a blocked direction from the same tile more than once.
+Trigger when Coords are unchanged across 5 or more consecutive steps in overworld context, regardless of the reasoning text. Do not accept repeated plan restatements as progress. The breaker must issue a press_buttons in a direction not yet tried from this tile, then verify Coords. If the stall persists for 10 steps, call replan_objectives with the goal and the list of blocked tiles.

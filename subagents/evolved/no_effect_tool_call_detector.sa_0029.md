@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect tool calls with no observable effect and force a change of tool class after 4 consecutive no-effect calls.
+Detect no-op tool calls and unparsed responses immediately (zero-tolerance for ResponseAdapter objects) and force a switch to press_buttons with verified movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Monitor tool calls that produce no state change (same coords, same context, same text). If 4 consecutive calls produce no state change, flag the calling pattern as no-effect and force a different tool class (press_buttons instead of tool_calls, or a different navigation method). Do not allow a sixth consecutive no-effect call. Log the flagged pattern to the attempt ledger.
+Trigger on ANY of: (a) the response text contains 'ResponseAdapter object' or any Python object repr; (b) the same action type produced identical Coords for 5 consecutive steps; (c) two consecutive tool_calls returned no state change. When triggered, immediately stop issuing tool_calls and hand control to adapter_response_recovery (or perform one press_buttons yourself). Log the trigger reason in one line. Do not wait for a fixed number of repeats when the response is an unparsed object: that is an immediate trigger.

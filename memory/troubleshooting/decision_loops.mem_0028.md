@@ -1,3 +1,3 @@
 # Act after repeated unparsed or no-move turns
 
-If several consecutive turns return no readable reasoning or repeat the same position (as on Route22 steps 951-1000), stop planning. Send a direct press_buttons move toward the next target and check the coordinates after it. Do not re-count map rows.
+Act after repeated unparsed or no-move turns. Concrete rule: after 2 consecutive unparsed or no-move turns, switch to press_buttons with one direction and verify the Coords change. Repeated tool_calls with no coordinate change (seen at Route22 16,9 for 50+ steps) means the loop breaker has not been applied.

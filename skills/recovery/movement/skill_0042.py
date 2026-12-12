@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-Forced press on garbled responses did not fire during the Route22 idle loop, where most steps had unrendered reasoning and no press.
+forced_press_on_garbled_response did not break the loop in steps 2252-2300. Prefer the verified sweep variant that checks position after each press.
 
 effectiveness: low
 """

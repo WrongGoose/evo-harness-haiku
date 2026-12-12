@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-The no_idle_tool_call_guard did not prevent many steps of empty tool calls with no reasoning or movement during the stall and battle.
+no_idle_tool_call_guard did not fire during a 50-step stall in which tool_calls produced no movement. It should trigger after about 3 unchanged-position steps and call verified_direction_sweep_until_moved rather than relying on reasoning.
 
 effectiveness: low
 """

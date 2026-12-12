@@ -1,6 +1,6 @@
 """route22_gate_stall_breaker
 
-Route22 gate stall breaker switched to RIGHT, which moved the player, but the stall persisted for about 50 steps first. The breaker needs a hard cap and position verification.
+route22_gate_stall_breaker is relevant here because the stall is on Route22. Route it through the verified sweep so it stops once the position changes.
 
-effectiveness: low
+effectiveness: medium
 """

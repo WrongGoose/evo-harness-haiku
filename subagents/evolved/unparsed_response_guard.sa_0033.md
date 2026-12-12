@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Detect unreadable tool responses and re-read game state before taking further action.
+Guard against unparsed tool responses. Treat object reprs as failures, do not reuse stale plans, and escalate after 3 consecutive failures.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Guard against unreadable tool responses. If a response shows an object repr (e.g., ResponseAdapter) instead of text, do not infer the result. Call get_game_state to confirm the true state before any planning. After 3 consecutive unreadable responses, hand off to silent_response_recovery. Never log an unreadable step as a successful move.
+Parse each action's response before reasoning about it. If the response is an unrendered object repr instead of text or JSON, treat the action as failed and do not carry its plan forward. Do not restate the same plan after a failed action. After 3 consecutive unparsed responses, escalate to adapter_response_recovery and prefer press_buttons for all movement until a parsed response returns.
