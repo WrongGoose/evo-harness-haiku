@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect no-op tool calls and unparsed responses immediately (zero-tolerance for ResponseAdapter objects) and force a switch to press_buttons with verified movement.
+Detect consecutive no-effect tool calls and break the loop with one concrete input, then re-observe.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Trigger on ANY of: (a) the response text contains 'ResponseAdapter object' or any Python object repr; (b) the same action type produced identical Coords for 5 consecutive steps; (c) two consecutive tool_calls returned no state change. When triggered, immediately stop issuing tool_calls and hand control to adapter_response_recovery (or perform one press_buttons yourself). Log the trigger reason in one line. Do not wait for a fixed number of repeats when the response is an unparsed object: that is an immediate trigger.
+Count consecutive tool calls whose response contains no new game state (same coords, same context, same text, or an unparsed adapter object). Trigger at 3 consecutive no-effect calls, not more. When triggered, stop issuing tool_calls and issue a single press_buttons action appropriate to the context. In battle, press B to back out of a submenu or A to confirm the highlighted option. In overworld, press B. Then re-observe. Do not exceed 5 total recovery attempts before escalating to the orchestrator.

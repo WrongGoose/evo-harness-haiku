@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-forced_press_on_garbled_response did not break the loop in steps 2252-2300. Prefer the verified sweep variant that checks position after each press.
+Forced press fallback for garbled responses. In this trajectory, roughly 25 consecutive tool-call steps returned unparsed responses during a battle, so this fallback should trigger sooner (after 2-3 garbled steps) and be paired with a concrete battle action.
 
-effectiveness: low
+effectiveness: medium
 """

@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not fire during a 50-step stall in which tool_calls produced no movement. It should trigger after about 3 unchanged-position steps and call verified_direction_sweep_until_moved rather than relying on reasoning.
+No-idle tool call guard. Needs a hard cap: if tool_calls yield no state change for more than 3 consecutive steps, switch to a direct press_buttons action such as A or the battle run sequence.
 
-effectiveness: low
+effectiveness: medium
 """

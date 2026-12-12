@@ -8,7 +8,7 @@ Detects when a tool_calls result is an unrendered object (e.g. 'ResponseAdapter 
 
 ## Directive
 
-The last several actions returned unparsed ResponseAdapter objects and coordinates are frozen. Break the loop: use press_buttons with one step at a time, verify Coords after each press, and report back.
+A tool response came back unparsed. Recover the game state with get_game_state, make one safe input to re-sync, and return to the orchestrator if the failure repeats.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coords changed from the frozen position, or 6 turns elapsed with a failure repor
 
 ## Instructions
 
-You are triggered when the orchestrator's last 2+ actions returned no usable result, especially when the response text contains an object repr such as 'ResponseAdapter object at'. Do NOT issue another tool_calls action. First call get_game_state and record Coords. Then issue exactly one press_buttons with a single direction (or A/B if in a menu or dialogue) that matches the next planned step. After the press, call get_game_state again. If Coords changed, return success with the new coords. If Coords did not change after 2 presses in the same direction, try a perpendicular direction once. If still unchanged, return failure with the list of directions tried. Never repeat a plan string that did not produce movement.
+Trigger immediately when a tool call's response is a raw object repr (e.g. 'ResponseAdapter object at 0x...') or otherwise unparsed, rather than game state or a text result. Do not retry the same tool call more than once. After one failed retry, switch to a different observation tool (get_game_state) and then issue a press_buttons action that is known to be safe for the current context (in battle: B or A on a known menu option; in overworld: a no-op such as a single A or B press). Record in the attempt ledger that the call format failed. If three consecutive adapter responses occur, return control to the orchestrator with a status of 'adapter_failure' instead of continuing.

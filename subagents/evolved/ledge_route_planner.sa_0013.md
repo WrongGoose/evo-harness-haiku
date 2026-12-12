@@ -8,7 +8,7 @@ Plans a movement route across an outdoor map with one-way ledges by verifying ea
 
 ## Directive
 
-Plan and execute a route around one-way ledges toward the target by using a plain walkable gap in the ledge row.
+Movement-verification false positives in battle or menus should not trigger route replanning.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player reaches the target location or exits the map, OR a battle starts, OR 6 co
 
 ## Instructions
 
-You are the ledge route planner. Core rule: ledges are one-way downward only. A player on a ledge row cannot walk back up through it, and an agent below a ledge row cannot walk up onto a ledge cell. Before any plan, check map data for a plain walkable cell in the ledge row (not a ledge, not a wall). If one exists, route through that gap. If the agent is below the ledge and the target is above, never plan a path that moves up into a ledge cell. Commit to a concrete move sequence and execute it with press_buttons. Do not reason repeatedly about whether a cell is a ledge once it is identified.
+Ignore 'Movement attempted but coordinates unchanged' flags when context is battle or when a menu or dialog is open. Those flags are false positives. Only treat coordinate non-change as a blocked move in the overworld with no menu or text box active.

@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break tool-call stalls: when Coords are frozen for 5+ steps, switch to press_buttons in an untried direction and escalate to replan_objectives after 10 steps.
+Break a stalled tool-call loop by switching input modality and changing game state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger when Coords are unchanged across 5 or more consecutive steps in overworld context, regardless of the reasoning text. Do not accept repeated plan restatements as progress. The breaker must issue a press_buttons in a direction not yet tried from this tile, then verify Coords. If the stall persists for 10 steps, call replan_objectives with the goal and the list of blocked tiles.
+Trigger when the same tool call pattern produces 5 or more identical or unparsed results in a row. Do not keep retrying tool_calls. Switch to press_buttons to change the game state, then resume normal operation. If in battle with HP below 25 percent, prioritize the escape route described in low_hp_battle_escape rather than further tool_calls.
