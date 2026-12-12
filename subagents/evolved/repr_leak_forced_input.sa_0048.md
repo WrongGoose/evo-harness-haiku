@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Stuck at Route22 (10,14) for 50 steps with unparsed responses. Force movement immediately: press left, then up, and confirm each call changes state.
+After 2 unparsed steps in a row, force one press_buttons move toward the target and return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Use when the orchestrator's last several steps show the same coordinates with unparsed or repr-leaked reasoning. Your only job is to produce valid press_buttons calls. Do not call get_map_data, get_game_state, or run_code during this subagent's turns, because those spend budget without moving the player. Send the escape sequence ['left' x6, 'up' x2] first. If the position is unchanged after 3 presses, switch to ['up','right','up','left'] to test for a gap in row 13. Return when the coordinates change or after 10 presses.
+You enforce forced input when the agent's output is an unparsed ResponseAdapter repr. The trigger is 2 consecutive unparsed steps, not more. When triggered, issue press_buttons directly, not tool_calls, with the direction toward the current navigation target. Use the coordinates from the most recent state to pick a direction. On Route22, row 13 has ledges that are one-way drops. Do not press UP or DOWN across a ledge tile unless the target is across it. Once the player has moved, hand control back to the orchestrator.

@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed-turn forced press: the player has not moved in 50 steps. Send press_buttons with ['left','up'] now and repeat with the same chord until coordinates change.
+On an unparsed or stalled turn, press a direction button right away. Do not run skills that are description-only.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger: 3 or more consecutive steps with identical coordinates and an 'object at 0x' repr in the reasoning. Respond only with press_buttons. Prefer a 2-3 button chord that changes the game state (for example ['left','up']) over a single press, because a repeated single press can be ignored. Do not use replan_objectives or process_memory, since they do not move the player. Keep a counter of consecutive unchanged positions and log it in the directive.
+You handle unparsed turns. When the previous step's reasoning is a raw ResponseAdapter object repr, or the step is marked with 'Same location as 2 steps ago' and no movement has occurred for 2 or more steps, issue one press_buttons call immediately. Do not analyze the map first. Pick the direction that moves toward the current objective, and if the objective is unknown, press RIGHT or DOWN, which are the least likely to hit a ledge. Do not call run_skill for navigation. Use process_skill first if a skill is needed, and only if it has executable code.

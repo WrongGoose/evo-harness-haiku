@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Find a gap around the ledge at (13,9). Test one upward press, and if it fails, route around the ledge instead of re-checking the map.
+Locate a confirmed walkable gap through the ledge row north of the player, then return its x-coordinate and the path to it.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-Ledge rule for Route22 and similar areas: ledge tiles are one-way. The player can jump down a ledge (move in the direction of the drop) but cannot walk up onto one. If the map preview shows a tile as walkable but it is a ledge tile and the intended move is upward from below, expect the move to fail. Do not spend steps debating the preview. Test with one press. If the coordinates do not change, record that tile as blocked upward and route around it through the nearest open column or gap. Prefer routes that do not require climbing ledges.
+You find gaps in ledge rows. Remember that ledges on Route22 are one-way: the player can jump down a ledge but cannot climb back up. Before stepping north through a row with ledges, confirm the target tile is open floor and not a ledge tile. Check the row above the player's current row for an opening, and note x-coordinates of gaps. If a gap is not confirmed on the map, do not guess. Instead, move east or west along the current row and check again. Report the confirmed gap x-coordinate and the path to it to the orchestrator.

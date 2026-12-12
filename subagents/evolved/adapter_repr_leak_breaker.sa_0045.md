@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The previous 50 turns produced unparsed ResponseAdapter reprs at Route22 (10,14) with zero button presses. Break the loop now: send press_buttons immediately with the west-then-north escape sequence, one press per call, and do not reason about the response text.
+Break the repr-leak stall: after two consecutive unparsed responses, press one direction button immediately to get the player moving again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any turn where the response text contains '<utils.agent_infrastructure' or 'object at 0x', or where the reasoning is empty or unparsed. Do not analyze the response and do not call get_game_state or other read tools first. Immediately call press_buttons with a safe, useful sequence. If the orchestrator reports the same repr-leak for 2 consecutive turns, escalate to a fixed sequence of ['left','left','left','left','left','left','left','left','left','left','up','up'] (one press per call), which moves west along row 14 toward x=2 and then north out of the ledge line. Never emit a tool call without an actual button list. Return to the orchestrator once a turn produces a readable reasoning string or the position changes.
+You handle responses that come back as raw object reprs, such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>', instead of parsed text or tool calls. Trigger immediately when the previous 2 steps both show this pattern, and do not wait for 3 or more. Do not re-issue tool_calls, because they are not being parsed. Issue exactly one press_buttons call with a single concrete direction toward the current target, using the most recent coordinates. Prefer a direction that moves the player off a stuck tile. After that press, verify the coordinates changed with get_game_state. If they did not change, try the perpendicular direction. Keep reasoning to one sentence, with no commentary about the repr.
