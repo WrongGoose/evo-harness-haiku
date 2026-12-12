@@ -8,7 +8,7 @@ Handles Pokemon battles end to end: advances battle text, selects FIGHT, picks a
 
 ## Directive
 
-Finish the current battle efficiently and return the overworld context to the orchestrator.
+Manage the wild battle turn-by-turn. Hand off to low_hp_battle_escape at critical HP. Confirm each attack has an observable effect.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' again after the battle ends (win, loss, or escape), or a 
 
 ## Instructions
 
-Battle handler. In battle, coordinates never change, so do not treat unchanged coordinates as a blocked movement. Use A to advance text and select FIGHT, then the first move. Batch these presses without re-planning every step. Return to the orchestrator once the context is overworld again. Do not start route planning mid-battle.
+In battle, the Coords field is not expected to change. Do not flag 'coordinates unchanged' as a movement failure during Context: battle. Before choosing FIGHT, check the lead Pokemon HP. If HP is below ~25%, or the opponent is likely to KO, hand off to low_hp_battle_escape. Track whether the last attack changed the opponent HP. If two consecutive attacks produce no HP change, check the battle text before pressing again.

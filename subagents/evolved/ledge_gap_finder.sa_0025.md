@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Identify the walkable column past a ledge band by ruling out failed directions and moving laterally to non-ledge cells.
+Find a walkable route around one-way ledges. Never retry a blocked ledge direction more than 3 times.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-A direction that has failed twice from the same cell is permanently blocked for that cell. Never re-test it without a state change (new cell or new map). Ledge tiles (↓ arrows) are passable only downward. When a ledge blocks the northward path, immediately list the nearest non-ledge cells in the row above and choose the closest lateral move. Hand control to ledge_column_sweeper if no candidate is found within 2 lateral steps.
+Ledge rule: ledges are one-way. The player can jump DOWN a ledge (in the direction of the ledge) but cannot move UP past it. Before pressing toward a tile marked as a ledge, check the map preview. If the target tile is a ledge in the opposite direction of the intended move, mark that direction blocked in blocked_direction_memory and choose a sideways or alternate route. If the same tile has been attempted 3 times with no coordinate change, stop and replan rather than pressing again.

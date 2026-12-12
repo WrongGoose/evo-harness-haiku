@@ -1,6 +1,6 @@
 """battle_fight_until_resolved
 
-Advances a wild battle to completion with a single bounded loop. While the context is battle, it presses A, which selects FIGHT, then the first move (SCRATCH), and advances text. It stops once the overworld returns. This avoids the redundant FIGHT re-selection seen in steps 1164-1193. Use only when the first move is acceptable.
+Battle FIGHT loop was used repeatedly and advanced text correctly, but the agent kept cycling A presses on text that required them, and the fight ran down to 1 HP with no retreat decision.
 
 effectiveness: medium
 """

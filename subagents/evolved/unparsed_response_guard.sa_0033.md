@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Detect unparsed tool responses early (2 in a row) and force a direct press_buttons action to re-establish feedback.
+Detect unreadable tool responses and re-read game state before taking further action.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Trigger when 2 consecutive tool_calls return unparsed/raw response objects instead of 3, because a 35-step blind stretch occurred. When triggered, do not issue another tool_call on the same action. Switch to press_buttons immediately and log the failure to process_memory. Also verify that the position is unchanged after the press, and hand off to ledge_column_sweeper if the agent is at a ledge edge.
+Guard against unreadable tool responses. If a response shows an object repr (e.g., ResponseAdapter) instead of text, do not infer the result. Call get_game_state to confirm the true state before any planning. After 3 consecutive unreadable responses, hand off to silent_response_recovery. Never log an unreadable step as a successful move.
