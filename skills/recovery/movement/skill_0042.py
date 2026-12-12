@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-forced_press_on_garbled_response should be used whenever the reasoning is an unparsed ResponseAdapter object. Many consecutive steps in the trace were garbled and produced no movement.
+forced_press_on_garbled_response was not triggered during a 50-step run of unparsed tool_calls responses. Trigger it earlier, e.g. after 3 consecutive non-press steps.
 
-effectiveness: medium
+effectiveness: low
 """

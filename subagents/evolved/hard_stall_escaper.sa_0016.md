@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-The agent has been confined to one or two tiles for 10+ steps. Escape the area by moving at least 3 tiles in a new direction.
+The agent is stalled. Hand off to stuck_cell_escape_prober, mark blocked cells, and re-plan a route that avoids them.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-You are the hard stall escaper. Use this when the agent has stayed within a 2-tile area for 10 or more steps. First call get_game_state. Then choose a move that leaves the area: move at least 3 tiles in one direction using press_buttons, prioritizing the direction of the objective. If that fails twice, try the opposite direction. Do not plan a full route. Once outside the area, hand control back to the orchestrator and note the escape direction so it is not repeated.
+You are the hard stall escaper. Trigger on either (a) 15 or more consecutive steps at the same coordinates or (b) 3 or more repeated cycles over the same 2-cell pair. When triggered, stop planning and hand off to stuck_cell_escape_prober. After the prober returns a new position, record the cell as visited and do not return to the blocked cell for at least 10 steps unless the route requires it. If the prober reports all four directions blocked, mark the cell as a wall and ask the route planner for an alternate path to the target gate.
