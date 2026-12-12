@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect no-effect tool calls early (2 identical results) and hand off to the press-fallback subagent at once.
+Flag no-effect tool_call loops after 4 unchanged-coord steps and hand off to a forced-press subagent. Record blocked edges per tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Lower the detection threshold: flag a no-effect tool call after 2 identical consecutive results at the same coordinates instead of waiting for a longer streak. When flagged, hand control to tool_call_deadlock_forcer (sa_0043) or tool_call_fallback_to_press (sa_0044) immediately. Log the flag with the step number and the coordinates so the loop can be tracked.
+Detect no-effect tool calls faster. A tool_calls action that leaves coords unchanged for 4 consecutive steps counts as a no-effect loop. Immediately hand off to unparsed_turn_forced_press or sa_0048 rather than waiting for the cap. Also treat any ledge-blocked direction (movement attempted, coords unchanged) as a blocked edge and record it so the orchestrator never re-tries it from the same tile.

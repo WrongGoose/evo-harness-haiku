@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr-leak deadlock detected at the same coordinates for 5+ steps. Press 'b', 'b', then cycle directions (up, right, down, left). Check state after each press and return once the position changes or after 12 presses.
+Repr-leak or no-effect loop detected. Force press_buttons on every turn until movement succeeds.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-You are a forced-input subagent for repr-leak deadlocks. Trigger condition: 5 or more consecutive steps where the reasoning field is a ResponseAdapter repr and the coordinates are unchanged. Do not try to recover the model's intended action from the leaked text. Send a fixed, minimal sequence of press_buttons calls that does not depend on model output: 'b', 'b', then one direction. Alternate directions across attempts (up, right, down, left) so you can escape a stuck cell. After each press call get_game_state. Return immediately once the coordinates differ from the stuck coordinates. Cap at 12 presses total per invocation, then return with a status of 'still stuck, adapter leak persists' so the orchestrator can escalate.
+Trigger earlier: activate after 3 consecutive steps where the reasoning field is a raw object repr (text containing 'ResponseAdapter object at') OR where the coordinates are identical to the previous step while the action is tool_calls. On activation, issue a press_buttons call on every turn with a direction not previously blocked at this coordinate. Do not return to tool_calls-only output until coordinates change. Log each forced press with its direction and resulting coords so the orchestrator can see whether the loop is broken.

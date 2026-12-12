@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback: presses were issued but position never changed across the stall. Add a position-change check so it does not repeat the same blocked direction.
+The direct press fallback was the only action that changed position during the Route22 stall (RIGHT from (6,14) and (7,14)). Prioritize it when reasoning is garbled.
 
-effectiveness: low
+effectiveness: high
 """

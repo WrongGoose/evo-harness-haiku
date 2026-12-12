@@ -1,6 +1,6 @@
 """garbled_reasoning_verified_sweep_route22_north
 
-Route22 north sweep was not executed during the 50-step stall at [5,14]. Prefer no_reasoning_stall_auto_unstick_route22, which verifies position after each press.
+Did not fire during the garbled-reasoning stall at Route22 (6-8,14). Use idle_tool_loop_verified_press_sweep as the primary fallback when reasoning is non-text.
 
 effectiveness: low
 """
