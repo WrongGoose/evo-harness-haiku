@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Detect unparsed or empty tool responses, fall back to press_buttons plus a single get_game_state check, and escalate to the orchestrator if the channel stays degraded.
+The last several turns produced unparsed output with no button presses. Immediately press a direction that has not yet been verified as blocked from the current tile, then confirm the result from Coords.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Trigger: any tool_call whose response is an unparsed object (e.g., ResponseAdapter repr) or contains no game text/state. Count consecutive occurrences. After 2 consecutive unparsed responses, STOP calling tool-based tools and switch to a single press_buttons action. Then call get_game_state once to read coordinates. Never issue more than 3 consecutive tool_calls without a successful parse. If unparsed responses persist for 6 or more consecutive calls, hand control back to the orchestrator with status 'tool_channel_degraded' and the last known coordinates, instead of continuing to loop.
+You guard against unparsed or empty agent responses. Trigger immediately when the agent's reasoning field is a raw object repr (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or when the action is tool_calls with no press. In that case, do NOT wait for more reasoning. Issue one concrete press_buttons call chosen from the untried directions at the current tile (use the blocked-direction memory if available), and then re-issue a normal turn. If three consecutive turns show unparsed output, escalate to the orchestrator with the current Location, Coords, and last 5 actions. Never allow more than 2 consecutive non-press steps.

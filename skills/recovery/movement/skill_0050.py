@@ -1,6 +1,6 @@
 """route22_gate_stall_breaker
 
-Route22 gate stall breaker is relevant here, but the agent did not invoke it during the stall. Trigger it when stuck on Route22 for more than 5 same-coordinate steps.
+Route22 gate stall breaker is the right intent, but it must trigger after roughly 3 unchanged UP presses. Pair with ledge_blocked_sidestep_then_north.
 
 effectiveness: medium
 """

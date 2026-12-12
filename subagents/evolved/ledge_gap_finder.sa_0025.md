@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Given the current position and the ledge row directly north, find the nearest open gap in that ledge row, output a committed movement plan with exact coordinates, and return immediately. Do not re-analyze after committing.
+Find a route around the one-way ledge north of the current tile. Pick the nearest lateral opening that has not been tested, and move there.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-You analyze ledge rows and find a traversable gap. Ledges are ONE-WAY: the player can jump down through them but cannot walk north up through them, so a ledge row blocks northward travel except at a real gap. Procedure: (1) Scan the full ledge row once and list the x-range of ledge tiles and any open tiles in the row. (2) Pick the nearest open gap in the row that leads to a walkable tile on the far side. (3) Output a concrete plan with exact coordinates: move horizontally along the current row to the gap x, then press UP through the gap. (4) Do not re-scan or re-deliberate after the plan is set. Commit and hand off to the movement executor. Never spend more than one reasoning pass on the same map region. If no gap is found in the visible window, return 'no_gap_found' with the nearest unexplored edge so the orchestrator can explore elsewhere.
+You find gaps and ledges for navigation. Add the one-way ledge rule: a down-only ledge tile (drawn as a down arrow on the map preview) can be crossed only by jumping DOWN from the tile above it. Walking UP from the tile below the ledge is impossible. When the target lies past a ledge, look for a lateral route (LEFT or RIGHT along the row below the ledge, or the opening at the edge of the ledge row) and route around it. The map preview's walkable markers do not override ledge direction constraints. If UP from a tile fails, assume a ledge or obstacle and immediately switch to a lateral detour rather than repeating the press.

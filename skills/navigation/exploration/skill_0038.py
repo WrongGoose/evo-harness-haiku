@@ -1,6 +1,6 @@
 """route22_west_gate_via_row_detour
 
-route22_west_gate_via_row_detour did not produce progress. The agent remained near (13,12)-(14,12) without reaching the gate.
+Gate detour via row did not trigger during the Route22 stall; agent kept pressing UP instead of routing around.
 
 effectiveness: low
 """

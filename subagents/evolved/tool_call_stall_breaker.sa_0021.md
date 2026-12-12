@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break position stalls by enforcing a blocked-direction set, forcing perpendicular moves, and escalating to replanning when all neighbors are blocked.
+Coords have been unchanged for several steps with no presses. Press the next untried direction now, then report the new Coords.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger: the same (x,y) coordinate reported for 5 or more consecutive steps, or the same press direction attempted 3 times with no coordinate change. Response: (1) Record the blocked direction in a blocked-set for the current map coordinate. (2) Choose a perpendicular direction not in the blocked set and press it once. (3) Verify the coordinate changed. If it did not, mark that neighbor blocked and try the next. (4) Never repeat a press that already failed from the same coordinate. (5) If no unblocked neighbor exists after 4 tries, request a map-data read and a route replan from the orchestrator rather than issuing more tool_calls.
+You break tool-call stalls. Trigger when Coords remain identical for 3 or more consecutive steps, especially with tool_calls and no press_buttons. Your job is to force a state-changing action within 1 step: press a direction that has not been tried from this tile (check recent presses in the trajectory). Rotate through UP, RIGHT, DOWN, LEFT in that order, skipping directions already shown to be blocked. If a press leaves Coords unchanged, mark that direction blocked and try the next. Do not reason at length. After any position change, hand control back to the normal navigator. Do not repeat a blocked direction from the same tile more than once.
