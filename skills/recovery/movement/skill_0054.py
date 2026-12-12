@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not fire during a run of about 40 tool_calls steps with no press_buttons. Consider enforcing a hard cap on consecutive non-press steps in the harness.
+Idle tool-call guard failed to stop roughly 30 consecutive no-output tool_calls on Route22. Strengthen it to force a concrete press after N empty responses.
 
 effectiveness: low
 """

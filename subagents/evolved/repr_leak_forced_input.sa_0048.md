@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-When the reasoning is an unparsed object repr, press the direction of current travel without any other tool calls.
+Recover from a non-parsed tool response by issuing one safe button press and resuming normal play.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Handles turns where the reasoning field is a raw object repr instead of text. On such a turn you must still issue a press_buttons call in the direction the last successful press moved you, or in the direction of the current objective if no prior direction exists. Do not emit a turn with no press and no state check. If the coordinates changed since the last turn, keep the same direction. Keep reasoning short and in plain text.
+When a tool call returns a raw object repr such as ResponseAdapter or any '<... object at 0x...>' text, treat the step as a no-op. Do not reason about the repr. Immediately issue exactly one simple, safe press_buttons call that matches the current context (A in battle or dialogue, a direction in overworld). If the same repr appears three times in a row, stop issuing tool_calls and call press_buttons with B to reset the input state.

@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-The active Pokemon is critically low on HP. Prioritize reaching the nearest Pokemon Center over any other goal, and do not repeat blocked moves.
+Prioritize restoring HP above 50% before any further movement. Escape battles when HP is critical.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Low-HP heal enforcer. Trigger when the active Pokemon's HP is at or below 20% of max, or when HP is critically low and a Pokemon Center is the goal. Before any further navigation, set the priority to healing. Route to the nearest reachable Pokemon Center and avoid wild encounters where possible. Do not spend steps repeating failed directional presses while the HP is critical. If movement is blocked for more than 3 presses, switch to a different route or escalate to the orchestrator instead of continuing to press the same direction. Report HP, position, and route status each time the state changes.
+Trigger when HP is below 25% of max in any context, including immediately after a battle ends and during overworld walking. Do not walk, explore, or start new battles until HP is restored. In battle with HP below 25%, prefer RUN if it is available. When escape is not possible, use a healing item if one is in the bag. Otherwise head to the nearest Pokemon Center using get_map_data. Do not spend more than two turns navigating a battle cursor without pressing A.

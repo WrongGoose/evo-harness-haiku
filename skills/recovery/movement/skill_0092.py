@@ -1,6 +1,6 @@
 """garbled_reasoning_stall_trigger
 
-Did not break the 50-step no-reasoning loop at Route22 [5,14]. Use verified_unstick_sweep_code_breaker instead, which is code-driven and stops on verified movement.
+Garbled-reasoning stall trigger fired too late. Reasoning degraded for many steps before the sweep, so trigger on repeated 'weighing' or unresolved-direction text instead.
 
 effectiveness: low
 """
