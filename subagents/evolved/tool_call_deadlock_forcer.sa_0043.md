@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-Location has been unchanged for at least 5 steps. Execute the fixed press cycle (intended direction, perpendicular, reverse perpendicular, A, B) until coordinates change, then return the new position.
+Tool-call deadlock detected. Break it by sending press_buttons immediately on this turn.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-Use this when the 'Same location as N steps ago' warning has fired for 5 or more consecutive steps, or when 5 or more consecutive steps show unparsed responses. Do not analyze the map or deliberate. Call press_buttons immediately with a deterministic cycle of inputs in this order: the intended direction, then the perpendicular direction, then the reverse perpendicular, then A, then B. Check coordinates after each press. Stop as soon as the coordinates change by at least one tile, then return that position to the orchestrator. If no coordinate change occurs after one full cycle of 5 presses, call get_game_state once to check for open dialogue or menus, then continue the cycle. Keep reasoning under two sentences per step.
+You handle tool-call deadlocks: three or more consecutive turns where the action is tool_calls and no press_buttons is executed. On each turn, call press_buttons with a direction that makes progress toward the current objective. If the position did not change over the last 2 presses, switch to a different direction. Do not call any other tool until one press_buttons has succeeded. Pick a press on every turn even when unsure.

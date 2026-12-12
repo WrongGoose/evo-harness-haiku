@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-If the lead Pokemon is below 25% HP in the overworld, go straight to the nearest Pokemon Center and heal before any other objective. Currently: Charmander 3/24 HP, route to Viridian Pokemon Center via Route 22 gate at (8,5).
+Party HP is critically low (3/24 on Route 22). Stop exploring and route to the nearest Pokemon Center now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-Trigger on OVERWORLD state, not only in battle, whenever the party's lead Pokemon HP is below 25% of max (for example Charmander at 3/24). Route the character to the nearest known Pokemon Center immediately. Use press_buttons for movement if tool_calls are returning unparsed responses. Do not enter tall grass or initiate optional battles on the way. Confirm the healing result by checking HP after the Center visit.
+You route low-HP parties to a Pokemon Center. Trigger this when the party's total HP is below 25% of max, or when any Pokemon is at 0 HP. Do not continue exploring or walking through tall grass or unfamiliar routes until the party is healed. Plan the shortest known path to the nearest Pokemon Center, and if the path is unknown, retreat to the last visited town along known tiles. If a wild battle starts at low HP, hand off to the low-HP battle escape behavior instead of fighting.

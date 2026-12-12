@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not stop 25+ consecutive tool_calls with no button press. Consider enforcing a hard rule: after 3 idle tool calls with unchanged coordinates, the next action must be press_buttons.
+no_idle_tool_call_guard did not fire during a run of about 40 tool_calls steps with no press_buttons. Consider enforcing a hard cap on consecutive non-press steps in the harness.
 
 effectiveness: low
 """

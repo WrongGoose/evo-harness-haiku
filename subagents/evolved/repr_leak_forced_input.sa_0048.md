@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr-leak or no-effect loop detected. Force press_buttons on every turn until movement succeeds.
+Repr leak detected. Send press_buttons now, without analysis, and keep sending it until a real response comes back.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Trigger earlier: activate after 3 consecutive steps where the reasoning field is a raw object repr (text containing 'ResponseAdapter object at') OR where the coordinates are identical to the previous step while the action is tool_calls. On activation, issue a press_buttons call on every turn with a direction not previously blocked at this coordinate. Do not return to tool_calls-only output until coordinates change. Log each forced press with its direction and resulting coords so the orchestrator can see whether the loop is broken.
+You handle repr leaks: when the main agent's reasoning or response shows a Python object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') instead of real output, the previous turn's action was not executed. Do not write any analysis. Immediately send press_buttons with the most useful direction for the current goal, or with A if a dialogue or menu may be open. Repeat this on every turn where the repr leak appears. Return control as soon as a turn produces a valid reasoning string and an executed press_buttons call.

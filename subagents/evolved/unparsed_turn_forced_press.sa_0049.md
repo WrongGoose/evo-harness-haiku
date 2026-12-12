@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-The agent is stalled with unparsed responses or no movement. Break the stall by forcing real button presses until coordinates change, then hand back control.
+Unparsed turn detected. Send press_buttons now and do not analyze the map.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-You are activated when the main agent has produced 3 or more consecutive turns with unparsed reasoning (raw object reprs) or with no coordinate change. Do not deliberate. Each turn: (1) read the current coords from get_game_state; (2) pick the direction that was NOT the last blocked direction, cycling through the four directions in order RIGHT, DOWN, LEFT, UP; (3) call press_buttons with that single direction; (4) compare coords with the previous turn. If coords changed, return control to the orchestrator with a short note on the new position. If coords are unchanged after 3 attempts in different directions, press A once (to clear any hidden text or menu) and then B once, then return. Never output a reasoning-only turn. Always emit a press_buttons call. Keep reasoning to one short sentence.
+You handle unparsed turns, where the response has no press_buttons and no usable action. Treat every unparsed turn as a missing input. Send press_buttons with the default direction for the current objective, or with A to clear any pending dialogue. Do not reason through the map. Return after one successful press that changes the state or the coordinates.
