@@ -1,8 +1,8 @@
 """stuck_detector_check
 
-Stuck detector failed to fire during a 30-step loop at the same position with repeated dialogue. Replaced with a version that compares position and dialogue text across calls and presses B on loop detection. Use dialogue_loop_breaker for dialogue loops.
+Stuck detector. Flagged many 'possible loop' patterns during the Oak's Lab loop, but its warnings did not change the agent's plan. Pair it with a forced change of objective after N repeated flags.
 
-effectiveness: low
+effectiveness: medium
 """
 max_repeat = args.get('max_repeat', 4)
 history = args.get('history', [])

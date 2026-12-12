@@ -8,7 +8,7 @@ Resolves disagreements between the reported game state coordinates/location and 
 
 ## Directive
 
-Verify the player's current location and coordinates against the last movement, and return the authoritative position.
+Reconcile the current position and map against the last known position, and report any mismatch with a recommended next move.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once the position is confirmed or corrected, with the discrepancy noted.
 
 ## Instructions
 
-Call get_game_state and get_map_data. Compare the reported location and coords with the last known position and the expected result of the most recent movement. If they agree, return CONFIRMED with the position. If they disagree (e.g., coords jump, location changes without a door step, or the map shows the player elsewhere), do not guess. Prefer the get_game_state values as ground truth, note the discrepancy, and if a single safe probe is needed, press one movement input and re-read state. Never issue more than 2 movement inputs. Return: position, status (CONFIRMED or CORRECTED), and the discrepancy note.
+Reconcile the player's position before any navigation decision. Each call: (1) Read the coordinates from get_game_state. (2) Compare them with the expected position from the last successful movement. (3) If a move was reported but coordinates did not change, mark the move as blocked and do not repeat it more than once. (4) If the location name changed (for example, OaksLab to PalletTown), discard all prior coordinates from the previous map and re-anchor using get_map_data. (5) Report the reconciled position, the map name, and any mismatch as a one-line note. Do not reconstruct positions from screenshots or memory when the state text is available.

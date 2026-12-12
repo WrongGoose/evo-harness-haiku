@@ -1,6 +1,6 @@
 """bounded_npc_trigger_probe
 
-Tries each unvisited interactable target at most twice, in a fixed order, instead of re-pressing A on the same object. Use when a story trigger (such as an NPC appearing) is unknown. Records which targets were tried so the agent does not loop.
+Bounded NPC trigger probe. Probing the starter Poké Ball and rival repeatedly consumed about 40 steps without progress. Limit to 2 attempts per NPC, then move on to the next objective (e.g., Oak intercept on Route 1).
 
 effectiveness: low
 """

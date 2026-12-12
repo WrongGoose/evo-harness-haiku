@@ -1,0 +1,3 @@
+# Observed Oak intercept sequence (Pallet Town)
+
+Verified in trajectory: walking north from Pallet Town to the tall-grass edge at (10,1) triggers Oak's intercept. Dialogue runs: grass warning, 'You need your own POKeMON for your protection', 'Here, come with me!'. The agent is then returned to Oak's Lab (state reads OaksLab ~(5,11)). In the lab, the rival (Blue) and Oak exchange lines ('Gramps! I'm fed up with waiting!', 'OAK: BLUE? Let me think...'). Starter selection has not yet been observed. Plan: advance dialogue with A and watch for a starter choice prompt. Do not rely on recalled original-game sequencing.

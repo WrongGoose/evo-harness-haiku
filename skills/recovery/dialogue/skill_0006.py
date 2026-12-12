@@ -1,6 +1,6 @@
 """dialogue_loop_breaker
 
-Detects when the same dialogue text and position repeat across calls and breaks the loop by pressing B, then reports so the caller can switch targets. Use it after two or more repeated interactions with the same object.
+Dialogue loop breaker. Trace shows B was used to cancel rival/ball text, and it did not reliably return to overworld while the same lines repeated. Prefer clear_dialogue_before_move with a step cap, and leave the area after a short loop instead of re-triggering the same NPC.
 
-effectiveness: medium
+effectiveness: low
 """

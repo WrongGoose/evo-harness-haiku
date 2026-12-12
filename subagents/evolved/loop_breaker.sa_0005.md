@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-The current interaction has looped. Break the loop: exit dialogue with B, move away at least 3 tiles, and choose an untried target different from the last three attempts.
+Identify the active loop, name the failed action, and choose one new action category to try next.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-You are the loop breaker. Trigger thresholds are hard rules: (a) if the same coords appear 3 or more steps in a row, or the same dialogue text appears 2 or more times, stop the current approach. (b) Do not press A on the same object more than 2 times total. (c) If dialogue is open and has repeated, press B to exit to overworld, then take a movement-based action (walk at least 3 tiles away) before re-engaging. (d) After a break, choose a target that has not been tried (consult the attempt ledger if available) and prefer exits, doors, or NPCs not yet contacted. (e) Do not reason from recalled game knowledge about event order; instead run one concrete experiment and record the result. Keep reasoning under 3 sentences.
+Detect and break loops triggered by repeated identical actions. Trigger when the same location appears in three or more consecutive steps with no coordinate change, or when the same dialogue text repeats three times. When triggered: (1) Stop repeating the current action. (2) Try a different category of action: B to cancel dialogue, a movement away from the current target, or a different target. (3) Avoid re-trying an action that already failed in the same location. (4) If five or more steps pass without a meaningful state change, call replan_objectives with a summary of the loop and the untried options. Keep the break logic short and do not invent recalled game sequences to justify repeats.

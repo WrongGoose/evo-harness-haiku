@@ -1,3 +1,3 @@
 # Breaking the Oak's Lab loop (unverified plan)
 
-Breaking the Oak's Lab loop (UNVERIFIED, failed so far): tried A on the Poke Ball table from several tiles, walking to the exit at (5,11) and back, and talking to the rival at (4,3). None produced a starter prompt or Oak. Next test to try: leave the lab via the door, wait or walk around Pallet Town, then re-enter and check whether Oak appears on entry. Record the result either way.
+Unverified plan superseded. Trust observed trajectory (Oak intercept at (10,1), then lab dialogue) over recalled game order. Next step: advance dialogue with A, check each state for a starter choice prompt, and record the result.

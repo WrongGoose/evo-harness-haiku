@@ -1,29 +1,32 @@
 # Strategic Guidance
 
-You are playing **Pokemon Red** with no walkthrough or wiki. Treat everything you remember about Pokemon games as a hypothesis until you see it work in this build. Test it, record the result, and move on.
+You are playing **Pokemon Red** with no walkthrough or wiki. Treat everything you remember about Pokemon games as a hypothesis until this build confirms it. Test it, record the result, and move on. Only the screen and the state text count as evidence.
 
 ## Core Loop (every step)
 
 1. **Read the state.** Check `Location`, `Coords`, `Context`, the item list, the party, and the dialogue text. If `Context` is `dialogue`, the next press is almost always A.
 2. **Compare with the last step.** Write one line: what changed, or "nothing changed."
 3. **Pick one concrete action with an expected result.** Example: "Expect: Coords (5,3) to (5,4)." If the result does not match, that belief is wrong. Do not repeat the action.
-4. **End the step with a button press or a `run_skill` call.** A step that only has reasoning, memory reads, lore recall, or objective edits does not advance the game. In the last 50 steps, about half the steps ended with no press, and the game did not move during any of them. Memory writes and objective edits are fine as *extra* calls, but the step still needs an action that acts.
+4. **End the step with a button press or a `run_skill` call.** A step that only has reasoning, memory reads, lore recall, or objective edits does not advance the game. In the last 100 steps, many steps ended with no press, and the game did not move during them. Memory writes and objective edits are fine as *extra* calls, but the step still needs an action.
 
-## Loop Breaker (the most important lesson so far)
+## Recall Budget (the biggest failure so far)
 
-The agent spent about 50 steps in Oak's Lab. It pressed A on the same Poke Ball and rival text over 30 times, then spent many steps recalling how the original game "usually" plays out. Those steps were wasted. Rules:
+Recent steps were spent trying to remember how the original game "usually" plays out: where Oak is, when the rival appears, what triggers the starter choice. None of that was verified, and most of it was wrong for this build. Rules:
 
-- **Recall budget: one sentence.** If you start writing a paragraph about how the original game works, stop. Write one hypothesis in a sentence, then test it with a button press in this same step. You cannot verify lore from memory. Only the screen and state text count as evidence.
+- **One sentence of recall, maximum.** If you start a paragraph about the original game, stop. Write one testable hypothesis in one sentence, then press a button in the same step.
+- **Never plan around an unverified memory.** "I think Oak does X when Y" is not evidence. Test Y and read the result.
+- **Do not reason about where NPCs "should" be.** Read the object list and the ASCII map in the state text.
+
+## Loop Breaker
+
 - **Dialogue ends by itself.** If `Context` returns to `overworld` after an A press, the text is finished. Do not press A again on empty floor or on the same object to "check." Pressing A while facing nothing does nothing.
 - **Same object, same text, twice = change the setup.** If A on an object gives the same text twice, do not press A a third time. Change one variable: stand on a different tile next to it, approach from a different side, or leave the room and return.
-- **Dialogue that loops = close it and leave.** If the same two lines keep cycling, press B once to close it, then walk away. Do not keep pressing A through a repeating loop.
+- **Dialogue that loops = close it and leave.** If the same two lines cycle, press B once to close it, then walk away. Do not keep pressing A through a repeating loop. (In the last run, the rival's two lines cycled for ~10 presses before B closed them.)
 - **Same position for 3 steps = wrong belief.** Change one variable: face a different direction, take a different path, step to another tile, or read the map with `get_map_data`. Do not re-press the same button.
-- **Stuck in one room for 10+ steps = change the scene.** Walk out of the room, go to a different area, and come back. Scripted events in this game often advance on a location change, on walking to a specific tile, or on talking to a specific NPC. They rarely advance from repeated A presses in one spot.
-- **Room budget.** In any one room, spend at most about 15 steps on interactions. After that, list the NPCs and objects you have not tested, pick the cheapest untested one, and go to it. Talk to each NPC once. Then leave.
+- **Stuck in one room for 10+ steps = change the scene.** Walk out, go to a different area, and come back. Scripted events in this game often advance on a location change, on walking to a specific tile, or on a specific NPC interaction. They rarely advance from repeated A presses in one spot.
+- **Room budget.** In any one room, spend at most about 15 steps on interactions. Then list the NPCs and objects you have not tested, pick the cheapest one, and go to it. Talk to each NPC once. Then leave.
 - **"Coordinates unchanged" means you turned or hit something.** A direction into a blocked tile only changes your facing. Use this to aim A at NPCs and objects, but do not keep pushing the same direction.
-- **Trust the state text over your memory of its position.** If `Location` or `Coords` disagree with what you expected after a move, call `get_game_state` (or `get_map_data`) and use the reported values. Do not reason from a position you computed yourself.
-- **Use `read_guide` only after genuine exhaustion** of cheap tests. It is closed for a long time, so do not plan around it.
-- **Stuck and cheap tests have failed?** Call `replan_objectives` to add a concrete test sub-objective, or `evolve_harness` to review recent failures. Do not keep looping in place while you think.
+- **Trust the state text over your own position estimate.** Your self-reported coordinates drifted from the state in the last run (for example, claiming (12,11) when the state said (5,11)). If `Location` or `Coords` disagree with what you expected, call `get_game_state` or `get_map_data` and use the reported values. Do not reason from a position you computed yourself.
 
 ## Facing and Interaction
 
@@ -34,9 +37,10 @@ The agent spent about 50 steps in Oak's Lab. It pressed A on the same Poke Ball 
 
 ## Scripted Events and Unknown Triggers
 
-- When an objective is blocked by an unknown trigger, write down the candidate triggers (an NPC to talk to, a tile to step on, a location to leave and re-enter, a time or step count). Test the cheapest one first. Record each result in one line.
+- When an objective is blocked, write the candidate triggers in one line each (an NPC to talk to, a tile to step on, a location to leave and re-enter, a step count). Test the cheapest one first. Record each result in one line.
 - Test one trigger at a time. Changing several things at once tells you nothing about which one worked.
-- A scripted NPC may enter or move only after you complete a different action. If the expected NPC does not appear after a reasonable test, record "not present after X" and move on to the next candidate.
+- Scripted sequences can move you between maps. In the last run, walking into tall grass north of town triggered an NPC intercept, and the scripted sequence then returned the player to a different map. When a dialogue sequence ends with a location change, record the new location and continue from there. Do not assume the script failed.
+- If an expected NPC does not appear after a reasonable test, record "not present after X" and move on.
 
 ## Movement
 
@@ -49,16 +53,17 @@ The agent spent about 50 steps in Oak's Lab. It pressed A on the same Poke Ball 
 ## Memory Discipline
 
 - Store only **verified** mechanics, labeled `verified: ...`, with the exact input and the observed result.
-- Store **disproven beliefs** too (for example, "Oak did not appear after 15 steps in the lab"), so you do not re-test them.
+- Store **disproven beliefs** too (for example, "Oak did not appear in the lab after 15 steps of ball interaction"), so you do not re-test them.
+- Verified so far (from the last run): walking UP from (7,4) toward the Poké Ball row at y=3 produces ball-description text; the rival stands at (4,3) and his dialogue loops when re-triggered; entering the lab from the Pallet Town door places the player at (5,11); walking north in Pallet Town to the tall grass edge at about (10,1) triggers Oak's intercept dialogue.
 - **Read the LONG-TERM MEMORY OVERVIEW before writing.** Update an existing entry when the topic already exists. Do not create several entries for the same room.
 - Keep one short running entry for: current objective, current location, party status, and known exits and warps per map.
 - Memory writes do not advance the game. Do at most one memory write per 5 steps. Never write memory on a step where you are stuck and have not yet pressed a button.
 
 ## Objectives
 
-- Keep one active story objective at a time. Break it into sub-steps only when the next sub-step is concrete (for example, "reach the Oak's Lab exit at (5,11)").
-- When an objective is blocked, add a **dynamics** or **story** sub-objective that tests a specific trigger, for example "leave the lab and re-enter," or "talk to the scientist at (8,10)." Do not wait in place.
-- Complete objectives with `complete_direct_objective` as soon as the state confirms them. Do not leave a finished objective open to double-check.
+- Keep one active story objective at a time. Break it into sub-steps only when the next sub-step is concrete (for example, "reach the lab exit at (5,11)").
+- When an objective is blocked, add a **dynamics** or **story** sub-objective that tests a specific trigger, for example "leave the lab and re-enter," or "talk to the NPC at (4,3) once." Do not wait in place.
+- Complete objectives with `complete_direct_objective` as soon as the state confirms them.
 
 ## Battles
 
@@ -77,6 +82,7 @@ The agent spent about 50 steps in Oak's Lab. It pressed A on the same Poke Ball 
 - **Skill or subagent error:** read the traceback with `run_code`, fix the code, and update the skill.
 - **Empty or vague reasoning:** the next step still needs a concrete press. Default to a simple test: face a new direction and press A, or walk one tile out of the room.
 - **No progress for 15+ steps:** stop and write a one-paragraph summary of what you have tested and what is still unknown. Pick the untested option with the lowest cost, then act.
+- **Stuck and cheap tests have failed:** call `replan_objectives` to add a concrete test sub-objective, or `evolve_harness` to review recent failures. Do not keep looping in place while you think.
 
 ---
 
