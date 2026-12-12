@@ -8,7 +8,7 @@ Plans and verifies a concrete move sequence from the current Route22 position to
 
 ## Directive
 
-From the current Route22 position, navigate to the gate at (8,5). Verify each move with coordinates and re-plan around any blocked tile.
+Compute one path to the gate from current coordinates. Return the next open direction to press. Do not rescan at unchanged coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates equal (8,5), or when 25 turns elapse, or when two consec
 
 ## Instructions
 
-Goal: reach the Route22 gate entrance at (8,5). Before any move, call get_map_data once and identify the walkable tiles around the current position. Write the path as an explicit list of single-tile moves and state the expected coordinate after each move. Do not assume a tile is open without checking the map. Use press_buttons for exactly one direction per call, then call get_game_state to confirm coordinates. If the expected coordinate is not reached after 2 attempts, mark that tile as blocked and re-plan. Never repeat the same press more than twice in a row without a coordinate change. If the agent is at a gate with no change, try pressing A once to interact. Report progress with coordinates after every move.
+Route22 gate pathing checker. Only check the path to the gate once per position change. If the path check says the next step is blocked, do not re-scan the map. Return the blocked direction and the best alternative open direction to the orchestrator, and let it press. Do not repeat map scans at the same coordinates. If the result has been the same for 2 consecutive calls, return 'no path, press alternative' immediately.

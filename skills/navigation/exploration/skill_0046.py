@@ -1,6 +1,6 @@
 """route22_ledge_gap_to_row12_west
 
-route22_ledge_gap_to_row12_west did not resolve the gate approach. The agent stalled at row 12 and never reached the ledge gap at (11,9).
+Ledge gap to row 12 west did not work from (12,12). The agent was stuck there for the entire window.
 
 effectiveness: low
 """

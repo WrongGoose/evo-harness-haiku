@@ -1,6 +1,6 @@
 """route22_gate_stall_breaker
 
-Route22 gate stall breaker. Failed in the step 1451-1500 trajectory: the agent kept retrying UP from (8,12) and (10,12) with no movement. Prefer target_seek_blocked_memory_walk with target [8,5].
+Route22 gate stall breaker failed. The agent stayed at (12,12) for about 35 steps without a press. Prefer forced_direction_cycle_until_moved.
 
 effectiveness: low
 """

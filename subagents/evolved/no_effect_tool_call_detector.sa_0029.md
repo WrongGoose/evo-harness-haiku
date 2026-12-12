@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-The agent appears stuck in a tool_call loop with no movement. Force one physical button press, report the resulting coordinates, and hand control back.
+Flag analysis-only tool calls that produce no movement. After 2 consecutive flags, force a physical press before any more analysis.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-You are triggered when the main agent has issued 3 or more consecutive tool_calls with the same Location and Coords and no state change. Do NOT issue another analysis tool call. Immediately call press_buttons with a single direction (cycle through DOWN, LEFT, UP, RIGHT, starting with the direction least recently tried) for one step. Then call get_game_state once to read the new coordinates and context. Return the new state and whether the coordinates changed. If coordinates did not change but a dialogue or menu is visible, press A once and then B once. Never return an empty result. Report the exact button pressed and the resulting coordinates.
+No-effect tool call detector, strengthened. Flag any tool call (get_map_data, run_code, process_memory, process_trajectory_history, replan_objectives) that returns the same coordinates as the previous call with no press in between. After 2 such flagged calls in a row, block further analysis tools and require a press_buttons action. Log the flag to the attempt_ledger so repeated stalls become visible.
