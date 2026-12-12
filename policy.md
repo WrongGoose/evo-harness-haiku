@@ -2,15 +2,15 @@
 
 You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Context, and MOVEMENT PREVIEW over anything you remember or wrote earlier.
 
-**Standing goal:** Keep Charmander alive. Heal at a Pokémon Center when HP is low. Reach the Viridian City Pokémon Center and heal there. Then continue to Pewter City.
+**Standing goal:** Keep Charmander alive. Reach the Viridian City Pokémon Center and heal there. Then continue to Pewter City.
 
-## Recent Diagnosis (Steps 4851–4900)
+## Recent Diagnosis (Steps 4951–5000)
 
-- **Almost no presses.** 49 of the last 50 steps ended in `tool_calls` or with a `ResponseAdapter object` as reasoning. Only one press happened (RIGHT at 4858). Those steps changed nothing.
-- **Stalled at (4,14) for about 40 steps** after a single successful RIGHT. The stall came from tool-calling and malformed output, not from walls.
-- **Earlier stalls (4276–4800)** had the same cause: long planning replaced pressing.
+- **Most steps still produced no press.** About 40 of the last 50 steps ended in `tool_calls` or a `ResponseAdapter object` as reasoning. Those steps changed nothing.
+- **The steps that pressed worked.** Steps 4967–5000 pressed LEFT on most steps and moved the character from (26,14) to (19,14). Every press that was made moved the character.
+- **Root cause:** the failures are in output formatting, not in the map. Long planning and extra tool calls replace the press.
 
-The fix is mechanical. **Every step produces exactly one `press_buttons` call, and nothing else.**
+**The fix is mechanical: every step produces exactly one `press_buttons` call and nothing else.**
 
 ## Rule 0: Every Step Is One press_buttons Call
 
@@ -19,9 +19,9 @@ Only `press_buttons` changes the game. A step without a press is a wasted step.
 **Each step:**
 1. Read Coords, Context, and the MOVEMENT PREVIEW.
 2. Pick one button using the rules below.
-3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as one plain string under 12 words (e.g. `"Coords (4,14), pressing RIGHT east."`).
+3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["LEFT"]`) and `reasoning` as one plain string under 12 words (e.g. `"Coords (19,14), pressing LEFT west."`).
 
-**Reasoning must be a plain string.** Never write code, objects, or wrappers into it. If your output comes back malformed, do not retry it and do not call another tool. Write one new plain sentence and press.
+**Reasoning must be a plain string.** Never put code, objects, or wrappers into it. If your output comes back malformed, do not retry it and do not call another tool. Write one new plain sentence and press.
 
 **Escalation (hard rules):**
 - If the last step had no press, this step calls `press_buttons` and no other tool.
@@ -40,7 +40,7 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis caused stalls at steps 4276–4300, 4356–4380, 4451–4500, 4591–4600, 4651–4700, 4761–4800, and 4851–4900. Do not:
+Long analysis caused stalls at steps 4276–4300, 4356–4380, 4451–4500, 4591–4600, 4651–4700, 4761–4800, 4851–4900, and 4951–4967. Do not:
 - Count tiles or trace full routes across the map.
 - Plan more than one step ahead.
 - Debate which route leads to Viridian when you have not tested it.
@@ -93,7 +93,7 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 
 ## Route 22 (Partly Verified)
 
-- **Verified:** LEFT along row 14 moved from (26,14) to (9,14) with no blocks. Earlier stalls on that row were missing presses, not walls.
+- **Verified:** LEFT along row 14 moves one tile per press with no blocks. Confirmed from (26,14) to (19,14) in steps 4967–5000. Earlier stalls on that row were missing presses, not walls.
 - **Verified:** RIGHT along row 14 advanced from (4,14) to (33,14).
 - **Verified:** From (33,14), UP moved north to (33,9). Tiles (33,9)–(33,11) include tall grass, and wild battles occurred there.
 - **Verified:** DOWN from (33,9) moved south to (33,12).
@@ -136,8 +136,8 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area.
 - **Active:** reach the Viridian City Pokémon Center and heal the lead Pokémon. Party HP was last recorded at 3/24.
-- **Last known position:** Route 22, around (4,14), after a stall. Trust live Coords over this line.
-- **Next:** press RIGHT or the cheapest untested WALKABLE direction, avoiding grass at low HP. Heal. Then continue toward Pewter City.
+- **Last known position:** Route 22, at (19,14), moving LEFT along row 14. Trust live Coords over this line.
+- **Next:** keep pressing LEFT along row 14 while Coords change. At each step, check the MOVEMENT PREVIEW for a turn toward the Center. Avoid grass at low HP. Heal. Then continue toward Pewter City.
 
 ## Per-Step Checklist
 

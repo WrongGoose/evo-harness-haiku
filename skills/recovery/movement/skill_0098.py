@@ -1,6 +1,6 @@
 """low_hp_heal_priority_no_loop
 
-Low-HP heal priority did not trigger during the Route22 episode. The agent stayed at 3/24 HP with no heal or retreat to a Pokemon Center, so this skill needs an explicit trigger that routes to the nearest heal or escape option.
+low_hp_heal_priority_no_loop. Not followed in this trace: HP was 3/24 for the whole stall and the agent kept walking west instead of healing. Enforce it as a hard priority when HP is critically low.
 
-effectiveness: low
+effectiveness: medium
 """
