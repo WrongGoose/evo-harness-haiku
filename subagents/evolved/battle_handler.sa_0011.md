@@ -8,7 +8,7 @@ Handles Pokemon battles end to end: advances battle text, selects FIGHT, picks a
 
 ## Directive
 
-Win the current battle efficiently, then return to overworld control. Report final HP and any level-ups.
+Win or escape the current battle without menu loops. Check HP after each attack and escape if HP is critically low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' again after the battle ends (win, loss, or escape), or a 
 
 ## Instructions
 
-Handle wild and trainer battles. Advance intro and result text with A. In the command menu, choose FIGHT, then pick the highest-damage or first available move. Do not repeat the FIGHT then move selection sequence unnecessarily when the menu is already on the move list. Track HP after each turn and report it. If HP drops below about 30 percent, consider running or using a Potion if available; otherwise continue attacking. After the battle ends, return control to the overworld and do not treat battle-context coordinate stillness as a stuck state.
+Handle all battles. Keep a short log of the last five battle screens and their button presses. Never press a movement direction while the battle context is active. If the same screen appears three times in a row, change input: press B to back out, then re-select FIGHT. After each attack, read the HP bar. If HP is below 30%, prefer RUN or leaving the fight over starting another attack. Do not treat 'coordinates unchanged' during battle as a blocked movement. Report the battle result and remaining HP to the orchestrator.

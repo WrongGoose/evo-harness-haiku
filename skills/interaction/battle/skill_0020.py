@@ -1,6 +1,6 @@
 """battle_fight_first_move
 
-Battle FIGHT then first move (SCRATCH). Confirmed working over several rounds in the rival battle: the enemy went from 20/20 to fainted in about 4 rounds. Pair with advance_text_until_overworld for text between moves.
+battle_fight_first_move: same issue as skill_0023. Confirm the menu state (command vs. move menu vs. text) before each press to avoid redundant FIGHT selections.
 
-effectiveness: high
+effectiveness: medium
 """

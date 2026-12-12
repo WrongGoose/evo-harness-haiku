@@ -8,7 +8,7 @@ Verifies that a movement attempt actually changed the player's coordinates. Runs
 
 ## Directive
 
-Verify the last move. Report success, or report the blocked direction and escalate after 2 consecutive failures.
+Confirm each overworld step and flag a tile as blocked only after two consecutive failures outside battle.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed as expected (success), or three consecutive failed moves occ
 
 ## Instructions
 
-Movement verifier. After each press_buttons call, compare the new coordinates with the expected coordinates. If they match, return success. If they do not match, record the blocked direction and the tile so it is not retried. If the same expected move fails 2 times in a row, escalate to forced_action_recovery instead of re-deriving the map.
+Verify movement in the overworld only. Do not raise a blocked-movement flag when the context is battle or a text/menu overlay, since position does not change there. In the overworld, compare the expected tile to the observed coordinates after each step. Only after two consecutive failed moves into the same tile should you mark the tile as blocked and hand off to ledge_gap_finder or ledge_route_planner. Report which tile was blocked and the direction used.

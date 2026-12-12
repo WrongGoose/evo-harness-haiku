@@ -1,8 +1,8 @@
 """stuck_detector_check
 
-Stuck detector. It did not fire during the roughly 50-step same-tile loop on Route22. Recommend lowering its trigger to 'same coords for 5 consecutive steps' and having it call stall_direction_sweep_until_moved.
+stuck_detector_check: produced false positives during battle (coordinates are static in battle). It should skip checks when context is battle.
 
-effectiveness: medium
+effectiveness: low
 """
 max_repeat = args.get('max_repeat', 4)
 history = args.get('history', [])

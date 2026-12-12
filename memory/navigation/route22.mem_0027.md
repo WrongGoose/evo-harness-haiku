@@ -1,3 +1,3 @@
 # Route22 row 13 ledge layout (agent's reading, unverified)
 
-Ledges can only be jumped DOWN; you cannot walk up onto them from row 14. Row 13 is a ledge line from x=2-25, walls at x=26-29, ledges at x=30-32, and a possibly walkable gap at x=33. Row 12 is open from x=2-25. Gate target is at (8,5). To get north, test the x=33 gap with a movement instead of re-reading the map. If no movement succeeds in ~10 steps, try a different column or route.
+Route22 column x=33 is walkable from row 14 up to row 11 (verified steps 1157-1162). Row 12 is open westward from x=33 to x=31 (verified steps 1198-1200). Earlier 'row 13 ledge' reading is confirmed for x=33 only.

@@ -1,6 +1,6 @@
 """route22_west_gate_via_row_detour
 
-Row-detour heuristic for the Route22 west gate. In this trajectory it led to ~50 steps of re-analysis at (8,14)/(9,14) with no movement. Prefer skill_0040-style BFS planning (ledge_aware_bfs_walk_verified) over manual row reasoning.
+route22_west_gate_via_row_detour: confirmed the row-12 westward segment works after the ledge (steps 1197-1200).
 
-effectiveness: low
+effectiveness: medium
 """

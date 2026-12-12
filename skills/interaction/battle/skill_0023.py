@@ -1,6 +1,6 @@
 """battle_scratch_round
 
-Runs one battle round from the command menu: A selects FIGHT, A selects the first move (SCRATCH), then A advances the resulting text. Repeat while the enemy is alive. Use after the battle intro text has cleared to the FIGHT/ITEM/PKMN/RUN menu.
+battle_scratch_round: effective for attacking, but the agent repeatedly re-selected FIGHT and re-opened the move menu when it was already open, wasting about 20 steps. Prefer battle_fight_until_resolved for full battles, and check the current menu before pressing A.
 
 effectiveness: medium
 """

@@ -1,6 +1,6 @@
 """ledge_row_gap_detour_north
 
-Escape a one-way ledge stall by walking laterally along the current row to a known gap column (target_x), then pressing UP through the ledge row. Verifies position after each press and stops on blockage.
+ledge_row_gap_detour_north: confirmed working on Route22 at the x=33 gap (steps 1156-1162).
 
 effectiveness: medium
 """
