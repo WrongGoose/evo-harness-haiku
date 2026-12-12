@@ -1,3 +1,3 @@
 # Breaking the Oak's Lab loop (unverified plan)
 
-Historical: Oak's Lab loop-breaking plan. No longer applicable after leaving Pallet Town.
+Obsolete: the Oak's Lab loop is resolved and the starter is obtained. No longer applicable.

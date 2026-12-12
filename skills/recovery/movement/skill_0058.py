@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-no_reasoning_forced_press_fallback worked once the agent pressed buttons (steps 3370-3373 closed dialogue), but it was applied too late. Trigger it on the first no-reasoning step in dialogue context.
+No-reasoning forced press fallback. Preferred to be paired with the verified position-change check in stall_sweep_until_position_changes_auto so a press that fails to move the player is not counted as progress.
 
 effectiveness: medium
 """

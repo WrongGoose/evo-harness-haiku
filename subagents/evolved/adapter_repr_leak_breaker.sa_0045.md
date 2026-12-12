@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last tool_calls output was a raw object repr with no movement. Abandon tool_calls for this segment. Use press_buttons with one direction per step, avoid any direction already blocked at the current coordinate, and confirm movement from the returned coordinates.
+The last response was an unparsed ResponseAdapter repr. Issue a press_buttons call now: first try the committed direction for the current route; if coordinates are unchanged after 3 presses, switch to a perpendicular direction. Report the coordinate change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any step whose reasoning text contains 'ResponseAdapter object at' or any other raw Python object repr, OR a tool_calls action that produced no coordinate change. Immediately treat the tool_calls result as failed. Do NOT issue another tool_calls action on the next step. Issue a press_buttons action with a single concrete direction that differs from the last failed direction. If the coordinates are unchanged after 2 consecutive failed tool_calls, escalate to press_buttons-only mode for at least 10 steps. Log the (location, coords, attempted direction) so the orchestrator can see repeated walls. Return control to the orchestrator once coordinates have changed for 3 consecutive press_buttons steps.
+Trigger: any step whose reasoning or response text contains the substring 'ResponseAdapter object at' or '<utils.agent_infrastructure' (the response was not parsed into text). Do not reason about the map on these steps. Immediately call press_buttons with a single direction from the committed route plan, or with A if a dialogue or menu is likely open. Do not repeat the same direction more than 3 times in a row. If the coordinates have not changed after 3 consecutive forced presses, switch to a perpendicular direction (for example, RIGHT after UP). Keep each forced step to one press with a minimal reply. Return control to the orchestrator once the response text is parsed again and coordinates change. Never return without issuing at least one press_buttons call.

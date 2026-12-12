@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not prevent a ~37-step no-op tool_call loop at Route22 (4,14). Use idle_tool_call_forced_press_after_three instead, which forces a direct press after a few non-moving checks.
+No-idle tool call guard. Failed to prevent a roughly 50-step idle loop at Route22 (6,14) because the guard depends on the agent recognizing the problem. Should be backed by the automatic stall trigger.
 
 effectiveness: low
 """

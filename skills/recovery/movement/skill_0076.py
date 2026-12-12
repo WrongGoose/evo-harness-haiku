@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback did not fire during the Route22Gate dialogue loop. Press B first when context is dialogue; press a direction only once context is overworld.
+No-tool-response direct press fallback. Should be invoked automatically when reasoning is garbled or same-tile repeats occur, as in the Route22 (6,14) loop, rather than relying on the agent to reason its way there.
 
-effectiveness: low
+effectiveness: medium
 """

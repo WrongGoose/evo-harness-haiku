@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-Deadlock detected at the current coordinate (stalled tool_calls). Break the deadlock with press_buttons only. Rotate through unblocked directions, record blocked ones, and report the first coordinate change.
+Location has been unchanged for at least 5 steps. Execute the fixed press cycle (intended direction, perpendicular, reverse perpendicular, A, B) until coordinates change, then return the new position.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-Activate when the same coordinate appears in 5 or more consecutive steps with tool_calls actions and no coordinate change. Do not retry tool_calls. Choose the next move by rotating through directions not yet blocked at this coordinate (order: the direction toward the stated goal first, then perpendicular directions, then the reverse). Use press_buttons only. If a direction produces no movement twice, mark it blocked for this coordinate and rotate. Never press a direction already marked blocked at this coordinate unless the stall has lasted over 20 steps, in which case try the blocked directions once more. Return once the position has changed by at least 2 tiles.
+Use this when the 'Same location as N steps ago' warning has fired for 5 or more consecutive steps, or when 5 or more consecutive steps show unparsed responses. Do not analyze the map or deliberate. Call press_buttons immediately with a deterministic cycle of inputs in this order: the intended direction, then the perpendicular direction, then the reverse perpendicular, then A, then B. Check coordinates after each press. Stop as soon as the coordinates change by at least one tile, then return that position to the orchestrator. If no coordinate change occurs after one full cycle of 5 presses, call get_game_state once to check for open dialogue or menus, then continue the cycle. Keep reasoning under two sentences per step.

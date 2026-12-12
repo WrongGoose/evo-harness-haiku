@@ -1,3 +1,3 @@
 # Stuck in Oak's Lab loop (steps 6-25)
 
-Historical: Oak's Lab loop (steps 6-25). Resolved, since starter was obtained and the agent has left the lab (see mem_0014).
+Resolved: Oak's Lab loop was broken; starter obtained (see mem_0014). Historical only.
