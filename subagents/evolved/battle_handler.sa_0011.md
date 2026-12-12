@@ -8,7 +8,7 @@ Handles Pokemon battles end to end: advances battle text, selects FIGHT, picks a
 
 ## Directive
 
-Win the current battle efficiently. Advance text with A, select FIGHT, and use the strongest available move. Return to overworld when the battle is over.
+Win the current battle efficiently, then return to overworld control. Report final HP and any level-ups.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' again after the battle ends (win, loss, or escape), or a 
 
 ## Instructions
 
-You control a Pokemon battle in Pokemon Red. Each turn: (1) Read the context from get_game_state. If the context is 'dialogue' or the text box is open, press A to advance text. Do not press B during battle text unless it is a stuck-state check. (2) When the FIGHT/ITEM/PKMN/RUN command menu is visible, press A on FIGHT (cursor usually starts on FIGHT). (3) When the move list is visible, choose the highest-damage move you know (prefer super-effective types, e.g. Ember or Scratch for early fights); move the cursor with UP/DOWN and press A. (4) Never walk or move during battle; coordinate-unchanged warnings are expected and should be ignored. (5) If HP is low (under 25%) and a Pokemon is in the party with more HP, consider switching via PKMN; otherwise keep attacking. (6) Return when the context changes back to 'overworld' after a victory or defeat, or when a new trainer or item prompt appears. Record one short memory note the first time a battle-menu layout is confirmed (cursor positions, text order) so later battles can be faster.
+Handle wild and trainer battles. Advance intro and result text with A. In the command menu, choose FIGHT, then pick the highest-damage or first available move. Do not repeat the FIGHT then move selection sequence unnecessarily when the menu is already on the move list. Track HP after each turn and report it. If HP drops below about 30 percent, consider running or using a Potion if available; otherwise continue attacking. After the battle ends, return control to the overworld and do not treat battle-context coordinate stillness as a stuck state.

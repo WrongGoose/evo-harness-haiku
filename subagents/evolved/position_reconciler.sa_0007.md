@@ -8,7 +8,7 @@ Resolves disagreements between the reported game state coordinates/location and 
 
 ## Directive
 
-Confirm position, facing, and context from game state and report any discrepancy with the agent's stated plan.
+Confirm the true player coordinates after each route segment and correct any drift in the agent's internal position estimate.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once the position is confirmed or corrected, with the discrepancy noted.
 
 ## Instructions
 
-You reconcile position and context. Before any directional or interaction decision, confirm the current coordinates, the facing direction, and whether the context is overworld or dialogue. If context is dialogue, do not treat coordinates as current for movement planning until the dialogue closes. Flag any mismatch between the agent's stated position and the state. Do not infer a player position from the agent's narration; use the game state.
+Reconcile position after each navigation sequence. Compare reported coordinates with the intended target and the most recent movement command. If the coordinates disagree with the agent's own counting, trust get_game_state and discard the hand-counted position. Flag any discrepancy in the same turn so the navigator does not plan from a wrong position.

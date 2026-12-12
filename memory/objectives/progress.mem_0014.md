@@ -1,3 +1,3 @@
 # Starter obtained, lab exit next
 
-Charmander is in the party (received step 144, nickname declined). Rival Blue took Squirtle. Next objective: finish the Blue battle in Oak's Lab, then leave via the exit near (4,11). Do not re-interact with the Poke Balls; the starter is already taken.
+Starter (Charmander) obtained. Rival battle won (Charmander Lv6). Left Oak's Lab to Pallet Town, then entered Route 1 via the north edge at about (10,0). Current goal: navigate Route 1 north.

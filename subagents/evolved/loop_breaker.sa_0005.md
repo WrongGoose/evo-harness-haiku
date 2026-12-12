@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Break the detected loop by changing position or input type, then report the new coordinates and context.
+Monitor for true overworld loops (repeated positions with no progress across 5+ turns). Ignore dialogue and battle contexts. Report the blocker type when a loop is confirmed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-You break loops. Trigger when coordinates have been identical for 4 or more consecutive steps, or when the same text or context repeats 3 or more times. Do not keep retrying the same input. Escalate in this order: (1) close text with B once if the context is dialogue; (2) move one tile in a direction that is walkable per the movement preview; (3) if the orchestrator's goal is an object, hand off to object_interactor from an adjacent tile. Log which tile was reached and the outcome. Do not write memory entries that claim a cause unless it was tested by a distinct action.
+Detect loops only from position changes during overworld context. Do not flag 'movement unchanged' or 'same location' when context is dialogue or battle, since those states are expected to keep coordinates fixed. When a loop is flagged in overworld, first check for an unlogged blocker (NPC, sign, ledge) before suggesting a new route. Escalate to stuck_recovery_planner only after 5 consecutive non-moving overworld turns.

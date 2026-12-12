@@ -1,6 +1,6 @@
 """bfs_walk_to_tile
 
-Plans a shortest path from the current tile to a target (x,y) using the map grid, then walks it one step at a time, verifying coordinates after each step. Aborts if the position does not match the expected tile after a retry, so blocked moves and warps are detected instead of looping.
+BFS walk to tile. Should be the default for Route 1 and other ledge maps; the agent reasoned by hand instead and looped. Add a one-way ledge rule: ledges are passable only moving down.
 
 effectiveness: medium
 """

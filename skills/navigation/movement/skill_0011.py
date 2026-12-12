@@ -1,6 +1,6 @@
 """verify_position_after_step
 
-After each single directional press, re-read the game state and compare the player position to the expected tile. If unchanged, check whether dialogue is open (run clear_dialogue_before_move) before retrying, instead of assuming a wall. Resolves the position mismatch seen in the trace (state vs. believed coordinates).
+Verify position after a step. Do not flag 'coordinates unchanged' when context is dialogue or battle, because the player cannot move there. The false positives inflated the apparent loop count in Oak's Lab (steps 151-188).
 
 effectiveness: medium
 """

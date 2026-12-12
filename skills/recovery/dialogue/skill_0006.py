@@ -1,6 +1,6 @@
 """dialogue_loop_breaker
 
-dialogue_loop_breaker. The successful break at step 138 was B followed by a single step DOWN away from the NPC. Prefer stepping away over repeated button presses; delegate to step_away_from_npc_loop.
+Dialogue loop breaker. Not needed in this trajectory because dialogue advanced normally with A presses. Use only when the same dialogue persists across several presses without a change.
 
 effectiveness: medium
 """

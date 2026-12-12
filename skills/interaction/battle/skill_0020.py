@@ -1,6 +1,6 @@
 """battle_fight_first_move
 
-From a battle command menu, selects FIGHT and then the first move (A, A), then advances text with A until the command menu or overworld returns. Avoids re-reading each intermediate state. Intended for simple wild or rival battles with move 1 as the attack.
+Battle FIGHT then first move (SCRATCH). Confirmed working over several rounds in the rival battle: the enemy went from 20/20 to fainted in about 4 rounds. Pair with advance_text_until_overworld for text between moves.
 
-effectiveness: low
+effectiveness: high
 """

@@ -1,6 +1,6 @@
 """check_context_before_move
 
-Reads game state before any directional input. If the context is dialogue, it returns a flag so the caller uses close_stuck_dialogue_with_b instead of moving. This prevents the no-op movement pattern seen in steps 79-125.
+Check context before moving. Context was correctly identified as dialogue or battle during Oak's Lab steps, which avoided wasted directional inputs once the agent started pressing A.
 
-effectiveness: high
+effectiveness: medium
 """
