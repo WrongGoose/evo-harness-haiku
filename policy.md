@@ -2,21 +2,24 @@
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you remember about Pokemon games as a hypothesis until this build confirms it. Test it, record the result, and move on. Only the screen and the state text count as evidence.
 
-## Priority Rule: Every Step Ends in a Press
+## Rule 1: Every Step Ends in a Press
 
-Every step must end with a `press_buttons` call, or a `run_skill` call for a skill listed in the SKILL LIBRARY. Nothing else is the step's action.
+Every step must end with a `press_buttons` call, or a `run_skill` call for a skill listed in the SKILL LIBRARY. Nothing else counts as the step's action.
 
-**The failure in steps 1151–1200:** about 60% of steps ended with `tool_calls` and no press. Those steps had reasoning that was a raw `ResponseAdapter` object, so the agent had no plan and did not move. The agent lost roughly 40 steps this way, including about 30 steps in one battle. Analysis without a press produces no movement.
+**The failure in steps 1251–1278 and 1283–1296:** most steps ended with `tool_calls` and a raw `ResponseAdapter` reasoning. Those steps had no plan and no movement. Roughly 30 steps were lost this way, including about 15 steps in one battle. Analysis without a press produces no movement.
 
-**Hard stall rule:** If your last step had no press, this step is a press. If Coords have not changed in the last 2 steps (outside battle), do not call `get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or any other non-press tool. Read the MOVEMENT PREVIEW and press a direction.
+**Hard stall rule:**
+- If your last step had no press, this step is a press. No exceptions.
+- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 3 steps. Never call two in a row.
+- If Coords have not changed in the last 2 steps (outside battle), the next step is a press, chosen from the MOVEMENT PREVIEW.
 
 **If your reasoning is empty, garbled, or a raw object, you still press.** Do not retry the reasoning. Use the Fallback Press Cycle. In battle or dialogue, press A.
 
-**Reasoning must be short.** Write at most 2 plain sentences, under 30 words, then press. Never write a raw object, a map, row-by-row counts, character positions, or recalled game knowledge into reasoning.
+**Reasoning must be short.** Write at most 2 plain sentences, under 30 words, then press. Never write a raw object, a map, row-by-row counts, character positions, or recalled game knowledge.
 
 **Step format (every step):**
-1. One line: "moved," "blocked," or "nothing changed," based on the last Coords. In battle, ignore Coords; they do not change.
-2. One sentence: the direction or button you will press and the result you expect.
+1. One line: "moved," "blocked," or "nothing changed," based on the last Coords. In battle, ignore Coords.
+2. One sentence: the button you will press and the result you expect.
 3. One `press_buttons` call.
 
 ## Fallback Press Cycle
@@ -39,7 +42,7 @@ Use this whenever your reasoning is garbled, empty, longer than 2 sentences, or 
 
 1. **Read the state.** Check `Context`, `Location`, `Coords`, the MOVEMENT PREVIEW, the item list, the party, and the dialogue or battle text.
 2. **Compare with the last step.** One line: "moved," "blocked," or "nothing changed."
-3. **Pick one action with an expected result.** Example: "Expect: Coords change from (33,12) to (32,12)."
+3. **Pick one action with an expected result.** Example: "Expect: Coords change from (16,5) to (16,6)."
 4. **Press in the same step.**
 
 ## Navigation
@@ -53,7 +56,7 @@ Navigation is a plan you run **between** presses, not a replacement for pressing
 5. Repeat by pressing. Call `get_map_data` again only after something changes: a new map, a blocked result, a battle, or a new route decision.
 
 **Short moves (1–2 tiles):** use `press_buttons`.
-**3+ tiles:** use `run_skill` only if the skill is in the SKILL LIBRARY. If it is not, walk manually in 1–2 tile presses. A long walk made of single presses is fine.
+**3+ tiles:** use `run_skill` only if the skill is in the SKILL LIBRARY. If it is not, walk manually in 1–2 tile presses. A long walk made of single presses is fine and is the default.
 
 Treat `#`, `N`, `W`, and `t` as blocked. Treat `↓`, `←`, and `→` as one-way ledges: you can jump down them, but you cannot walk back up them. Walking north into a ledge glyph is a blocked test. Record it and try another column.
 
@@ -80,17 +83,18 @@ When a ledge band lies between you and the goal, do not reason about which row i
 - **`Context: dialogue`:** Press A, unless the text is looping (see Dialogue). Position does not change while text is open.
 - **`Context: overworld` after an A press:** The text is finished. Do not press A again on empty floor or on the same object to "check."
 - **`Context: battle`:** Read the box before each press. Coords do not change in battle, so do not flag "no movement" as a blocked move.
-  - Text is shown (e.g., "Wild SPEARROW appeared!", "CHARMANDER used SCRATCH!", "SPEARROW fainted"): press A.
+  - Text is shown (e.g., "Wild SPEARROW appeared!", "CHARMANDER used SCRATCH!", "NIDORAN fainted"): press A.
   - Command box (FIGHT / ITEM / PKMN / RUN) is shown: press A to select FIGHT.
   - Move list is shown (SCRATCH in the first slot): press A to use SCRATCH.
-  - Each A must match what is on screen. If you are unsure which of these is showing, press A anyway; it is safe in every case. Do not stop to analyze.
+  - Each A must match what is on screen. If you are unsure which is showing, press A anyway; it is safe in every case. Do not stop to analyze.
   - Only after a battle, read the party HP before walking.
 
 ## Battles
 
-- **Verified battle layout (Charmander vs. wild or rival Pokemon):** the cycle is A (text) → A (FIGHT) → A (SCRATCH) → A (text), repeated until the opponent faints and the battle ends. The Spearow battle at (33,11) took about 30 steps because the agent stopped pressing and analyzed. Do not do that again.
-- **Build the battle skill now** if it is not saved. It should loop: read `Context`; if overworld, exit; press A once per iteration. Cap it at about 25 iterations, and exit when the battle ends.
-- **Low HP:** Charmander was at 7/22 HP after the Spearow fight. Do not walk into tall grass (`~`) below about half HP. Prefer routes on open ground, or rest. Check the party HP after every battle.
+- **Verified battle cycle (Charmander vs. wild Pokemon):** A (text) → A (FIGHT) → A (SCRATCH) → A (text), repeated until the opponent faints and the battle ends. Verified again vs. a wild Nidoran at (16,9), won with SCRATCH in about 14 presses.
+- **Battle stall:** if the battle has not ended after about 10 presses, press A again and read the box. Do not stop to analyze.
+- **Build the battle skill** if it is not saved. It should loop: read `Context`; if overworld, exit; press A once per iteration. Cap it at about 25 iterations.
+- **Low HP:** Charmander was at about 7/22 HP after the Spearow fight. Do not walk into tall grass (`~`) below about half HP. Prefer open ground, or rest. Check party HP after every battle.
 - A wild battle that interrupts walking is normal. Fight it, then resume the planned route from the Coords you land on.
 
 ## Verified Mechanics So Far
@@ -104,12 +108,14 @@ Store these in memory with `process_memory` if they are not already there. Use t
 - **Oak's lab loop:** pressing A repeatedly at (5,3) loops on "which POKéMON do you want?" B closes it, and DOWN to (5,4) returns to overworld.
 - **Rival battle (completed):** Charmander won (Lv6).
 - **Route 1 terrain:** one-way ledges can be jumped down but not walked up. Tall grass (`~`) can trigger wild battles.
-- **Viridian City, north blocker:** from (19,10), UP reaches (19,9). UP again from (19,9) gives "You can't go through here!" then "This is private property!" with no movement. Disproven as a route north.
+- **Viridian City, north blocker:** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement. Disproven as a route north.
 - **Viridian City, west edge:** the route west along row 17 reached (0,17). LEFT from (0,17) led to Route22 at (39,9). Verified transition.
-- **Route 22, row 13 gap at x=33 (verified):** from (33,14), UP x3 reached (33,11). The gap is walkable; the row 13 band is not a full wall at x=33.
+- **Route 22, row 13 gap at x=33 (verified):** from (33,14), UP x3 reached (33,11).
 - **Route 22, row 12 (verified):** from (33,11), DOWN to (33,12), then LEFT along row 12 reached (31,12).
-- **Route 22, wild encounters:** a wild Spearow battle triggered at (33,11) on the way north. Charmander won with SCRATCH.
 - **Route 22, row 14:** LEFT from (9,14) to (8,14) succeeded. RIGHT from (11,14) to (14,14) succeeded.
+- **Route 22, row 4 (verified):** LEFT from (19,4) to (16,4) succeeded, one tile per press.
+- **Route 22, column x=16 (verified):** from (16,4), DOWN to (16,9) succeeded. (16,5) is blocked to the LEFT (wall toward the gate side). The column is walkable south to row 9.
+- **Route 22, wild encounters:** wild Spearow at (33,11) and wild Nidoran at (16,9) both triggered battles. Charmander won both with SCRATCH.
 - **Route 22:** LEFT from (35,9) to (34,9) is blocked.
 
 ## Dialogue: Progress vs. Loop
@@ -134,17 +140,19 @@ Store these in memory with `process_memory` if they are not already there. Use t
 
 ## Current Position: Route22 (stale, re-read Coords before acting)
 
-- Last observed: Route22, overworld, at (31,12), with Charmander at about 7/22 HP. Coords are the source of truth. Read them first.
+- Last observed: Route22, at (16,9), just after a wild Nidoran battle that Charmander won. The battle has ended or is ending. Coords are the source of truth. Read them first.
+- Party: Charmander Lv6, HP low (about 7/22 before the Nidoran fight). Check HP before entering any tall grass.
 - Goal: the gate at (8,5), the candidate route toward Route 2 and Pewter City.
-- Row 12 is open. You came up through the row 13 gap at x=33 and are now heading west along row 12.
+- Known path so far: row 4 is open from x=19 to x=16. Column x=16 is open from row 4 down to row 9. Row 12 is open going west.
 
 Next steps, one press at a time:
-1. Read Coords and the MOVEMENT PREVIEW. Press LEFT along row 12 toward x≈9, one tile per press, confirming Coords each time.
-2. If a wild battle starts, follow the Battles section and return to the walk after the battle ends.
-3. If a block appears, use Blocked Movement rules: 2 tries, then change the approach.
-4. When you reach the column under the gate at (8,5), press UP toward the gate, checking Coords after each press.
-5. Before entering tall grass, check party HP. If HP is low, rest or route around grass first.
-6. Do not write a full map description. Do not count rows.
+1. Press A until the battle box closes and the overworld returns. Read Context and Coords.
+2. Read the MOVEMENT PREVIEW. Decide a route toward x≈9, row 12 (known open) or the gate column. Keep the plan to one sentence.
+3. Press DOWN from (16,9) toward row 12, one tile per press, confirming Coords each time. Then LEFT along row 12.
+4. If a wild battle starts, follow the Battles section and resume from the landing Coords.
+5. If a block appears, use Blocked Movement rules: 2 tries, then change the approach.
+6. When you reach the column under the gate at (8,5), press UP toward the gate, checking Coords after each press.
+7. Do not write a map description. Do not count rows.
 
 ## Recall and Hypotheses
 
@@ -165,7 +173,7 @@ Next steps, one press at a time:
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching Viridian City.
 - **Active:** reach Route 2 and continue north toward Pewter City.
-- **Current fallback:** Route 22 leads west toward the gate at (8,5), the candidate path to Route 2. Verify the route north by walking it, not by reading the map.
+- **Current fallback:** Route 22 leads west toward the gate at (8,5), the candidate path to Route 2. Verify the route by walking it, not by reading the map.
 - Keep one active story objective at a time.
 - When an objective is blocked, add a sub-objective that tests a specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` as soon as the state confirms them.
@@ -175,8 +183,8 @@ Next steps, one press at a time:
 - **Same action failed three times:** the belief behind it is wrong. Record it and switch approach.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill error twice:** stop calling it. Read the library, fix the id or code, or walk manually.
-- **Garbled or empty reasoning:** still press. Use the Fallback Press Cycle. Default to A if text or a battle box is open.
-- **Non-press tool calls in place of a press:** this is the main failure in steps 1151–1200. If you have not pressed in the last 2 steps, the next call must be `press_buttons`.
+- **Garbled or empty reasoning (including a raw ResponseAdapter object):** still press. Use the Fallback Press Cycle. Default to A if text or a battle box is open.
+- **Non-press tool calls in place of a press:** this is the main failure in steps 1251–1296. If you have not pressed in the last 2 steps, the next call must be `press_buttons`.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Battle stall:** if the battle has not ended after about 10 presses, press A again and read the box. Do not stop to analyze.
 - **Map confusion:** call `get_map_data` once and use its values. Do not debate it in reasoning or count rows aloud.

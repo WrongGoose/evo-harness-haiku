@@ -1,6 +1,6 @@
 """route22_ledge_gap_to_row12_west
 
-Route22 traversal: from (33,14) go north through the row-13 gap at x=33 to (33,12), then west along open row 12 (x=32,31,...) toward the west gate at (8,5). Verified in steps 1156-1200 with one wild encounter at (33,11).
+Ledge-gap route toward row 12 west did not produce progress on Route 22. The agent stalled at (16,5) for about 15 steps. Prefer a verified walk that stops on a blocked press (see walk_directions_verified_stop_on_block) and re-plan from the stop point.
 
-effectiveness: medium
+effectiveness: low
 """

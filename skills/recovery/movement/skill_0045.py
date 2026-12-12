@@ -1,6 +1,6 @@
 """battle_ignore_false_blocked_flag
 
-Guidance: when context is battle, the 'coordinates unchanged (possibly blocked)' warning is expected and must not trigger stuck recovery or movement retries. Stuck detection should be paused until the overworld context returns.
+Battle inputs routinely report unchanged coordinates. Ignore the 'movement attempted but coordinates unchanged (possibly blocked)' flag while context is battle. Confirmed in steps 1288-1300, where the battle resolved without any movement.
 
-effectiveness: medium
+effectiveness: high
 """

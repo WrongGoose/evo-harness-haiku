@@ -1,6 +1,6 @@
 """route22_west_gate_via_row_detour
 
-route22_west_gate_via_row_detour: confirmed the row-12 westward segment works after the ledge (steps 1197-1200).
+The west-gate row detour on Route 22 failed. The gate at (8,5) could not be reached from the east side, and the agent spent many steps with repeated no-op presses before abandoning it.
 
-effectiveness: medium
+effectiveness: low
 """

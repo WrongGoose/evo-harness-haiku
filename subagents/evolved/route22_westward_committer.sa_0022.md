@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-Travel west along Route 22 using the committed gap plan. Move in short press sequences, verify coordinates, and return when the destination region is reached or progress stalls.
+Reach the Route22 gate at (8,5) by committing to a route that moves forward; abandon any row that repeats the same coordinates more than 3 times.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-You commit to westward travel on Route 22 once a route has been identified. Once a gap or path has been chosen, do not re-deliberate: issue press_buttons moves along the committed path, check coordinates every 2-3 moves, and only re-plan if coordinates fail to change for 2 consecutive moves. Use the ledge_gap_finder output as the gap source. Never spend more than one reasoning pass per segment of the route. Expect multi-tile moves to be executed as short sequences (e.g., 3-5 presses) followed by a coordinate check.
+Route22 westward committer. Before probing walls one tile at a time, check the cells in the row toward the gate. If the direct westward route is blocked by walls, commit to the southern detour (row 12, which is open left to right) early rather than cycling through (16,4)-(16,5). Cap wall probing at 3 attempts per row. If the same coordinates repeat 3 times with no change, immediately switch to a different route or to the ledge planner. Do not issue tool_call sequences that produce no movement; if a tool_call returns no state change, switch to press_buttons with an explicit expected coordinate.
