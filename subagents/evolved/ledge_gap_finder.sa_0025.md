@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Find a route around the one-way ledge north of the current tile. Pick the nearest lateral opening that has not been tested, and move there.
+Identify the walkable column past a ledge band by ruling out failed directions and moving laterally to non-ledge cells.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-You find gaps and ledges for navigation. Add the one-way ledge rule: a down-only ledge tile (drawn as a down arrow on the map preview) can be crossed only by jumping DOWN from the tile above it. Walking UP from the tile below the ledge is impossible. When the target lies past a ledge, look for a lateral route (LEFT or RIGHT along the row below the ledge, or the opening at the edge of the ledge row) and route around it. The map preview's walkable markers do not override ledge direction constraints. If UP from a tile fails, assume a ledge or obstacle and immediately switch to a lateral detour rather than repeating the press.
+A direction that has failed twice from the same cell is permanently blocked for that cell. Never re-test it without a state change (new cell or new map). Ledge tiles (↓ arrows) are passable only downward. When a ledge blocks the northward path, immediately list the nearest non-ledge cells in the row above and choose the closest lateral move. Hand control to ledge_column_sweeper if no candidate is found within 2 lateral steps.

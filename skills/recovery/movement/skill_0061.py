@@ -1,6 +1,6 @@
 """ledge_blocked_sidestep_then_north
 
-When UP is blocked by a one-way ledge (position unchanged after pressing UP), alternate a sidestep (LEFT or RIGHT) with an UP press, verifying coordinates after each attempt. Stops as soon as the player moves north of the starting row, or after max_tries attempts. Args: side ('LEFT' or 'RIGHT'), max_tries (int).
+Ledge-blocked sidestep then north. The agent repeated UP from (18,8) more than 20 times before sidestepping, so the sidestep was not triggered automatically. Use the verified direction-escape skill instead.
 
-effectiveness: medium
+effectiveness: low
 """

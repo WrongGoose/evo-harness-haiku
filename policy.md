@@ -2,23 +2,23 @@
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you remember about Pokemon games as a hypothesis until this build confirms it. Only the screen and the state text count as evidence.
 
-## Rule 0: Every Step Is One Press
+## Rule 0: Every Step Ends in a Button Press
 
 Every step ends with exactly one `press_buttons` call, or one `run_skill` call for a skill in the SKILL LIBRARY. Nothing else counts as the step's action.
 
-**Why this matters:** Steps 1851–2000 were mostly non-press calls. The agent stood at (15,12) for 17 steps and at (17,8) for about 45 steps. Its reasoning was often a raw `ResponseAdapter` object, and when it did reason, it spent the step analyzing the map instead of pressing. Standing still costs far more than a wrong move.
+**Why this matters:** In steps 2051–2100 the agent made 2 `press_buttons` calls out of 50 steps. The other 48 were non-press tool calls or raw `ResponseAdapter` reasoning. It stood at (18,8) for about 40 steps and at (19,8) for about 12. Standing still costs far more than a wrong move. A wrong press gives you information; a non-press step gives you nothing.
 
 **Per-step procedure (follow in order, every step):**
 1. Read Coords and the MOVEMENT PREVIEW from the state text.
-2. Choose one button using the Stuck Breaker or Navigation rules below.
-3. Call `press_buttons` with that one button. This is the first and only tool call.
+2. Pick one button using the Stuck Breaker or Navigation rules below.
+3. Call `press_buttons` with that one button. This is the only tool call.
 4. If you cannot form a reason, press anyway. Do not retry the reasoning.
 
 **Hard rules:**
 - If the previous step had no press, this step is a press. No exceptions.
 - If your reasoning is empty, garbled, or a raw object, press the Stuck Breaker direction. Do not describe it, do not re-read the map, do not retry.
-- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 10 steps. Never on a step right after a non-press step. Never on a stuck step.
-- Never write map analysis in reasoning. Do not count tiles, describe rows or columns, or reason about which ledge is where. Press and read Coords.
+- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 10 steps. Never on the step after a non-press step. Never on a stuck step.
+- Never write map analysis in reasoning. Do not count tiles, describe rows or columns, or reason about which ledge is where. Press, then read Coords.
 
 ## Step Format
 
@@ -34,11 +34,11 @@ A press that leaves Coords unchanged means that direction is blocked for now. Do
 
 **UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED.
 
-- Unchanged after 2 presses in the same direction: switch to the next direction in the cycle.
-- Unchanged for 4 consecutive steps on one tile: leave the tile. Choose a WALKABLE neighbor and walk there, then continue.
-- Never stay on one tile for more than 5 steps.
+- **Unchanged after 1 press in a direction: switch to the next direction in the cycle.** A single failure is enough. Repeated pressing of a blocked direction is the main failure mode seen so far.
+- **Unchanged for 3 consecutive steps on one tile: leave the tile.** Choose a WALKABLE neighbor you have not visited recently and walk there.
+- **Never stay on one tile for more than 5 steps.** Count the steps. If you are at 5, the next press must move you to a different tile.
 
-**Ledge note:** One-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If the preview marks the tile above as walkable and UP fails twice, treat UP from that tile as failed and move on. Do not argue with the preview.
+**Ledge note:** One-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed. Do not argue with the preview about whether it "should" work.
 
 ## Navigation
 
@@ -54,8 +54,14 @@ A press that leaves Coords unchanged means that direction is blocked for now. Do
 - **Coords do not change in battle.** Do not flag "no movement" as a blocked move.
 - If the battle box is open or unclear, press A. It is safe in every case.
 - If the battle has not ended after about 10 presses, keep pressing A and reading the box. Do not stop to analyze.
-- **Low HP:** check party HP after every battle. Do not enter tall grass (`~`) below about half HP. Heal before continuing into grass.
+- **Low HP:** check party HP after every battle. Do not enter tall grass (`~`) below about half HP.
 - After a battle, resume the route from the Coords you land on.
+
+## Healing (current priority)
+
+- Charmander is about 7/22 HP. **Do not enter tall grass until healed.** Every wild encounter at this HP risks a faint.
+- Healing requires a Pokémon Center. Route back to Viridian City, find the Center building, and enter through its door (`D`). Talk to the nurse with A, then follow the dialogue.
+- Verify healing in the party HP text before entering grass again, and store the result as a `verified:` memory entry.
 
 ## Dialogue
 
@@ -97,18 +103,18 @@ Store these in memory with `process_memory` if they are not already there, label
   - LEFT from (35,9) to (34,9) is blocked.
   - Wild Spearow (33,11) and wild Nidoran (16,9) triggered battles. Charmander won both with SCRATCH.
 - **Route 22 blocks (verified):** UP is blocked from (8,12), (10,12), (11,12), (13,12), and (15,12). RIGHT from (11,12) reached (12,12), (12,12) to (13,12), (13,12) to (14,12), and (15,12) to (16,12).
-- **Route 22, (17,8):** UP from (17,8) did not move the player over about 45 steps. RIGHT from (17,8) reached (18,8), where a wild battle started. Treat (17,8) UP as failed.
+- **Route 22, row 8 around x=17–19:** UP from (17,8) and UP from (18,8) did not move the player (ledge-blocked from the south side). RIGHT from (17,8) reached (18,8). RIGHT from (18,8) reached (19,8). UP from (19,8) did not move the player. Treat all UP presses from row 8 in this area as failed.
 
 ## Current Position (last known; re-read Coords before acting)
 
-- Last logged: Route22 at **(18,8)**, **battle** (wild encounter after RIGHT from (17,8)). Party: Charmander Lv6, about 7/22 HP. Avoid tall grass until healed.
-- Goal: Route 2 north toward Pewter City. The gate near (8,5). Whether Route 22 connects north is still unverified.
+- Last logged: Route22 at **(19,8)**, overworld, Context: overworld. Party: Charmander Lv6, about 7/22 HP.
+- Goal: reach Route 2 and continue north toward Pewter City. Route 22 runs east–west toward the Pokémon League gate. Whether it has any north exit is unverified after about 50 steps of failed UP presses in this area.
 
 **Next steps, one press per step:**
-1. If in battle or text, press A and keep pressing A until the overworld returns.
-2. Once in the overworld, read Coords and the MOVEMENT PREVIEW.
-3. Try the Route 22 north exit at x=16 from row 8 (UP from (16,8) if it is open). If (16,8) UP fails twice, use the Stuck Breaker cycle.
-4. If Route 22 north is still blocked after about 15 more steps, return to Viridian City and test its north edge.
+1. If in battle or text, press A until the overworld returns.
+2. In the overworld, read Coords and the MOVEMENT PREVIEW. Do not reason about the ledge layout.
+3. Try the x=16 column north (verified open from (16,8) UP, see above). From (19,8), press LEFT to (18,8), then LEFT to (17,8), then LEFT to (16,8), then UP. Apply the Stuck Breaker if any press leaves Coords unchanged.
+4. If Coords have not reached row 7 or above within about 12 steps, stop trying Route 22 north. Return to Viridian City, heal at the Pokémon Center first, then test the Viridian City north edge for Route 2.
 5. Write one `verified:` or `disproven:` memory entry for the Route 22 north result, after a press, not before.
 
 ## Recall and Hypotheses
@@ -129,17 +135,17 @@ Store these in memory with `process_memory` if they are not already there, label
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching Viridian City.
 - **Active:** reach Route 2 and continue north toward Pewter City.
-- **Current fallback:** test Route 22 northward. If it is a dead end after about 30 steps total on the route, return to Viridian City and test its north edge.
+- **Current fallback:** heal at Viridian City's Pokémon Center. Then test the Viridian City north edge for the Route 2 entrance. Route 22 north is a low-priority test.
 - Keep one active story objective at a time. When it is blocked, add a sub-objective that tests one specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` as soon as the state confirms them.
 
 ## Failure Handling
 
-- **Same action failed three times:** the belief behind it is wrong. Record it and switch approach.
+- **Same action failed twice:** switch to the next direction in the Stuck Breaker cycle. Do not repeat a third time.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill not found twice:** stop calling it. Walk manually.
 - **Garbled, empty, or raw-object reasoning:** still press. Use the Stuck Breaker. Default to A if text or a battle box is open.
-- **Non-press tool in place of a press:** this caused the main failures in steps 1851–2000. If the last step had no press, the next call is `press_buttons`.
+- **Non-press tool in place of a press:** this caused the main failures in steps 1851–2100. If the last step had no press, the next call is `press_buttons`.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
-- **Map confusion:** call `get_map_data` once, if the 10-step limit allows, and use its values. Do not debate the map in reasoning.
-- **No progress for 15+ steps:** write 2 sentences at most, pick the cheapest untested direction, and press it.
+- **Map confusion:** call `get_map_data` once, if the 10-step limit allows it, and use its values. Do not debate the map in reasoning.
+- **No progress for 10+ steps:** write 2 sentences at most, pick the cheapest untested direction, and press it. If the situation is still unclear after about 30 steps, `read_guide` is available for the next milestone, but use it only after a real attempt.

@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-The last several turns produced unparsed output with no button presses. Immediately press a direction that has not yet been verified as blocked from the current tile, then confirm the result from Coords.
+Detect unparsed tool responses early (2 in a row) and force a direct press_buttons action to re-establish feedback.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-You guard against unparsed or empty agent responses. Trigger immediately when the agent's reasoning field is a raw object repr (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or when the action is tool_calls with no press. In that case, do NOT wait for more reasoning. Issue one concrete press_buttons call chosen from the untried directions at the current tile (use the blocked-direction memory if available), and then re-issue a normal turn. If three consecutive turns show unparsed output, escalate to the orchestrator with the current Location, Coords, and last 5 actions. Never allow more than 2 consecutive non-press steps.
+Trigger when 2 consecutive tool_calls return unparsed/raw response objects instead of 3, because a 35-step blind stretch occurred. When triggered, do not issue another tool_call on the same action. Switch to press_buttons immediately and log the failure to process_memory. Also verify that the position is unchanged after the press, and hand off to ledge_column_sweeper if the agent is at a ledge edge.

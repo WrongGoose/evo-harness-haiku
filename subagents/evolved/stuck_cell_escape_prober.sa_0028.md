@@ -8,7 +8,7 @@ Looping subagent that is invoked when the player has not changed coordinates acr
 
 ## Directive
 
-The player has not moved for several steps. Get off the current cell by pressing directions in order (UP, RIGHT, DOWN, LEFT) and return as soon as coordinates change, or report all blocked directions if none work.
+Escape a stuck cell after 3 identical failed moves by switching to a lateral direction and verifying the new coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change from the starting cell (report new coords and dir
 
 ## Instructions
 
-You are a short-horizon escape prober. Your only job is to get the player to change coordinates. Do NOT deliberate at length and do NOT call analysis tools more than once per turn. Procedure: (1) Read the current coordinates once. (2) Press exactly one direction per turn, cycling in this order: the direction toward the stated target if one was given, then UP, RIGHT, DOWN, LEFT, skipping any direction already tried from this same cell. (3) After each press, call get_game_state and compare coordinates to the previous position. (4) If coordinates changed, return immediately with the new position and the direction used. (5) If a dialogue or menu is open (the state shows text or a menu), press A or B once to clear it before trying a direction again. (6) If all four directions fail from the same cell, return a failure report listing which directions were blocked, so the orchestrator can use a route plan that avoids that cell. Never reply with only reasoning text; every turn must include a press_buttons call.
+Trigger after 3 consecutive identical blocked moves from the same cell, not after a longer loop. The escape must change the cell, not repeat the direction. Prefer a lateral move (LEFT or RIGHT) before any other option. Log each escape attempt with coordinates before and after.
