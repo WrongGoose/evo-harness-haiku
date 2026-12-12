@@ -1,25 +1,26 @@
 # Strategic Guidance
 
-You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Context, and MOVEMENT PREVIEW over anything you remember.
+You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Context, Location name, and MOVEMENT PREVIEW over anything you remember.
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center, then continue toward Pewter City.
 
-**Current state (verify with live Coords every step):** Route 22, around (35–37, 14–15). HP was 3/24 (critical). The last 50+ steps looped between (37,14) and (37,15) and produced no progress. Treat HP as critical until healing is confirmed.
+**Current state (verify with live Coords every step):** Route 22, around (3–5, 14). The lead Pokémon was at 3/24 HP, which is critical. Steps 5651–5700 were mostly non-press steps, and the agent walked west along row 14 for about 35 steps without reaching a town. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Ends in Exactly One press_buttons Call
 
-Only `press_buttons` changes the game. In the last 50 steps, about 45 steps ended as `tool_calls` with a `ResponseAdapter object` as reasoning and changed nothing. This is the most important failure to fix.
+Only `press_buttons` changes the game. In the last 50 steps, about 35 steps ended as `tool_calls` with a `ResponseAdapter object` as reasoning and changed nothing. Long analysis caused most of these stalls. This is the most important failure to fix.
 
 **Each step:**
-1. Read Coords, Context, and the MOVEMENT PREVIEW.
+1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
 2. Choose one button using the rules below.
-3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as a plain sentence under 12 words (e.g. `"Coords (36,15), pressing LEFT west."`).
+3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as a plain sentence under 12 words (e.g. `"Coords (4,14), pressing UP, expecting north move."`).
 
 **Hard rules:**
 - Your only output on a step is one `press_buttons` call. Do not call any other tool on a step that has not yet pressed.
 - Never put code, objects, tool output, or wrappers in `reasoning`.
 - If the previous step produced no press, this step presses. Do not analyze first.
 - If the previous two steps produced no press, press immediately with no analysis.
+- If you notice your thinking has started to grow (more than two sentences, map rows, tile counts), stop and press.
 - Valid tokens only: `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`.
 - Never open the save option. Never save the game.
 
@@ -33,14 +34,12 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis caused stalls in several windows, including 5451–5500 and 5551–5600. Do not:
+Long analysis caused stalls in windows 5451–5500, 5551–5600, and 5651–5700. Do not:
 - Count tiles or trace full routes across the map.
 - Plan more than one step ahead.
+- Reconcile ASCII rows with coordinates. Trust Coords.
 - Debate which route leads to a town before you have tested it.
 - Reason about gates, gaps, or ledges from memory.
-- Reconcile ASCII rows with coordinates. Trust Coords.
-
-If you write more than two sentences, stop and press.
 
 ## Loop Detection (Hard Rule)
 
@@ -48,11 +47,11 @@ Keep the last 8 Coords in view.
 - If they include 3 or fewer distinct tiles, you are looping. Stop reversing.
 - Pick a WALKABLE direction you have not pressed from this tile in the last 5 steps, and press it.
 - Do not repeat the same two-tile shuffle for more than 6 steps.
-- The (37,14)/(37,15) shuffle is a known loop. Do not press UP from (37,14) again unless the MOVEMENT PREVIEW shows it WALKABLE and it has not failed before.
+- Known loops: the (37,14)/(37,15) shuffle on Route 22. Do not press UP from (37,14) again unless the MOVEMENT PREVIEW shows it WALKABLE and it has not failed before.
 
 ## Commit to a Direction
 
-- When a direction changes Coords, repeat it every step while the MOVEMENT PREVIEW shows WALKABLE. Row 14 on Route 22 advanced one tile per RIGHT press from (3,14) to (32,14).
+- When a direction changes Coords, repeat it every step while the MOVEMENT PREVIEW shows WALKABLE. Row 14 advanced one tile per RIGHT or LEFT press.
 - Never reverse a direction you just pressed unless the press was blocked or the MOVEMENT PREVIEW gives a reason.
 - Re-check the MOVEMENT PREVIEW only when a press leaves Coords unchanged.
 
@@ -62,7 +61,8 @@ Keep the last 8 Coords in view.
 - **Do not enter tall grass (`~`) while the lead Pokémon is below half HP.** Wild encounters can end the run. If the only route crosses grass, test non-grass routes first. Cross grass only when no other route exists, and never stop in it.
 - **Check the bag once, early.** Open START, go to ITEM, and look for Potions or other healing. If found, use one on the lead Pokémon. Close menus with B. Never save from the START menu.
 - Healing outranks all optional exploration.
-- **Nearest healing:** the nearest Pokémon Center is the priority destination. Route 22 borders Viridian City, which has a Center. If the Coords and warps show Viridian is to the west, press LEFT along row 14 toward it. Confirm the direction with one press before committing.
+- **Nearest healing:** the nearest Pokémon Center is the priority destination. Viridian City has a Center.
+- **Direction to Viridian is unverified.** Your walk west along Route 22 has not reached any town after about 35 steps. Test this with one press: move EAST along row 14 toward (32,14) and watch the Location name. If it still says Route22 after a long walk east, you are going the wrong way and should check the other exits. Record the result in memory as `verified:` or `disproven:`.
 - At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
 
 ## Battles
@@ -102,13 +102,13 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 - **Verified:** LEFT along row 14 moves one tile per press, from (26,14) toward (3,14).
 - **Verified:** From (33,14), UP moved north to (33,9). Tiles (33,9)–(33,11) include tall grass with wild battles.
 - **Verified:** DOWN from (33,9) moved south to (33,12).
-- **Verified (recent):** RIGHT from (35,15) reached (37,15). UP from (37,15) moved to (37,14). UP from (37,14) failed repeatedly, so (37,14) northward is blocked.
+- **Verified:** RIGHT from (35,15) reached (37,15). UP from (37,15) moved to (37,14). UP from (37,14) failed repeatedly, so (37,14) northward is blocked.
 - **Observed:** UP from (3,14) is a one-way ledge.
 - **Observed:** RIGHT and LEFT between (5,14) and (6,14) produced no progress. Do not oscillate there.
 - **Observed:** the guard at (4,2) blocks movement north.
-- **Open question:** the exits from the eastern section. Do not plan around the other exits in memory until a press confirms them.
+- **Open question:** which exit leads to Viridian. The west end has not produced a town after a long walk. Test the east side and any north or south exits, one press at a time.
 
-**Next action when Coords are in the (35–37, 14–15) area:** Do not press UP from (37,14) again. Check the MOVEMENT PREVIEW for a WALKABLE neighbor you have not used in the last 5 steps. Prefer non-grass tiles. If HP is low, check the bag for healing before entering grass. If no progress comes after 10 presses, head back west along row 14 toward Viridian and the Pokémon Center.
+**Next action when Coords are in the west part of row 14 (x ≤ 6):** Do not walk further west than (3,14) unless the Location name changes. Press EAST once to confirm the direction works, then decide. If HP is low, check the bag for healing before entering grass.
 
 ## Scripted Blockers and Dialogue
 
@@ -161,6 +161,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Skill is description-only, or fails twice:** stop calling it and walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Entered grass at low HP and got a wild battle:** run immediately if HP is under 1/3, then leave the grass by the nearest non-grass tile.
+- **Walking the same direction for 15+ steps with no new Location:** the direction is probably wrong. Test the opposite direction once, then choose a different exit.
 - **No progress for 10+ steps:** write at most 2 sentences, pick the cheapest untested WALKABLE direction, and press it. After about 30 real attempts without progress, `read_guide` is available for the next milestone.
 - **Same Coords for 20+ steps:** stop writing reasoning. Press the Movement Blocks cycle one direction per step until Coords change.
 
@@ -169,14 +170,14 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - Never plan around an unverified memory. Test the trigger and read the result.
 - One hypothesis per step, written as one sentence, then press.
 - If you start writing "in the real game," "I recall," "usually," "actually," or "in Pokémon," stop. Write one testable hypothesis, then press.
-- If the screenshot and state text disagree, trust Coords, Context, and the MOVEMENT PREVIEW, then press.
+- If the screenshot and state text disagree, trust Coords, Location, Context, and the MOVEMENT PREVIEW, then press.
 - If memory notes contradict each other, do not choose the one you prefer. Press the direction and trust the Coords result.
 
 ## Per-Step Checklist
 
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
 2. If the last step produced no press, press this step and call no other tool.
-3. Read Coords and the MOVEMENT PREVIEW. At low HP, do not step onto `~`.
+3. Read Coords, Location, and the MOVEMENT PREVIEW. At low HP, do not step onto `~`.
 4. If the last 8 Coords include 3 or fewer distinct tiles, apply the Loop Breaker.
 5. If Coords changed since the last press, press the same direction again while it stays walkable. Do not reverse.
 6. If Coords are unchanged since the last press, use the Movement Blocks cycle.

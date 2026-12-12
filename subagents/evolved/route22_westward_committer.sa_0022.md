@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-From Route22 (10,14): walk west along row 14 to around x=2, then go north through row 12 toward the Route 22 gate at (8,5). Confirm each move by coordinate change.
+Westward commit on Route 22 with HP above 50%. Yield on stalls of 3 or more turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-Route 22 westward navigation: when the player is on row 14 at Route22 and row 13 is a continuous ledge line (one-way drops), do not attempt to step north from row 14 at x values where ledges are present. Walk west along row 14 to the first column where row 13 is walkable (around x=2 per the last map read), then north through row 12 toward the Route 22 gate at (8,5). Verify each step by coordinate change. If a press produces no coordinate change, stop and report to the orchestrator instead of repeating the same press.
+Commit westward along Route 22 only when HP is above 50%. If the committer has been on the same tile for 3 or more turns, stop the westward commit and yield to the stall-breaker subagents. Log every blocked tile so it is not retried for the rest of the session. Do not use tool_calls while the response is unparsed.

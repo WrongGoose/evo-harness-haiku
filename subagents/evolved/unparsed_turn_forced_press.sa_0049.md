@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Stop using tool_calls. Use press_buttons only, and sidestep off the blocked tile (37,14) to the east or west, then continue north once the column is clear.
+Unparsed-turn streak at low HP. Prioritize healing, press one direction per turn, and return once parseable output resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Unparsed-turn forced press. Fires when more than 3 consecutive turns return unparsed or no-effect responses. Its job is to guarantee a real game input every turn until state changes. Do not call tool_calls at all during this subagent. Alternate between a route-progress direction and a lateral sidestep when the coordinate has not changed for 2 presses. Exit only when coordinates differ from the lock-start coordinates by at least 2 tiles, or when a text or menu state is visible and must be cleared with A.
+Fire when unparsed turns exceed 3 in a row. Before any further navigation, check HP. If HP is below 25%, route to the nearest Pokemon Center (here, Viridian City via Route 22) and do not attempt the gate or any trainer battle. Use a single press_buttons per turn with no free-form reasoning until a non-repr response returns. Return control once the agent produces a parseable action and coordinates have changed by at least 2 tiles.

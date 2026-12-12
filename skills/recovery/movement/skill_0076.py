@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback: same failure as skill_0108. Trigger threshold should be reduced to 1 to 2 empty responses.
+No-tool-response direct press fallback did not resolve the stall during the Route22 west walk.
 
 effectiveness: low
 """

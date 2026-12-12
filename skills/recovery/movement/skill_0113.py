@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-idle_tool_response_direct_press_guard did not fire during the Route22 idle loop at (35-37, 15). Use bounded_direction_sweep_until_moved_code instead.
+Idle tool-response guard did not prevent extended stalls on Route22 row 14.
 
 effectiveness: low
 """

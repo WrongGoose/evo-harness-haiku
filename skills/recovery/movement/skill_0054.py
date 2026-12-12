@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not stop repeated tool_calls with no output during the Route22 stall. Use no_output_tool_call_direct_press instead.
+Idle tool-call guard did not stop roughly 20 consecutive no-output steps on Route22 (5,14)/(4,14). Prefer bounded_walk_verified_position_change.
 
 effectiveness: low
 """

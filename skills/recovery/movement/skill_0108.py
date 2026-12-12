@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: did not trigger early enough. Route22 trace showed about 10 consecutive unparsed tool_calls steps per stall before a press. Trigger after 1 to 2 empty responses, not more.
+Direct press fallback issued single presses without position verification and did not break the idle loop on Route22 (5,14)/(4,14).
 
 effectiveness: low
 """
