@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-stuck_detector_check did not fire during a 50-step stall at Route22 [35,9]. Ensure it triggers on repeated identical coordinates and hands off to no_move_direction_cycle_escape.
+stuck_detector_check did not fire during 50 steps of unchanged position at Route22 (35,7). Its trigger threshold needs to count repeated identical coordinates across consecutive steps, including steps where the response parse failed.
 
 effectiveness: low
 """

@@ -1,3 +1,3 @@
 # Route22 stall at [35,9], steps 351-400
 
-Agent repeated tool calls at Route22 coords [35,9] for ~50 steps with no position change and unparseable reasoning. This is the same pattern as mem_0018 but a later occurrence. Recovery: if coords are unchanged for 5+ consecutive steps, stop repeating the same input. Try a different direction, check for a blocking NPC or menu, and re-read the screen before issuing more calls.
+Route22 stalls: at [35,9] (steps 351-400) and at [35,7] (steps 451-500+). Both were no-progress loops where the agent re-described the same position and retried failed actions. Active goal: reach the north gate near (8,5) by moving west along Route22. Break a stall by moving one tile at a time in a chosen direction, verifying coords after each move, instead of re-analyzing the map.

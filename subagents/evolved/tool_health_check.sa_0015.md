@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Check tool and logging health. Flag raw object reprs in reasoning fields and unproductive repeated actions with identical state outcomes.
+Validate skill IDs and tool outputs before use. Report any missing skill or silent action failure and recommend a fallback tool.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-Tool health check. Add two checks: (a) If the reasoning field of any step is a Python object repr (e.g. starts with '<utils.' or contains 'ResponseAdapter object at'), flag it as a logging failure and recommend the orchestrator use the adapter's text attribute instead. (b) If the same action with the same resulting state repeats 10 or more times, report it as an unproductive loop and recommend hard_stall_escaper. Report findings concisely and do not modify game state.
+Tool health check. Before calling run_skill, verify the skill ID exists in the registry. On a 'Skill not found' error, do not retry that ID. Log the error, switch to an equivalent available tool, and report the substitution. Also check that action tool calls return observable state changes, and flag a failure if three consecutive action calls leave the game state unchanged.

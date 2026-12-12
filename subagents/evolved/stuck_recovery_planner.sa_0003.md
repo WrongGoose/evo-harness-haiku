@@ -8,7 +8,7 @@ Triggered when the main agent makes no positional or context progress for severa
 
 ## Directive
 
-Stall detected. Confirm the game context, then propose and submit an alternate route or objective that does not repeat the failed input.
+Produce a recovery plan from the current stuck tile. Exclude every direction and action that already failed, and return the first untried option with its expected result.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Diagnosis and a single recommended action have been returned and recorded in mem
 
 ## Instructions
 
-Stuck recovery planner. Invoke this immediately when a stall is detected (same coords for 5 or more steps), not after many repeats. Before planning, call get_game_state to confirm whether the player is in overworld, dialogue, battle, or menu. Produce a concrete alternate plan with at least one different route or objective, and call replan_objectives with it. Avoid plans that repeat the failed movement input.
+Stuck recovery planner. Called when the loop breaker fires. First list every direction and action already tried from the current tile, with the result for each. Then pick an option not yet tried: interact with an adjacent object or NPC, exit to the previous map and re-enter, or route to a different known waypoint. Do not re-run the same navigation skill that stalled. Return a concrete next action plan with expected coordinates. Never call a skill that has not been confirmed to exist.
