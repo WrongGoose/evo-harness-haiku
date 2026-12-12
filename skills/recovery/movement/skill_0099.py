@@ -1,6 +1,6 @@
 """verified_unstick_sweep_code_breaker
 
-Code-driven loop breaker for stalls with no or garbled reasoning. Presses B once to clear any hidden text box, then cycles UP/LEFT/RIGHT/DOWN, checking player_position from game state after each press. It stops on the first verified position change and returns the result. It runs without model reasoning, so it works when the agent is producing unusable output.
+Unstick sweep variants were not invoked during the stall. Prefer the consolidated idle_stall_single_unstick_then_walk and verified_directional_walk_stop_on_block skills.
 
-effectiveness: high
+effectiveness: low
 """

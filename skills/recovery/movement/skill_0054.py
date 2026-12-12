@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not prevent a roughly 40-step idle tool_call stall on Route22 (steps 6051-6100). The agent issued tool_calls with no usable reasoning and no movement. Prefer bounded_direction_press_verify_position_fallback.
+no_idle_tool_call_guard did not prevent a ~25-step idle tool_call loop at Route22 (2,15). Prefer invoking verified_directional_walk_stop_on_block or idle_stall_single_unstick_then_walk when the same coordinates repeat.
 
 effectiveness: low
 """

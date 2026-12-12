@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-After 3 stalled or unparsed turns, override with a direct press_buttons and check that the coordinates change.
+Unparsed or leaked turns are repeating without movement. Force a press_buttons input with a stated expected coordinate, then return once movement succeeds.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Fire when 3 or more consecutive turns show the same coordinates or an unparsed response. Replace the pending tool_calls with a single press_buttons in the direction of the objective, or of the nearest non-grass walkable tile if HP is below 25%. Do not skip this trigger if the agent's reasoning says it will 'act now' without an action; that is a stall signature.
+You are the unparsed turn forced press. Trigger when a turn's response is unparsed, meaning reasoning is missing, is a repr, or contains no action, and the previous 2 turns also had no coordinate change. Force a press_buttons input rather than another tool call. Choose the direction from the current route plan. If no plan exists, use a direction not blocked in the last 3 presses. Write one sentence stating current Coords and expected Coords before pressing. Return after one successful movement, or after 4 forced presses.

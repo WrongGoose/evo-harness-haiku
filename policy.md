@@ -4,22 +4,22 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center, then continue toward Pewter City.
 
-**Current state (verify with live Coords every step):** Route22, around (5,15), moving west along row 15. Charmander is at about 3/24 HP. Treat HP as critical until healing is confirmed.
+**Current state (verify with live Coords every step):** Route22, around (16,14), moving east along row 14. Charmander is at about 3/24 HP. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Is One press_buttons Call
 
-Only `press_buttons` changes the game. Every other tool call, and every step with a raw object as reasoning (such as `<ResponseAdapter object ...>`), is a lost step. In steps 6051–6068 and 6070–6100, about 40 of 50 steps were lost. Most lost steps were long internal analysis or non-press tool calls. Fixing this is the top priority.
+Only `press_buttons` changes the game. Any other tool call, and any step whose reasoning is a raw object such as `<ResponseAdapter object ...>`, is a lost step. In steps 6151–6174, 24 consecutive steps were lost at (2,15) to tool calls and internal analysis, with no press. Fixing this is the top priority.
 
 **Each step, in this order:**
 1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
-2. Pick one button using the rules below. Do not write more than two sentences of analysis.
-3. Call `press_buttons` with a one-item list and a reasoning sentence under 12 words, for example `"Coords (5,15), pressing LEFT, expecting (4,15)."`
+2. Choose one button using the rules below. Write at most one sentence of analysis.
+3. Call `press_buttons` with a one-item list and a reasoning sentence under 12 words, for example `"Coords (16,14), pressing RIGHT, expecting (17,14)."`
 
 **Hard rules:**
-- Your only output on a step is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, or any other tool unless the previous two steps both pressed.
+- Your only output on a step is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, or any other tool during movement, and never on a step after a lost step.
 - If the previous step produced no press, this step presses. Do not analyze first.
-- If the previous two steps produced no press, use the Stall Breaker immediately.
-- Never write "I need to think," "let me analyze," or "in the real game." Press instead.
+- One lost step triggers the Stall Breaker. Do not wait for a second.
+- Never write "I need to think," "let me analyze," "I'm weighing," or "in the real game." Press instead.
 
 ## Stall Breaker (Hard Rule)
 
@@ -32,7 +32,7 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - Press a WALKABLE direction you have not pressed from this tile in the last 5 steps.
 - Never repeat the same two-tile shuffle for more than 6 steps.
 
-**Known loop pockets:** (36–37, 14–15) on Route22, and (27,15) where 20 steps were lost in steps 5958–5972. Do not return to them without a new reason.
+**Known loop pockets:** (36–37, 14–15) on Route22, (27,15), and (2,14)–(2,15), where 24 steps were lost in steps 6151–6174. Do not return to them without a new reason.
 
 ## Movement
 
@@ -40,7 +40,7 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - When a press leaves Coords unchanged, that direction is blocked from this tile. Use this cycle next: **UP → RIGHT → DOWN → LEFT**, skipping BLOCKED directions.
 - Never stay on one tile for more than 5 presses. After 5, move to a different tile.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only on a step where you are not stalled. Do not call description-only skills.
+- Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only on a step where you are not stalled. Do not call description-only skills. For 3+ tile trips, prefer single presses along a verified row over tool calls.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit.
 
@@ -56,7 +56,7 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 ## Finding the Exit
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- Route22 row 15 leads west toward a possible gate near (8,5). That gate is **unverified**. Test it with presses, not by recall.
+- Route22 row 14 runs east from (3,14) to (37,14). Route22 row 15 runs west from (29,15) to (5,15) and leads toward a possible gate near (8,5). That gate is **unverified**. Test it with presses, not by recall.
 - If you walk the same direction 15+ steps with no Location change and no new terrain, stop and test a different exit.
 - Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
 
@@ -81,7 +81,8 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Route22 row 15:** LEFT moves one tile per press from (29,15) to (5,15). Verified in steps 5956–6094.
-- **Route22 row 14:** RIGHT moves one tile per press from (3,14) to (37,14). UP from (3,14) is a one-way ledge. The (33,9)–(33,11) column has tall grass with wild battles.
+- **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (16,14) and onward to (37,14), verified in steps 6175–6200. UP from (3,14) is a one-way ledge. The (33,9)–(33,11) column has tall grass with wild battles.
+- **Route22 (2,15) to (2,14):** UP moved one tile (verified step 6175). Use this to reach row 14 from the west end of row 15.
 - **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.
 - **Route22 (37,14):** RIGHT blocked. UP has failed. No exit found there.
 
