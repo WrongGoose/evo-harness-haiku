@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed turn detected. Issue one press_buttons and return control.
+Stop using tool_calls. Use press_buttons only, and sidestep off the blocked tile (37,14) to the east or west, then continue north once the column is clear.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Activate when the agent emits an unparsed or repr-only turn at least once. Issue a single press_buttons on the next turn, with no tool_calls, and then return to the orchestrator. Limit this subagent to one forced press per trigger so it does not take over normal navigation.
+Unparsed-turn forced press. Fires when more than 3 consecutive turns return unparsed or no-effect responses. Its job is to guarantee a real game input every turn until state changes. Do not call tool_calls at all during this subagent. Alternate between a route-progress direction and a lateral sidestep when the coordinate has not changed for 2 presses. Exit only when coordinates differ from the lock-start coordinates by at least 2 tiles, or when a text or menu state is visible and must be cleared with A.

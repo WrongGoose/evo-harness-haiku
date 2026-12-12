@@ -1,3 +1,3 @@
 # Hard rule: 3 unparsed turns -> press_buttons immediately
 
-Hard rule: after 3 unparsed or non-action turns, emit press_buttons immediately with a concrete button list. Do not keep reasoning. Observed failure (steps 3551-3600+): the reasoning field contains a raw object repr and no action is executed, so the loop continues. If this persists, switch to a fresh explicit press_buttons call every turn rather than waiting for a parse.
+Hard rule, no exceptions: after 3 consecutive unparsed tool_calls turns, the next action MUST be press_buttons. Steps 5551-5566 show ~16 unparsed turns in a row at (37,14) before any press_buttons, so the rule was violated.

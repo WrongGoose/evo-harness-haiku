@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-A raw ResponseAdapter repr was returned. Immediately send one press_buttons action (do not use tool_calls), then return control to the orchestrator.
+The previous responses are unparsed object reprs. Ignore them entirely. Emit press_buttons now. Choose the next direction from the current coordinates and the blocked-direction memory, and do not repeat a direction that was just blocked at the same coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger immediately when the previous response is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or when 2 consecutive steps produce no parsed action. Do not wait for a longer streak. On trigger, emit exactly one press_buttons call using the last known safe direction (or 'A' if in a menu/dialogue) and do not call any other tool. Resume normal play only after a parsed action succeeds. Log the repr occurrence and the coordinates so the orchestrator can detect a persistent leak.
+Trigger immediately when the reasoning field contains a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') or when 2 consecutive turns produce no parsed action. Do not wait for a pattern threshold. On trigger, abandon tool_calls for this turn and issue press_buttons directly. Never reason about the repr string. Hand control back only after a press_buttons call has actually changed coordinates or the map context, not merely after a press was sent. If 6 consecutive repr-leak turns occur, escalate to a committed 8-press sequence rather than one press per turn.

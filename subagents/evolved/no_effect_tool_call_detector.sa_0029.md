@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Three or more no-effect tool_calls detected. Switch to press_buttons and check for a blocked direction.
+Detect no-effect loops early. Report the coordinate lock at (37,14) with the blocked UP direction, and hand off to a forced-press subagent immediately.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Count consecutive tool_calls that do not change coordinates, map, menu, or dialogue. Trigger at 3 consecutive no-effect calls, not at a longer streak. On trigger, switch to press_buttons for the next move and cap the number of tool_calls per turn to one. If the agent has been on the same tile for more than 6 turns, hand off to blocked_direction_memory (sa_0034) or stuck_cell_escape_prober (sa_0028).
+No-effect tool-call detector. Lower the threshold so it fires after 3 no-effect turns, not more. When it fires, it must hand off to repr_leak_forced_input (sa_0048) or unparsed_turn_forced_press (sa_0049) rather than returning a passive report. Include in its report the exact coordinates and the directions already tried from them, so the next subagent does not repeat them.

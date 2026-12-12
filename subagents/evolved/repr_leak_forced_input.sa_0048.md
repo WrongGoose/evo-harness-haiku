@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr leak streak detected. Use press_buttons only, alternate directions to escape the current tile, and hand back after 2 parsed responses.
+Coordinates (37,14) have been blocked to the north. Test LEFT and RIGHT from (37,14) and (37,15) before trying UP again. Return control to the orchestrator once the coordinates change to a new cell.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Enforce forced input when repr leaks persist. If 3 or more consecutive steps return a non-parsed response, override the policy and issue press_buttons on each step with a plan that alternates between the unexplored direction and a perpendicular direction, so the agent cannot remain on the same tile. Do not use tool_calls until 2 consecutive parsed responses are received. Never repeat the same coordinate-direction pair more than twice in a row while this is active.
+Forced-input subagent for repr-leak loops. Use press_buttons exclusively until coordinates change. Use the following escalation ladder: (1) if the same cell has been occupied for 3+ turns, press a perpendicular direction (LEFT or RIGHT when UP/DOWN are blocked, and vice versa); (2) if a perpendicular direction is also blocked, press the opposite direction for 2 presses and then retry the original; (3) after 12 turns with no coordinate change, call the stuck_cell_escape_prober logic. Log each attempted direction with the coordinates it was attempted from, so the same blocked edge is not retried.

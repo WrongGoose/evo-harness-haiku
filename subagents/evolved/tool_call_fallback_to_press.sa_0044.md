@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-tool_calls is returning unparsed responses. Continue navigation with press_buttons, respecting map walls, and resume tool_calls only after several steps of verified movement.
+Fallback active: all turns are press_buttons until a parsed response is received. Current lock is at Route22 (37,14), north blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Fallback for tool_calls failure. When tool_calls outputs are unparsed (raw object repr) or produce no state change, switch to press_buttons for the next 5 steps minimum. Use the goal stated in the orchestrator's objective to choose direction. Before choosing a direction, check the map grid for a wall in that direction. If the map says a wall or ledge blocks the path, do not press into it; choose the nearest open tile toward the goal instead. Resume tool_calls only after 3 consecutive steps of confirmed coordinate change.
+Fallback from tool_calls to press_buttons. Trigger when the orchestrator's last 3 outputs were object reprs or empty. Its only action is press_buttons. Make sure the fallback persists across turns rather than resetting after one press. A reset is only allowed after a successful parsed tool_calls response. Keep a running counter of fallback presses so the orchestrator can see how long the lock lasted.

@@ -1,6 +1,6 @@
 """no_progress_loop_guard
 
-No-progress guard did not stop repeated tool_calls with no press on Route22 (12,12).
+no_progress_loop_guard failed to break a roughly 50-step stall at Route22 (37,14). Replace it with bounded_sweep_until_position_changes after two blocked presses in the same direction.
 
 effectiveness: low
 """
