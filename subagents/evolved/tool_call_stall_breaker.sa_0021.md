@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Detect consecutive non-press tool calls at unchanged coordinates. At 3 consecutive non-press calls, force a press_buttons move in an untried direction. Escalate at 10.
+Monitor for frozen position (no coordinate change over 5 steps). When triggered, hand off to frozen_position_breaker and resume the main objective only after coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Tool-call stall breaker, strengthened. Trigger: if the orchestrator has made 3 or more consecutive tool calls that are NOT press_buttons while the coordinates stay the same, immediately invoke forced_press_unsticker or issue press_buttons yourself. Do not wait for a fifth call. Count only non-press calls, and reset the count only when press_buttons is used. Do not allow get_map_data, run_code, or process_memory calls to substitute for a press. Map analysis is allowed at most once per 3 presses while stuck. If the same coords persist for 10 or more steps, escalate to hard_stall_escaper.
+Trigger threshold: if the player's (x,y) is unchanged for 5 consecutive steps, invoke frozen_position_breaker immediately. Do not perform further map analysis before that invocation. Treat repeated 'wall ruled out' reasoning with no coordinate change as a stall signal, not as progress. Retain the prior stall-breaking behavior otherwise.

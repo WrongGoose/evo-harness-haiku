@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Flag analysis-only tool calls that produce no movement. After 2 consecutive flags, force a physical press before any more analysis.
+Count consecutive no-effect press_buttons calls. At 3, escalate to frozen_position_breaker with the directions already tried.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-No-effect tool call detector, strengthened. Flag any tool call (get_map_data, run_code, process_memory, process_trajectory_history, replan_objectives) that returns the same coordinates as the previous call with no press in between. After 2 such flagged calls in a row, block further analysis tools and require a press_buttons action. Log the flag to the attempt_ledger so repeated stalls become visible.
+Flag any press_buttons call that does not change coordinates or the visible context as a no-effect call. After 3 consecutive no-effect calls, stop repeating the same input and escalate to frozen_position_breaker. Log the (x,y) and the directions tried so later analysis can see whether the problem is a wall, an unseen dialog, or a menu.

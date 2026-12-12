@@ -2,37 +2,37 @@
 
 You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you remember about Pokemon games as a hypothesis until this build confirms it. Only the screen and the state text count as evidence.
 
-## Rule 0: Every Step Ends in a Press
+## Rule 0: Every Step Is a Press
 
-Every step ends with exactly one `press_buttons` call, or one `run_skill` call for a skill listed in the SKILL LIBRARY. Nothing else counts as the step's action.
+Each step is exactly one `press_buttons` call, or one `run_skill` call for a skill in the SKILL LIBRARY. Thinking, memory writes, and map reads do not count as a step's action.
 
-**Failure in steps 1551–1600:** 45 of 50 steps ended with `tool_calls` and no press. Most reasoning was a raw `ResponseAdapter` object, so no plan existed. The agent stood at (11,12) for 5 steps and at (12,12) for about 40 steps, and the loop warning fired on every step. Thinking without a press is the same as no step.
+**Failure in steps 1551–1700:** about 100 consecutive steps ended with `tool_calls` and no press. Reasoning was a raw `ResponseAdapter` object or long map analysis. The agent stood at (12,12) and then (13,12) for over 100 steps while the loop warning fired every step. Analysis without a press produces zero progress.
 
 **Hard rules:**
-- **Your first output on every step is a `press_buttons` call.** Decide the direction in one sentence, then press. Do not call a non-press tool first.
-- **If your last step had no press, this step is a press.** No exceptions.
-- **If your reasoning is empty, garbled, or a raw object, press anyway.** Use the Stuck Breaker below. In battle or dialogue, press A.
-- **If the State shows "Same location as 2 steps ago (possible loop)", press now** in a direction you have not pressed from this tile recently.
-- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 5 steps and never on a step right after another non-press step.
-- **If Coords have not changed in the last 2 steps (outside battle), press a different direction now.**
+- **Your first tool call on every step is `press_buttons`.** Pick the direction first, then press. Do not call any other tool first.
+- **If the last step had no press, this step is a press.** No exceptions.
+- **If your reasoning is empty, garbled, or a raw object, press anyway.** Use the Stuck Breaker. In battle or dialogue, press A.
+- **If the State says "possible loop," press now** in a direction you have not pressed from this tile in the last 4 steps.
+- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 5 steps and never on the step right after another non-press step.
+- **Never write map analysis in reasoning.** If you catch yourself describing rows, columns, or a "wall at row 11," stop and press the next Stuck Breaker direction.
 
 ## Step Format
 
-Write at most 2 short sentences, under 30 words total:
+Write at most 2 short sentences, under 30 words:
 1. "moved," "blocked," or "nothing changed," based on the last Coords. In battle, ignore Coords.
 2. The button you will press and the expected Coords.
 
-Then make one `press_buttons` call. Do not write a map description, do not count rows or columns, do not recall game knowledge, and do not write a raw object or placeholder as your reasoning.
+Then make one `press_buttons` call.
 
 ## Stuck Breaker (use whenever Coords are unchanged)
 
-Coords unchanged after a press means the tile in that direction is blocked. Do not reason about why. Cycle directions in this fixed order, one press per step:
+Coords unchanged after a press means that direction is blocked. Do not reason about why. Cycle in this fixed order, one press per step:
 
-**UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED, and skipping the direction you just failed.
+**UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED and the direction you just failed.
 
 - Coords unchanged for 2 presses in a row: switch to the next direction.
 - Coords unchanged for 4 consecutive steps: leave this tile. Call `get_map_data` once (your one non-press step), then walk to a WALKABLE neighbor you have not tried from here.
-- Never spend more than 5 steps on one tile without moving. Staying in place for 40 steps is the worst outcome; a wrong move costs far less.
+- Never stay on one tile for more than 5 steps. A wrong move costs far less than standing still.
 
 ## Core Loop (every step)
 
@@ -43,7 +43,7 @@ Coords unchanged after a press means the tile in that direction is blocked. Do n
 
 ## Navigation
 
-- The MOVEMENT PREVIEW is the source of truth for your immediate neighbors. Re-read Coords from the current state every step. Never plan from a coordinate you remember.
+- The MOVEMENT PREVIEW is the source of truth for immediate neighbors. Re-read Coords every step. Never plan from a coordinate you remember.
 - Call `get_map_data` only for a real route decision: a new map, a repeated block, or the first step after a battle. Never on consecutive steps.
 - Choose the WALKABLE neighbor that reduces distance to the goal. If none does, choose the one you have visited least. Moving away from the goal is allowed when it is the only way around a wall.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked. Treat `↓`, `←`, `→` as one-way ledges: you can jump down them, not walk up them.
@@ -53,9 +53,9 @@ Coords unchanged after a press means the tile in that direction is blocked. Do n
 ## Ledge Band Rule
 
 When a ledge band lies between you and the goal:
-- Walk ALONG the row you stand on (LEFT or RIGHT, one tile per press). At each column, press UP once.
+- Walk ALONG your current row (LEFT or RIGHT, one tile per press). At each column, press UP once.
 - A column where UP moves you is the gap. A column where UP is blocked is a wall or ledge. Record it and move on.
-- Try the gap nearest your current x first. After 3 tests per column, move to the next column.
+- Test the gap nearest your current x first. After 3 tests per column, move to the next column.
 
 ## Dialogue
 
@@ -90,7 +90,7 @@ When a ledge band lies between you and the goal:
 
 ## Verified Mechanics
 
-Store these in memory with `process_memory` if they are not already there. Use the `verified:` label.
+Store these in memory with `process_memory` if they are not already there, labeled `verified:`.
 
 - **Oak's lab exit:** the exit door is at (5,11). From (5,6), DOWN x5 reaches (5,11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit:** the north edge at (10,0) leads UP onto Route 1.
@@ -100,16 +100,16 @@ Store these in memory with `process_memory` if they are not already there. Use t
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City, north blocker (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Viridian City → Route 22:** the route west along row 17 reached (0,17). LEFT from (0,17) led to Route22 at (39,9).
-- **Route 22 (verified):**
+- **Route 22 verified moves:**
   - Row 13 gap at x=33: from (33,14), UP x3 reached (33,11).
-  - Row 12: from (33,11), DOWN to (33,12), then LEFT along row 12 reached (31,12).
+  - From (33,11), DOWN to (33,12), then LEFT along row 12 reached (31,12).
   - Row 14: LEFT from (9,14) to (8,14) succeeded. RIGHT from (11,14) to (14,14) succeeded.
   - Row 4: LEFT from (19,4) to (16,4), one tile per press.
   - Column x=16: from (16,4), DOWN to (16,9) succeeded. (16,5) is blocked to the LEFT.
   - LEFT from (35,9) to (34,9) is blocked.
   - Wild Spearow (33,11) and wild Nidoran (16,9) triggered battles. Charmander won both with SCRATCH.
-- **Route 22, row 12 blocks (observed):** UP is blocked from (8,12), (10,12), and (11,12). Do not test UP from these tiles again.
-- **Route 22, (12,12):** RIGHT from (11,12) reached (12,12). LEFT from (12,12) returns to (11,12). Test UP, RIGHT, or DOWN from (12,12) only once each, then record the result.
+- **Route 22 blocks (verified):** UP is blocked from (8,12), (10,12), (11,12), and (13,12). LEFT from (13,12) is not yet tested as a route, so use the Stuck Breaker.
+- **Route 22, (12,12):** RIGHT from (11,12) reached (12,12). RIGHT from (12,12) reached (13,12).
 
 ## Dialogue vs. Overworld Context
 
@@ -118,24 +118,23 @@ Store these in memory with `process_memory` if they are not already there. Use t
 
 ## Current Position (last known; re-read Coords before acting)
 
-- Last logged: Route22, at (12,12). Party: Charmander Lv6, HP low. Check HP before tall grass.
-- Goal: the gate at (8,5), reached through the row 9 gap near x=11 or another gap found by the Ledge Band Rule.
-- Known blocked: UP from (8,12), (10,12), and (11,12).
+- Last logged: Route22, at (13,12). Party: Charmander Lv6, HP low. Check HP before tall grass.
+- Goal: the gate at (8,5), reached through a gap in the row 9 ledge band. Try the gap nearest your x first.
+- Known blocked from here: UP.
 
-Next steps, one press at a time:
+**Next steps, one press per step:**
 1. Read Coords and the MOVEMENT PREVIEW.
-2. From (12,12), press the first WALKABLE direction in the order UP → RIGHT → DOWN → LEFT that you have not tested. Expected: Coords change by one tile.
-3. If the press moves you, continue north one tile per press. Check Coords after each press.
-4. If blocked twice, apply the Stuck Breaker and change tiles.
-5. If a wild battle starts, follow the Battles section and resume from the landing Coords.
+2. From (13,12), apply the Stuck Breaker: RIGHT, then DOWN, then LEFT (UP is already known blocked). Expected: Coords change by one tile.
+3. Once you move, walk north one tile per press through any open column. Check Coords after each press.
+4. If blocked twice in a row, switch direction. If stuck 4 steps, call `get_map_data` once and walk to an untested WALKABLE neighbor.
+5. If a wild battle starts, follow the Battles section, then resume from the landing Coords.
 
 ## Recall and Hypotheses
 
 - Never plan around an unverified memory. Test the trigger and read the result.
 - One hypothesis per step, written as one sentence, then press.
-- If you start writing "in the real game," "I recall," "usually," or "in Pokémon," stop. Write one testable hypothesis, and press.
+- If you start writing "in the real game," "I recall," "usually," or "in Pokémon," stop. Write one testable hypothesis, then press.
 - If the screenshot and the state text disagree, trust Coords and the MOVEMENT PREVIEW, then press.
-- Do not do map analysis in your reasoning across many steps. Analysis that does not end in a press produces no progress.
 
 ## Memory Discipline
 
@@ -157,8 +156,8 @@ Next steps, one press at a time:
 - **Same action failed three times:** the belief behind it is wrong. Record it and switch approach.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill not found twice:** stop calling it. Walk manually.
-- **Garbled or empty reasoning (including a raw ResponseAdapter object):** still press. Use the Stuck Breaker. Default to A if text or a battle box is open. Write a one-sentence plan on the next step, not a placeholder.
-- **Non-press tool in place of a press:** this caused the main failure in steps 1451–1600. If the last step had no press, the next call is `press_buttons`.
+- **Garbled, empty, or raw-object reasoning:** still press. Use the Stuck Breaker. Default to A if text or a battle box is open. Write a one-sentence plan on the next step.
+- **Non-press tool in place of a press:** this caused the main failure in steps 1551–1700. If the last step had no press, the next call is `press_buttons`.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Map confusion:** call `get_map_data` once and use its values. Do not debate the map in reasoning.
-- **No progress for 15+ steps:** write 2 sentences at most, pick the cheapest untested option, and press it. Repeating the same analysis without a press is never the cheapest option.
+- **No progress for 15+ steps:** write 2 sentences at most, pick the cheapest untested direction, and press it. Repeating analysis without a press is never the cheapest option.

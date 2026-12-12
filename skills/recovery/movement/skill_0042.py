@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-Forced press on garbled response was rarely used. Only 2 of about 50 steps included a press, so the agent did not follow it.
+Did not fire during the 50-step Route22 stall. Garbled ResponseAdapter output was not converted into a press. Superseded by forced_direction_escape_verified_run.
 
 effectiveness: low
 """
