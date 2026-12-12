@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-Did not break the Route22 tool_calls loop. Direct press fallback should fire on the first empty-reasoning response, not after a long run.
+Direct-press fallback was not triggered during the ResponseAdapter-only steps, so the loop continued for about 50 steps.
 
 effectiveness: low
 """

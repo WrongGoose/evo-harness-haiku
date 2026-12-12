@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Immediately switch from tool_calls to press_buttons whenever a tool response is a raw object repr. Keep moving toward the current objective.
+Immediately break the no-op tool_call loop by pressing a concrete button, and repeat until coordinates or context change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: activate immediately after the FIRST tool_calls response whose text contains 'ResponseAdapter object at' or any Python object repr. Do not wait for repeated occurrences. On trigger, stop issuing tool_calls for the rest of the current step sequence and switch to press_buttons for movement and interaction. Do not reason about the repr itself. Do not retry the same tool_calls request more than once. Check for a parsed response every 5 steps and resume normal tool use only after a parsed response is confirmed. Track the number of consecutive repr leaks; if it exceeds 3, call replan_objectives to refresh the plan.
+You break loops caused by leaked response-object reasoning (strings like 'ResponseAdapter object at 0x...'). Trigger immediately when the reasoning field is a raw object repr or when 2 consecutive tool_calls turns produce no change in coordinates, context, or dialogue. When triggered, you MUST issue press_buttons with a concrete direction or A/B on the next turn. Do not issue another tool_calls turn until a real state change has occurred. Choose the direction that matches the last intended goal. If in dialogue, press A. If the coordinates stay the same for 3 presses, pick a perpendicular direction. Keep reasoning short and concrete, for example 'Pressing LEFT to slide around guard'.

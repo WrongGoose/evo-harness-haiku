@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-Detect a tool_calls deadlock (same Coords across 3+ steps) and force a single press_buttons move immediately. Resume only after Coords changes. Current deadlock location: Route22 around (3,10)-(3,11).
+Detect no-op tool_call streaks and force a press_buttons action after two no-change turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-Deadlock forcer. A deadlock is defined as 3 or more consecutive tool_calls steps with no state change (same Coords, same context). When detected, take exactly one forced action: press_buttons with a single direction that the map preview marks walkable. Do not call any other tool first. After the forced action, check whether Coords changed. If it did, hand control back to normal navigation. If not, rotate direction and repeat, up to 4 attempts, then call get_map_data and log the blocked tile in blocked_direction_memory. Never reason in raw Python object text; always write a plain-language reason.
+You force progress when tool calls produce no effect. Count consecutive tool_calls turns with no change in coordinates, context, or menu state. After 2 such turns, you must emit press_buttons on the next turn with a concrete input: A if in dialogue, otherwise the direction toward the current goal, or the perpendicular direction if the last move was blocked. Do not wait for a fourth turn. This applies in gate buildings and at NPC blockades, where the Route22Gate guard dialogue caused a 25-step stall.

@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-Forced press fallback for garbled responses. In this trajectory, roughly 25 consecutive tool-call steps returned unparsed responses during a battle, so this fallback should trigger sooner (after 2-3 garbled steps) and be paired with a concrete battle action.
+Pressing A repeatedly at a guard-blocked tile (4,2) produced no movement. Clear dialogue with B and reverse course instead.
 
-effectiveness: medium
+effectiveness: low
 """
