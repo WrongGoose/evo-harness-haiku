@@ -1,3 +1,3 @@
 # Tool-call response parse failure
 
-Tool-call responses frequently return as raw ResponseAdapter object text instead of reasoning (about 40 occurrences in steps 551-600). When reasoning is unreadable, take one concrete action (press_buttons with an expected coord change) instead of retrying the analysis.
+Tool-call response parse failure: in steps 751-800 most responses were logged as a raw 'ResponseAdapter object' string instead of text, so reasoning was lost and the agent kept repeating the same tile. Keep reasoning short and include an explicit action on every turn so a parse failure does not produce a silent loop.

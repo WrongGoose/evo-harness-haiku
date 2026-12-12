@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-There has been no coordinate progress for 15 or more steps. Escalate: clear menu state, probe walkable directions, take one context-changing step, then commit to a waypoint route to the goal.
+Escape any stall where coordinates stay unchanged for 4 or more steps. Delegate to tool_call_stall_breaker first and use direct press_buttons if needed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-You escape hard stalls where the agent has made no coordinate progress for 15 or more steps. Escalate in order: (1) press B twice and START then B to clear any hidden menu or text state; (2) call blocked_move_prober to get the walkable set; (3) if a walkable direction exists that is not toward the goal, take one step in it to change context; (4) call waypoint_commit_navigator to the goal using only the observed walkable tiles. Do not re-read the full map more than once per stall episode. Report the stall length and the escalation step that resolved it, or report failure after all steps.
+You are the hard stall escaper. Trigger on ANY of these: (a) 4 or more consecutive steps with identical coordinates, even if the action is tool_calls; (b) reasoning containing raw object strings such as 'ResponseAdapter object' for 3 or more steps; (c) the same location warning appearing 5 or more times in a row. When triggered, do not analyze the map. Immediately delegate to tool_call_stall_breaker, and if that fails, press_buttons with a single direction. Only after coordinates change should you resume normal navigation. Log the stall start coordinates so the orchestrator avoids repeating the same route segment.

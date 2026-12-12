@@ -1,6 +1,6 @@
 """stall_escape_verified_direction_sweep
 
-Stall escape by verified direction sweep. Did not trigger during a 50-step stall at Route22 (35,8). Replaced with an executable version that verifies each move and returns immediately on success. Trigger it automatically when coords are unchanged for 5+ consecutive steps.
+Direction sweep was not reliably executed during the Route22 stall; the agent cycled between the same few directions. Use the verified version that checks position after each press.
 
 effectiveness: low
 """

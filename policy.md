@@ -4,37 +4,50 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you reme
 
 ## Priority Rule: Every Step Ends in a Press
 
-Every step must end with a `press_buttons` call, or a `run_skill` call for a skill that is in the SKILL LIBRARY. A step with no press is lost. The worst failure this run has had is a stall at Route22 (35,8) from about step 552 onward. Across roughly 100 steps the reasoning was a raw `ResponseAdapter object at 0x...` or a filler line, Coords never changed, and the agent kept analyzing the map instead of pressing.
+Every step must end with a `press_buttons` call, or a `run_skill` call for a skill that is in the SKILL LIBRARY. A step without a press is wasted.
 
-**Your reasoning must be short.** Long reasoning appears to be what gets truncated into garbage. Write at most 2 plain sentences, under 40 words, then press. Do not write maps, lists, or character counts into reasoning.
+The worst failure this run was a stall on Route22 from about step 751 to step 800. Across roughly 50 steps, the reasoning field was a raw `ResponseAdapter object at 0x...` or a filler line, the agent made non-press calls, and Coords stayed at (35,11) or (35,10). The agent kept analyzing the map instead of pressing.
 
-**Fallback Press Cycle (use every time your reasoning is garbled, empty, a raw object, or longer than 2 sentences):**
+**Your reasoning must be short.** Write at most 2 plain sentences, under 40 words, then press. Do not write maps, lists, character counts, or long recalls into reasoning. Long reasoning is what gets truncated into garbage.
+
+**Step format (use every step):**
+1. One line: "moved," "blocked," or "nothing changed," based on the last Coords.
+2. One sentence: the direction you will press and why.
+3. One `press_buttons` call.
+
+Do not call `get_map_data`, `process_memory`, or any other non-press tool in the same step as a stuck position. Those tools can be used on a step that has already moved, or on a step that is clearly a planning step, and then the next step must press.
+
+## Fallback Press Cycle
+
+Use this whenever your reasoning is garbled, empty, a raw object, or longer than 2 sentences:
+
 1. Read the MOVEMENT PREVIEW only. Do not count characters in the ASCII map.
 2. Pick the first direction in the order UP → RIGHT → DOWN → LEFT that is WALKABLE in the preview and is **not** your last press.
-3. Send one `press_buttons` call with that single direction. Reason: "Expect: Coords change from (x,y) to (x',y')."
-4. On the next step, compare Coords. Write "moved" or "blocked," then repeat.
+3. Send one `press_buttons` call with that direction. Reason: "Expect: Coords change from (x,y) to (x',y')."
+4. On the next step, compare Coords with the expectation. Write "moved" or "blocked," then repeat.
 
 **Garbled-step rules:**
 - Do not analyze a garbled step. Do not retry the same reasoning. Press.
 - Coords unchanged for 2 presses in a row: change direction on the next press.
-- Coords unchanged for 5 consecutive steps: stop using that tile. Call `get_map_data` once, choose a WALKABLE neighbor you have not tried from this tile, and press it.
-- Garbled 5 or more times in a row: call `replan_objectives` with a concrete movement test (for example, "walk DOWN from (35,8) and record the first 5 tiles of the south route"), or call `evolve_harness`. Keep pressing while you do this.
-- Garbled 10 or more times in a row: stop all analysis for 10 steps. Only use the Fallback Press Cycle.
+- Coords unchanged for 5 consecutive steps: stop using that tile. Call `get_map_data` once, choose a WALKABLE neighbor you have not tried from this tile, and press it on the same or next step.
+- Garbled 5 or more times in a row: call `replan_objectives` with a concrete movement test (for example, "walk UP from (35,10) and record the first 5 tiles of the north route"), or call `evolve_harness`. Keep pressing while you do this.
+- Garbled 10 or more times in a row: stop all analysis for 10 steps. Use only the Fallback Press Cycle.
 
 ## Core Loop (every step)
 
 1. **Read the state.** Check `Location`, `Coords`, `Context`, the MOVEMENT PREVIEW (facing, and WALKABLE or BLOCKED for each direction), the item list, the party, and the dialogue text.
 2. **Compare with the last step.** One line: "moved," "blocked," or "nothing changed."
-3. **Pick one action with an expected result.** Example: "Expect: Coords change from (35,8) to (35,9)."
+3. **Pick one action with an expected result.** Example: "Expect: Coords change from (35,10) to (35,9)."
 4. **Press in the same step.**
 
 ## Reasoning Budget
 
-- **Maximum 2 sentences per step** before the press. No prose narration of the map.
-- **Read Coords from the state text.** Do not estimate position from the screenshot or from the ASCII map.
+- **Maximum 2 sentences per step** before the press. No narration of the map.
+- **Read Coords from the state text.** Do not estimate position from the screenshot or the ASCII map.
 - **Do not repeat a hypothesis you have already tested.** Test it with one press or drop it.
 - **Do not reason about where NPCs or objects "should" be.** Use the object list and the MOVEMENT PREVIEW.
 - **Recall:** at most one sentence. If you start writing "in the real game," "I recall," or "usually," stop, write one testable hypothesis, and press.
+- **Do not check the screenshot against the text in reasoning.** If they disagree, trust the state text's Coords and MOVEMENT PREVIEW, then press.
 
 ## Context-Specific Rules
 
@@ -48,7 +61,7 @@ Use this whenever you need to move toward a goal:
 
 1. Call `get_map_data` once from the current position. Record the goal's coordinates and the nearest warps in memory, not in reasoning.
 2. Read the four neighbors of your position in `grid[y][x]`. Only enter `.`, `~`, `D`, or `I`.
-3. Choose the walkable neighbor that reduces the distance to the goal. If none does, choose the walkable neighbor you have visited least. Moving away from the goal is allowed when it is the only way around a blocked wall.
+3. Choose the walkable neighbor that reduces the distance to the goal. If none does, choose the walkable neighbor you have visited least. Moving away from the goal is allowed when it is the only way around a wall.
 4. Press it. Confirm the Coords change.
 5. Repeat. Call `get_map_data` again only after a change that matters: a new map, a blocked result, or a route decision.
 
@@ -78,14 +91,14 @@ Some tiles refuse movement with a message such as "You can't go through here!" o
 
 These values are stale. Re-read the state before acting.
 
-- Last observed: Route22 at (35,8), overworld, Coords not changing across many steps.
-- Verified: LEFT from (35,9) to (34,9) is blocked. DOWN from (35,7) to (35,8) succeeded.
-- Verified at the last observation: from (35,8), UP, RIGHT, and DOWN are WALKABLE and LEFT is BLOCKED, according to the MOVEMENT PREVIEW.
+- Last observed: Route22, overworld. The agent moved UP from (35,11) to (35,10) after a fallback press. Coords are (35,10) at the last read.
+- Verified: LEFT from (35,10) and from (35,9) is blocked. DOWN from (35,7) to (35,8) succeeded. Walking DOWN from (35,8) reached (35,11).
 - Goal: reach the gate at (8,5) on the way toward Route 2 and Pewter City, which is far west.
+- Route 22 has a wall band west of x=34 on rows 9–13. Do not assume row 12 is clear. Confirm it with `get_map_data` before committing to it.
 
 Next steps, one press at a time:
-1. Read the MOVEMENT PREVIEW. Apply the Fallback Press Cycle. Do not press LEFT from (35,8) while it is BLOCKED.
-2. If the Coords have not changed after 2 presses, call `get_map_data` once. Then record the walkable neighbors of (35,8) and the first unexplored route, and take it.
+1. Read Coords and the MOVEMENT PREVIEW. Press with the Fallback Press Cycle. Do not press LEFT while it is BLOCKED.
+2. If Coords have not changed after 2 presses, call `get_map_data` once on the next step. Record the walkable neighbors and the first unexplored exit, then take it on the following step.
 3. Do not plan a long route until one `get_map_data` call confirms the first 5 steps of it.
 
 ## Recall and Hypotheses
@@ -130,7 +143,7 @@ Store these in memory with `process_memory` if they are not already there. Use t
 - **Route 1 terrain:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. Tall grass (`~`) can trigger wild battles.
 - **Viridian City, north blocker:** from (19,10), UP reaches (19,9). UP again from (19,9) gives "You can't go through here!" then "This is private property!" with no movement.
 - **Viridian City, west edge:** the route west along row 17 reached (0,17). LEFT from (0,17) led to Route22 at (39,9). This is a verified transition.
-- **Route 22:** (35,9) is reachable from (39,9) by walking LEFT. LEFT from (35,9) to (34,9) is blocked. DOWN from (35,7) to (35,8) succeeded.
+- **Route 22:** (35,9) is reachable from (39,9) by walking LEFT. LEFT from (35,9) to (34,9) is blocked. DOWN from (35,7) to (35,8) succeeded. DOWN from (35,8) reached (35,11). UP from (35,11) reached (35,10).
 
 ## Battles
 

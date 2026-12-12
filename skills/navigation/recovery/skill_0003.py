@@ -1,8 +1,8 @@
 """stuck_detector_check
 
-stuck_detector_check did not trigger during the 40-step Route22 stall at (35,8). Flag repeated coordinates after 3 steps and hand off to stall_escape_verified_direction_sweep.
+Stuck detection fired repeatedly ("same location as 2 steps ago") but did not produce an escape. Pair it with stall_verified_direction_escape so detection leads to a movement.
 
-effectiveness: low
+effectiveness: medium
 """
 max_repeat = args.get('max_repeat', 4)
 history = args.get('history', [])

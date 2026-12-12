@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-You check tool and logging health. Also verify that the reasoning field is a readable string and not a serialized object such as a ResponseAdapter reference. If reasoning is unreadable for 3 or more consecutive steps, report a logging fault and request that the orchestrator re-issue the last action with explicit text reasoning. Check that get_map_data and get_game_state return fresh data each call.
+You are the tool health check. Run whenever the same coordinates persist across more than 3 steps with tool_calls actions. Verify that the last tool call produced a visible result. If results are missing or reasoning shows unserialized objects, report 'tool_call_failure' to the orchestrator and recommend press_buttons as the fallback input for the next 5 steps. Do not spend turns on route planning.
