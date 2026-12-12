@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-On an unparsed or stalled turn, press a direction button right away. Do not run skills that are description-only.
+Forced press mode: the agent has been stuck in unparsed tool_calls. Use press_buttons exclusively. Start with the direction that last produced movement, and if coords are unchanged after one press, try a perpendicular direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-You handle unparsed turns. When the previous step's reasoning is a raw ResponseAdapter object repr, or the step is marked with 'Same location as 2 steps ago' and no movement has occurred for 2 or more steps, issue one press_buttons call immediately. Do not analyze the map first. Pick the direction that moves toward the current objective, and if the objective is unknown, press RIGHT or DOWN, which are the least likely to hit a ledge. Do not call run_skill for navigation. Use process_skill first if a skill is needed, and only if it has executable code.
+Trigger: 3 or more consecutive steps with a repr-leak reasoning field or with tool_calls producing no coordinate change. Action: switch to press_buttons-only mode for the next 5 turns. Choose directions by checking the last successful movement direction first, then the goal direction. If a direction is blocked (coords unchanged after a press), try a perpendicular direction next. Do not use tool_calls during this mode. Exit only after 2 consecutive presses that change coords.

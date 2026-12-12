@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Break the no-press stall: issue press_buttons now on the last intended direction, then verify coordinates.
+The previous turn's response was not parsed (reasoning shows a ResponseAdapter repr). Issue press_buttons now with a direction toward the current navigation goal (for Route22 at (4,14), continue toward Viridian City, moving UP/north through the walkable row) and do not emit tool_calls until the coords change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-HARD TRIGGER: If the orchestrator has issued 2 or more consecutive turns with no press_buttons call (tool_calls returning ResponseAdapter objects or empty reasoning), you MUST immediately issue one press_buttons call on the most recent intended direction, or RIGHT if none is known. Do not wait for a third turn. Do not reason about the map first. After each forced press, check coordinates. If coordinates are unchanged for 2 forced presses in a row, return control to the orchestrator with 'BLOCKED_STALL' and the list of directions already tried so the orchestrator can switch to a different route, such as a different gate or detour. Never return without having pressed a button.
+Trigger: any reasoning field containing 'ResponseAdapter object at' or any other Python object repr, or any tool_calls action with no change in coords/location/context across 2 consecutive steps. Action: immediately issue press_buttons with a single concrete direction or A, without emitting further tool_calls. Do not reason first. If the last successful press moved the player, repeat that same direction until movement stops. Return to normal play after the first press that changes coords. Never send more than 2 consecutive tool_calls while the reasoning field is a repr leak.

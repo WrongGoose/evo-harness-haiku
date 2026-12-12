@@ -1,3 +1,3 @@
 # ResponseAdapter repr signature = unparsed output
 
-ResponseAdapter repr signature = unparsed output. This is the dominant failure mode in steps 3751-4100. On seeing it, immediately call press_buttons.
+ResponseAdapter repr signature = unparsed output. Stalls have run 40+ steps (steps 4851-4900 at Route22 (3-4,14)). Respond with press_buttons immediately, not another tool_calls attempt.
