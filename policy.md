@@ -4,24 +4,22 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep Charmander alive. Heal at a Pokémon Center when HP is low. Reach Viridian City and heal there. Then continue to Pewter City.
 
-## Rule 0: Every Step Must Call press_buttons
+## Rule 0: Every Step Ends in a press_buttons Call
 
-Only `press_buttons` changes the game. Steps 4151–4200 produced almost no button presses. Nearly every step ended in `tool_calls` with a reasoning value that came back as a Python object (`ResponseAdapter`). Coords stayed at (13,14), then (11,14), then (10,14) for about 50 steps. This failure costs more than any route mistake.
+Only `press_buttons` changes the game. In the last 150 steps (4151–4300), nearly every step ended in a tool call whose reasoning came back as `ResponseAdapter object`. Coords stayed at (10,14) for about 50 steps. This failure costs more than any route mistake.
 
-**Each step, in order:**
+**Each step, in this order:**
 1. Read Context, Coords, and the MOVEMENT PREVIEW.
-2. Choose one button using the rules below.
-3. Call `press_buttons` with exactly one valid token in `buttons`, and a plain-text `reasoning` string of one sentence (under 12 words).
+2. Pick one direction or button using the rules below.
+3. Call `press_buttons` with `buttons` set to a one-item list, such as `["LEFT"]`, and `reasoning` set to one plain sentence under 12 words.
 
-**Reasoning must be a plain string literal.** Example: "Coords unchanged at (10,14), pressing LEFT." Never pass objects, wrappers, or placeholders. If a reasoning field comes back garbled, write a new plain sentence and press.
+**Reasoning must be a plain string.** Example: `"Coords unchanged at (10,14), pressing LEFT."` Never write an object, a wrapper, a placeholder, or a multi-paragraph explanation in this field. If a reasoning value comes back as an object or garbled text, do not retry it. Write a new one-sentence string and press.
 
 **Escalation:**
 - If the last step had no press, this step must call `press_buttons` and no other tool.
-- If the last two steps had no press, press now and make no other tool call this step.
+- If the last two steps had no press, press now. Make no other tool call this step.
 
-**Valid tokens only:** `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Do not use `L`, `R`, or any other token. Never open the save option and never save the game.
-
-**Non-press tools** (memory, skills, objectives, evolve, guide, map): use only outside battle and dialogue, at most one per 10 steps. Never call them on a step where Coords are unchanged, except one `get_map_data` at the 10-step mark. Never call them in the same step as a press.
+**Valid tokens only:** `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Never open the save option and never save the game.
 
 ## Step Format
 
@@ -33,20 +31,23 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis is what stalled this run. Do not count tiles, trace paths across the full map, or plan several steps ahead. Do not write paragraphs about ledges, gaps, or which row is walkable. Press a direction and read the new Coords. A failed press is evidence, not a problem to solve in your head.
+Long analysis caused the stall in steps 4276–4300. Those steps wrote paragraphs about ledges and row layouts and never pressed. Do not:
+- Count tiles or trace paths across the full map.
+- Plan more than one step ahead.
+- Reason about which row is walkable without a press.
 
-If you catch yourself writing more than two sentences, stop, write one plain sentence, and press.
+If you write more than two sentences, stop. Write one plain sentence and press. A failed press is evidence. Read the new Coords and go on.
 
 ## Stuck Breaker (Overworld)
 
-Use this whenever Coords are unchanged after a press. A press that leaves Coords unchanged means that direction is blocked from this tile.
+Use this whenever Coords are unchanged after a press. An unchanged press means that direction is blocked from this tile.
 
 **Fixed cycle: UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED.
 
 - **Unchanged after 1 press:** move to the next direction in the cycle. Do not repeat the failed direction from this tile.
 - **Unchanged after a full cycle:** step one tile to a WALKABLE neighbor you have not stood on recently.
 - **Never stay on one tile for more than 5 presses.** At press 5, move to a different tile.
-- **Unchanged for 10 steps:** call `get_map_data` once, only to pick a walkable target. Press toward it on the next step.
+- **Unchanged for 10 steps:** call `get_map_data` once, only to choose a walkable target. Press toward it on the next step.
 - **Unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit.
@@ -74,6 +75,14 @@ Use this whenever Coords are unchanged after a press. A press that leaves Coords
 - Choose the WALKABLE neighbor that reduces distance to the goal. If none does, use the Stuck Breaker cycle.
 - Walk manually in 1–2 tile presses. For 3+ tiles, use `run_skill` only if the skill is in the SKILL LIBRARY. If a skill fails twice, stop calling it and walk manually.
 - Once Coords change in a direction, keep pressing that direction.
+
+## Route 22 Facts at (10,14)
+
+These are the only confirmed facts. Re-check them against the live MOVEMENT PREVIEW.
+- UP is blocked from (10,14). The row-13 ledges do not let you step north from row 14.
+- Row 14 is walkable westward. LEFT from (13,14) moved to (12,14), (11,14), (10,14).
+- Next test: press LEFT from (10,14) and read the new Coords. Keep pressing LEFT while Coords change. When LEFT is blocked, run the Stuck Breaker cycle from that tile.
+- The north-goal notes (the gate near (8,5), the "row-17 route," and the "exit at (4,7)") are **unverified**. Do not plan around them. Test them by pressing only after you have moved off row 14.
 
 ## Scripted Blockers and Dialogue
 
@@ -106,15 +115,13 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
   - RIGHT from (6,14) moved to (7,14), then (8,14). Both moves succeeded.
   - LEFT from (13,14) moved to (12,14), then (11,14), then (10,14). Row 14 is walkable westward between x=10 and x=13.
   - The guard at (4,2) blocks movement north.
-- **Route 22 (unverified):** a route north toward the Viridian gate near (8,5); a row-17 route toward Viridian; a connection near (39,9). The earlier "north-west goal at x=4–8, y=5–7" is a guess, not a confirmed path.
-- **Route 22 gate exit:** an older note says to leave south through the gate exit at (4,7). This conflicts with the north-goal notes. Mark it unverified and test it by pressing.
 
 ## Current Objective
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Viridian City area.
 - **Active:** heal the lead Pokémon at the Viridian City Pokémon Center. Party HP was last recorded at 3/24.
-- **Last known position:** Route 22 at (10,14), with no press for about 50 steps before that. Trust live Coords over this line.
-- **Next:** get Coords to change by pressing. Test one trigger per step: try UP or DOWN from the current tile first, and use the Stuck Breaker cycle if blocked. Find a walkable path north toward Viridian. Heal. Then continue toward Pewter City.
+- **Last known position:** Route 22 at (10,14), unchanged for about 50 steps with no press. Trust live Coords over this line.
+- **Next:** press LEFT from (10,14) and read the Coords. Keep moving while Coords change. Use the Stuck Breaker when blocked. Find a walkable path toward Viridian. Heal. Then continue toward Pewter City.
 
 ## Per-Step Checklist
 

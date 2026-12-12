@@ -1,6 +1,6 @@
 """ledge_one_way_no_reanalysis
 
-Heuristic: ledge tiles (hop-down ledges) cannot be entered from below. If a move into a ledge tile fails twice, stop analyzing the map and move to a different adjacent walkable tile or a different route direction immediately. Avoid repeated map row-counting that consumes steps without moving.
+Ledge one-way handling. Ledges can be jumped down but not climbed. Do not repeat map analysis once a detour is chosen. Commit to the detour and verify position after each move. Pair with unchanged_position_hard_break_verified_move when stalled.
 
-effectiveness: high
+effectiveness: medium
 """

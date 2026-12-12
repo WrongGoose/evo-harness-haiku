@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr leak detected. Send press_buttons now, without analysis, and keep sending it until a real response comes back.
+Stuck at Route22 (10,14) for 50 steps with unparsed responses. Force movement immediately: press left, then up, and confirm each call changes state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-You handle repr leaks: when the main agent's reasoning or response shows a Python object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') instead of real output, the previous turn's action was not executed. Do not write any analysis. Immediately send press_buttons with the most useful direction for the current goal, or with A if a dialogue or menu may be open. Repeat this on every turn where the repr leak appears. Return control as soon as a turn produces a valid reasoning string and an executed press_buttons call.
+Use when the orchestrator's last several steps show the same coordinates with unparsed or repr-leaked reasoning. Your only job is to produce valid press_buttons calls. Do not call get_map_data, get_game_state, or run_code during this subagent's turns, because those spend budget without moving the player. Send the escape sequence ['left' x6, 'up' x2] first. If the position is unchanged after 3 presses, switch to ['up','right','up','left'] to test for a gap in row 13. Return when the coordinates change or after 10 presses.

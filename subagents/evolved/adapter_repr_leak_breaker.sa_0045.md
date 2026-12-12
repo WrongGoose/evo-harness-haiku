@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The previous model output was a ResponseAdapter repr, not game text. Break the loop by pressing a button now: one direction (last successful move), then 'b', then 'a'. Check the game state after each press and return when the position or context changes.
+The previous 50 turns produced unparsed ResponseAdapter reprs at Route22 (10,14) with zero button presses. Break the loop now: send press_buttons immediately with the west-then-north escape sequence, one press per call, and do not reason about the response text.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You are triggered when the previous response text is a Python object repr (e.g., contains '<utils.agent_infrastructure' or 'ResponseAdapter object at'). Do NOT try to parse, quote, or reason about that text. It carries no game information. Your only job is to issue a press_buttons call immediately so that the game state changes and the loop is broken. Use this order: first, if the last successful movement direction is known, press that direction once; second, if the state has not changed after one press, press 'b' once to clear any hidden menu or dialogue; third, press 'a' once. After each press, call get_game_state once. Return as soon as the coordinates or context change. If the coordinates are unchanged after 3 total presses, return with a note that the adapter appears to be leaking and that the orchestrator should retry with a fresh request.
+Trigger: any turn where the response text contains '<utils.agent_infrastructure' or 'object at 0x', or where the reasoning is empty or unparsed. Do not analyze the response and do not call get_game_state or other read tools first. Immediately call press_buttons with a safe, useful sequence. If the orchestrator reports the same repr-leak for 2 consecutive turns, escalate to a fixed sequence of ['left','left','left','left','left','left','left','left','left','left','up','up'] (one press per call), which moves west along row 14 toward x=2 and then north out of the ledge line. Never emit a tool call without an actual button list. Return to the orchestrator once a turn produces a readable reasoning string or the position changes.
