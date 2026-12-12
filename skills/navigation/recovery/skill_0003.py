@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-stuck_detector_check did not fire during 50 steps of unchanged position at Route22 (35,7). Its trigger threshold needs to count repeated identical coordinates across consecutive steps, including steps where the response parse failed.
+stuck_detector_check did not trigger during the 40-step Route22 stall at (35,8). Flag repeated coordinates after 3 steps and hand off to stall_escape_verified_direction_sweep.
 
 effectiveness: low
 """

@@ -1,6 +1,6 @@
 """stall_counter_trigger_recovery
 
-stall_counter_trigger_recovery did not trigger during the Route22 loop. Lower the threshold to about 3 unchanged-position steps and have it call stall_escape_try_all_directions or navigate_bfs with a new target.
+stall_counter_trigger_recovery failed to fire across roughly 40 identical-position steps. Lower the trigger threshold to 3 repeated coordinates and call the verified sweep.
 
 effectiveness: low
 """

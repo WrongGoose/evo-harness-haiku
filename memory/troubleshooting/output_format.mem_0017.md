@@ -1,3 +1,3 @@
 # Tool-call response parse failure
 
-Tool-call response parse failure: from about step 456 on, the reasoning field is logged as a raw 'ResponseAdapter object' repr instead of text, and the agent emits tool_calls with no visible reasoning. Treat these turns as unverified. If repeated, reduce the plan to one short action per turn.
+Tool-call responses frequently return as raw ResponseAdapter object text instead of reasoning (about 40 occurrences in steps 551-600). When reasoning is unreadable, take one concrete action (press_buttons with an expected coord change) instead of retrying the analysis.

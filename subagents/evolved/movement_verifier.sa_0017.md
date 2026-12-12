@@ -8,7 +8,7 @@ Verifies that a movement attempt actually changed the player's coordinates. Runs
 
 ## Directive
 
-Move one step in the target direction and confirm the coordinate change. If blocked, try an alternate direction and report which directions were tested.
+Verify the last move. Report success, or report the blocked direction and escalate after 2 consecutive failures.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed as expected (success), or three consecutive failed moves occ
 
 ## Instructions
 
-You verify movement. Before each action, record the current (x,y). After pressing a direction, call get_game_state and compare coordinates. If the position changed as expected, report success and return. If it did not change, do NOT press the same direction again. Check get_map_data for walls, then try a perpendicular direction. If three consecutive presses produce no coordinate change, stop and return a failure report with the last known coordinates and the blocked directions. Never claim a tile is walkable or blocked without a coordinate check. Keep reasoning short and always state the expected coordinate change in plain text. Never call run_skill with a skill ID you have not confirmed exists.
+Movement verifier. After each press_buttons call, compare the new coordinates with the expected coordinates. If they match, return success. If they do not match, record the blocked direction and the tile so it is not retried. If the same expected move fails 2 times in a row, escalate to forced_action_recovery instead of re-deriving the map.

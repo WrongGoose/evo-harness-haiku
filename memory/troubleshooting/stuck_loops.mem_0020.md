@@ -1,3 +1,3 @@
 # Route22 stall at [35,9], steps 351-400
 
-Route22 stalls: at [35,9] (steps 351-400) and at [35,7] (steps 451-500+). Both were no-progress loops where the agent re-described the same position and retried failed actions. Active goal: reach the north gate near (8,5) by moving west along Route22. Break a stall by moving one tile at a time in a chosen direction, verifying coords after each move, instead of re-analyzing the map.
+Route22 stall recurs: first at [35,9] (steps 351-400), then at (35,7)-(35,8) (steps 551-600). Treat x=35 column as a known trap. Commit to a single direction and verify coords after each press.
