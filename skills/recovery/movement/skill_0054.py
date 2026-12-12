@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not fire during a ~45-step no-op stall on Route22 where tool calls produced no action. Consider replacing it with skill idle_noop_break_verified_press.
+No-idle guard did not prevent a 50-step tool-call loop with no position change at Route22 (4,10). Prefer skill_0072 or the new bounded sweep.
 
 effectiveness: low
 """

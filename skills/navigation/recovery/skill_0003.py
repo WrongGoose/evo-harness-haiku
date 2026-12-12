@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-stuck_detector_check: produced false positives during battle (coordinates are static in battle). It should skip checks when context is battle.
+Stuck detector flagged the same-location pattern but did not trigger an escape during the Route22 loop.
 
 effectiveness: low
 """

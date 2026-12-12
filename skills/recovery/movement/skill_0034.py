@@ -1,6 +1,6 @@
 """stall_loop_hard_limit
 
-Hard limit did not trigger a press during a 35-step idle tool_call loop. Pair it with no_idle_tool_call_guard.
+Hard-limit loop breaker did not terminate the Route22 stall; the loop ran past 2880 steps without a forced exit.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Detects when the agent's reasoning or tool-result text is a non-text object repr
 
 ## Directive
 
-If raw ResponseAdapter output appears 5 times in a row, switch to press_buttons-only mode until a parsed response returns. Check game state every 10 steps while the circuit is open.
+Hard-stop the tool_calls loop on repr-leak responses and fall back to direct button presses.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'stall_cleared' once coordinates change, or 'stall_persists' after 12 tur
 
 ## Instructions
 
-Circuit breaker for raw response output. When the reasoning field contains an unparsed response object, count it. After 5 consecutive occurrences, open the circuit: stop issuing tool_calls and issue press_buttons only, with a single direction or A/B press per step. Close the circuit once a parsed text response with a valid action is received. Never leave the circuit open for more than 10 steps without a state check via get_game_state.
+Raw response circuit breaker: if the agent's reasoning text is a Python object repr (ResponseAdapter, object at 0x), treat it as a hard failure. Stop issuing tool_calls, switch to direct press_buttons, and log the failure once. Do not continue calling the same tool with the same arguments more than twice in a row.

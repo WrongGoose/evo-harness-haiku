@@ -1,3 +1,3 @@
 # Tool-call response parse failure
 
-Tool-call response parse failure. Recurred at Route22 (12,12) for ~40 steps (1551-1600). Recovery: issue press_buttons directly on the next turn with no further analysis.
+Tool-call response parse failure. Symptom: Reasoning field shows a raw object repr (e.g. 'ResponseAdapter object at 0x...') and the action repeats as tool_calls with no movement. Fix: write plain-text reasoning, then issue exactly one tool call per turn. If this repeats 3+ times, switch to press_buttons with a direction (see mem_0048).
