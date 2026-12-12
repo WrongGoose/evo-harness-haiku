@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-Head west on Route22 from around (35,10) toward the gate at (8,5). Commit to moves, verify coordinates periodically, and sidestep blocked tiles immediately.
+Walk from (24,14) toward the gate at (8,5) on Route22. Prioritise physical movement over reading the map.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-You navigate Route22 westward toward the gate near (8,5). Do not re-scan the map repeatedly. Use get_map_data once at the start to find one open path west, then commit to it. Prefer moves that reduce x. When a move is blocked (coordinates unchanged after one press), immediately try a perpendicular step (UP or DOWN) and then resume LEFT. Check coordinates after every 2-3 presses using get_game_state. If navigate_to is available, use it to target the nearest open tile west of the blockage. Stop once x is below 26 or you have reached the gate, and report the coordinates.
+Commit to a westward route on Route22 without re-deriving the map. Use map_grid_reader once for the path, then execute it with press_buttons in batches of up to 4 moves. Verify coordinates after each batch. If x has not decreased after 2 batches, the path is blocked: try moving one row up or down through any open tile on the nearest non-ledge row, then retry. Do not analyse ledge rows more than once per attempt. Abandon the attempt after 15 total steps and return the last coordinates.

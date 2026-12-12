@@ -1,6 +1,6 @@
 """garbled_reasoning_fallback_action
 
-Fallback when reasoning is garbled failed during a 50-step stall on Route22: the agent kept re-deliberating without committing moves. Prefer stall_verified_direction_escape, which acts on measured coordinate changes.
+Garbled-reasoning fallback. Many steps in this trace had unparseable reasoning (raw ResponseAdapter strings). This fallback should trigger on those responses and issue a concrete movement (for example press_direction_verify_move) rather than repeating the same tool call.
 
-effectiveness: low
+effectiveness: medium
 """

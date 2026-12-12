@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Verify tool responses are fresh and that reasoning text is logged as readable strings. Report any serialization fault or stale data.
+Detect unparseable tool responses and avoid repeating them endlessly; fall back to a physical action after one retry.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-You are the tool health check. Run whenever the same coordinates persist across more than 3 steps with tool_calls actions. Verify that the last tool call produced a visible result. If results are missing or reasoning shows unserialized objects, report 'tool_call_failure' to the orchestrator and recommend press_buttons as the fallback input for the next 5 steps. Do not spend turns on route planning.
+Add a check for non-text tool responses. If a tool result is a ResponseAdapter object or otherwise unparseable, record it as a tool health fault, retry the same call once, and if it fails again, fall back to a press_buttons action rather than repeating the same tool call. Report the fault count in the return summary so the orchestrator can detect a systemic problem.

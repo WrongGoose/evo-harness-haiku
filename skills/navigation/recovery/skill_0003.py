@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-Stuck detection fired repeatedly ("same location as 2 steps ago") but did not produce an escape. Pair it with stall_verified_direction_escape so detection leads to a movement.
+Stuck detector. It did not fire during the roughly 50-step same-tile loop on Route22. Recommend lowering its trigger to 'same coords for 5 consecutive steps' and having it call stall_direction_sweep_until_moved.
 
 effectiveness: medium
 """

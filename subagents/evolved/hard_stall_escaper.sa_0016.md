@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-Escape any stall where coordinates stay unchanged for 4 or more steps. Delegate to tool_call_stall_breaker first and use direct press_buttons if needed.
+Escape any same-coordinate stall after 8 steps by forcing a new direction of movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-You are the hard stall escaper. Trigger on ANY of these: (a) 4 or more consecutive steps with identical coordinates, even if the action is tool_calls; (b) reasoning containing raw object strings such as 'ResponseAdapter object' for 3 or more steps; (c) the same location warning appearing 5 or more times in a row. When triggered, do not analyze the map. Immediately delegate to tool_call_stall_breaker, and if that fails, press_buttons with a single direction. Only after coordinates change should you resume normal navigation. Log the stall start coordinates so the orchestrator avoids repeating the same route segment.
+Lower the trigger threshold: escape when the agent has spent 8 or more consecutive steps at the same coordinates, or 12 steps with tool_calls only. On escape, issue at least one press_buttons action in a direction not yet tried in the last 10 steps, then hand control back to the orchestrator with a note of the new coordinates.

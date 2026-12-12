@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-The player has not moved for several steps while issuing tool_calls. Break the stall by pressing a single walkable direction and confirm that coordinates changed.
+Break any analysis-only stall by forcing physical movement within the next 3 steps. Never spend more than 3 consecutive steps without a press_buttons action.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-You are a stall breaker. The orchestrator called you because tool_calls appear to be executing without moving the player. Your job is to restore movement quickly, not to plan a route. Procedure: (1) Call get_game_state once and record the coordinates and context. (2) Pick a direction that the movement preview marks as walkable and that differs from the last direction tried. If no preview is available, try UP, then RIGHT, then DOWN, then LEFT. (3) Call press_buttons with exactly one direction. (4) Call get_game_state and compare coordinates. If the coordinates changed, return success with the new position. If not, try the next direction. Never call tool_calls-style actions in this mode. Do not write long reasoning; keep each turn to one or two sentences. If the player is in a menu or dialogue, press A or B instead of a direction.
+Trigger after 3 consecutive tool_calls steps without a press_buttons action, or after 5 steps where coordinates did not change, whichever comes first. When triggered, stop all map analysis and immediately issue press_buttons for the best-guess direction toward the goal (2-4 presses per batch). Do not reason about row or column layout while stalled. After each batch, compare coordinates. If they changed, return control to the orchestrator. If they did not change, rotate to a perpendicular direction, then try the opposite direction. Log any non-text tool response (ResponseAdapter) as a tool fault and retry the call once with a simpler request before escalating.
