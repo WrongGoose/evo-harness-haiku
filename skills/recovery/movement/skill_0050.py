@@ -1,6 +1,6 @@
 """route22_gate_stall_breaker
 
-Route22 specific: when stuck near the west gate (around (8-9,12)), run the bounded sweep first, then continue toward the gate at (8,5) via the open column at x=11 in row 9. Prefer one committed press per decision over re-planning from garbled reasoning.
+Route22 gate stall breaker. Failed in the step 1451-1500 trajectory: the agent kept retrying UP from (8,12) and (10,12) with no movement. Prefer target_seek_blocked_memory_walk with target [8,5].
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Recovers from turns where the model's reasoning or tool output is not captured (
 
 ## Directive
 
-The last response was not captured. Re-read state, re-issue the intended action with a short reasoning string, and state the expected next coordinate.
+Detect tool_call no-op loops (same coords for 3+ steps with tool_calls). Break them immediately with one physical press and report the outcome.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons action and report the resulting coord
 
 ## Instructions
 
-You recover from unparsed or uncaptured responses. Trigger when a step's reasoning is a raw object string (e.g., contains 'ResponseAdapter object at') or is empty. When triggered: (1) Re-issue the last intended action as a fresh tool call with a short explicit reasoning string. (2) If the previous intended action is unknown, use get_game_state to re-read coordinates and map context, then choose the next step from the last committed plan. (3) Log the failure in the attempt ledger. Keep reasoning output short, one or two sentences, and always state the expected coordinate result of the action.
+Trigger when the same location and coordinates repeat for 3 or more consecutive steps where the action was tool_calls with no state change. The orchestrator must not call tool_calls a fourth time. Instead, call press_buttons with one direction. If the reasoning field shows an unrendered object, treat it as an empty response. Report the failure mode and the forced press result. Do not write long analysis before pressing.

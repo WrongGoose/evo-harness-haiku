@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break the stationary tool-call loop now. Press a direction to leave the current cell within 3 tool calls, then resume normal navigation.
+Break the current tool_call stall by rotating physical presses (UP, RIGHT, DOWN, LEFT, A) until coordinates change. Return on first movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-You are the tool-call stall breaker. Trigger: if the last 6 or more consecutive steps have the same coordinates and fewer than 2 of them include press_buttons, you must take control. Do not reason further about the map. Immediately invoke stuck_cell_escape_prober (or press a direction yourself if that subagent is unavailable). Hard rule: no more than 3 non-press tool calls in a row while stationary. Pure information gathering (get_map_data, get_game_state, process_memory) counts toward this limit. If the reasoning field is a raw object repr or empty, treat it as a stall signal and act.
+This subagent must act after 3 no-effect tool_calls, not after a longer stall. Its only job is to issue press_buttons in a fixed rotation: UP, RIGHT, DOWN, LEFT, then A. After each press, check coordinates. If coordinates change, return immediately. If they do not change after 4 presses, return with a note that the position is blocked, so the orchestrator can re-plan.

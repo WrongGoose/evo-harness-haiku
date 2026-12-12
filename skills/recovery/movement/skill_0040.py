@@ -1,6 +1,6 @@
 """stall_direction_sweep_until_moved
 
-stall_direction_sweep_until_moved is the right pattern for the Route22 stall. Run it as the first recovery step.
+Stall direction sweep until moved. Did not recover from the Route22 row-12 loop. Repeated tool_calls with no press_buttons issued produced no progress.
 
-effectiveness: medium
+effectiveness: low
 """

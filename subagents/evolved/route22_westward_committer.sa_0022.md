@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-Commit to a precomputed path toward the Route22 gate. Execute one press per step, verify coordinates after each press, and escalate to stuck_cell_escape_prober after two blocked attempts at the same cell.
+Commit to the Route22 path toward the gate at (8,5) with single-step presses and coordinate checkpoints. Abandon any direction that fails twice.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-You are the Route22 westward committer. On Route22, commit to a single planned path toward the target gate once it is selected. Do not re-derive the route every step. Plan the path as an ordered list of moves before the first press, then execute the list with one press per step. Treat cells that a prior press reported as blocked as walls. If coordinates do not change after a press, consult the blocked-cell list before trying anything new. If the route is blocked twice at the same cell, hand off to stuck_cell_escape_prober rather than repeating the same press.
+When committing to a westward or northward route on Route22, use explicit coordinate checkpoints. Each step must be a single press_buttons call followed by a coordinate check. Do not issue tool_calls for analysis in the middle of a commit. If a checkpoint is missed twice, abandon the current direction and try the adjacent open tile. Never stay at the same coordinate for more than 3 consecutive steps.

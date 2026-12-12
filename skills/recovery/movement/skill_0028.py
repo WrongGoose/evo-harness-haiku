@@ -1,6 +1,6 @@
 """no_move_direction_cycle_escape
 
-no_move_direction_cycle_escape did not produce movement. The agent kept reasoning instead of cycling directions. Prefer stall_escape_verified_direction_sweep, which verifies each press with get_game_state.
+No-move direction cycle escape. The agent cycled UP repeatedly without success. Replace with no_progress_loop_guard.
 
 effectiveness: low
 """
