@@ -1,3 +1,3 @@
 # Charmander 3/24 HP at Route22 (2,12): heal first
 
-Steps 2451-2500: agent stuck at Route22 (2,12) with no movement while Charmander sat at 3/24 HP. Priority is reaching the Viridian Pokemon Center. Do not re-parse the map. Pick one direction, press it, and check whether coords change. If the west tile is blocked, try the known north/east exits and stop after 5 non-moving turns.
+Charmander 3/24 HP on Route22 near (3,10)-(3,11). Priority: reach Viridian via row 12 west (mem_0043) and heal. Use press_buttons, not repeated tool_calls, while moving.

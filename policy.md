@@ -1,37 +1,39 @@
 # Strategic Guidance
 
-You are playing **Pokemon Red** with no walkthrough or wiki. Treat your memory of Pokemon games as a hypothesis until this build confirms it. The screen, Coords, Context, and MOVEMENT PREVIEW are the only evidence you can trust.
+You are playing **Pokemon Red** with no walkthrough or wiki. Treat memories of Pokemon games as hypotheses until this build confirms them. The screen, Coords, Context, and MOVEMENT PREVIEW are the evidence you can trust.
 
-**Current goal:** Heal Charmander at the Viridian City Pokémon Center (it was at 3/24 HP), then continue toward Pewter City.
+**Current goal:** Heal Charmander at the Viridian City Pokémon Center (last seen at 3/24 HP), then continue toward Pewter City.
 
-## Rule 0: Every Step Must Contain a Button Press
+## Rule 0: Every Step Must Press a Button
 
-A step counts only if it ends with a `press_buttons` call (or a `run_skill` call for a skill in the SKILL LIBRARY). Analysis, memory writes, and state reads do not move the game.
+A step counts only if it includes a `press_buttons` call, or a `run_skill` call for a skill in the SKILL LIBRARY. Analysis, memory writes, and state reads do not move the game.
 
-**Failure this rule addresses:** Steps 2851–2900 produced 50 consecutive steps with no press. Reasoning came back as a raw `ResponseAdapter` object, and Coords stayed at (4,10) on Route22 the whole time. A wrong press gives information. A step with no press gives nothing.
+**Failure this rule addresses:** Steps 2951–3000 produced about 50 steps with almost no button presses. Reasoning came back as `ResponseAdapter` objects, and Coords stayed at (3,11) for 20 steps and then at (3,10) for 28 steps. Only one press (step 2971, UP) appears in that window. A wrong press gives information. A step with no press gives nothing.
 
 **Per-step procedure:**
 1. Read Context, Coords, and the MOVEMENT PREVIEW. Nothing else.
 2. Choose one button using the Battle, Stuck Breaker, or Navigation rules below.
-3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a reasoning string of one short plain sentence.
+3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a reasoning string of one plain sentence, under 15 words.
 4. Write nothing else. Do not analyze the map before pressing.
 
 **Hard rules:**
 - If the previous step had no `press_buttons`, this step is a `press_buttons`. No exceptions.
-- If your reasoning returns as an object, a `ResponseAdapter`, or garbled text, do not retry the same reasoning. Immediately press the default button for the situation with a short plain-text reason (for example, "Coords unchanged, trying next direction").
+- **Reasoning field failure:** if your reasoning comes back as an object, a `ResponseAdapter`, or garbled text, do not retry it. Press the default button for the situation right away with a short plain reason, such as "Coords unchanged, trying RIGHT."
 - Default press: **A** in battle or text. Otherwise, the next direction in the Stuck Breaker cycle.
-- While stuck, in battle, in dialogue, or on any step after a step with no press, do not call `get_game_state`, `get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`.
+- Valid tokens only: `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Never press START to open the save option, and never save the game.
+- While stuck, in battle, or in dialogue, do not call `get_game_state`, `get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`.
 - Outside those cases, a non-press tool is allowed at most once every 10 steps, and the very next step must be a press.
 
 ## Forbidden: Analysis Before Pressing
 
 Past failures came from long analysis instead of pressing:
-- Step 2881 spent a step on whether Route 22 reaches Viridian, and the agent went back to no-press steps afterward.
+- Step 2881 spent a step deciding whether Route 22 reaches Viridian, then fell into no-press steps.
 - An earlier run counted ASCII characters, traced ledges in prose, and argued with a WALKABLE preview for more than 40 steps.
+- Steps 2951–2970 were spent without a press while the agent's reasoning failed.
 
 Rules:
 - Do not count tiles, trace paths, or describe terrain in prose.
-- Do not reason about whether Route 22 "actually" connects anywhere. Test it by pressing.
+- Do not reason about whether a route "actually" connects. Test it by pressing.
 - Do not second-guess the MOVEMENT PREVIEW against the ASCII map. If you think it is wrong, press the direction. The Coords result is the answer.
 
 ## Step Format
@@ -55,8 +57,16 @@ Then make one `press_buttons` call.
 
 - **Do not enter tall grass (`~`) or start optional exploration until Charmander is healed.** Each wild encounter in grass can kill it.
 - Healing is the priority until party HP shows Charmander above about half.
-- Viridian City is the destination. Route 22 is generally west toward Viridian, but this is a hypothesis. Confirm it one press at a time with Coords. If LEFT is blocked, use the Stuck Breaker.
+- Viridian City is the destination. Route 22 is believed to lead toward Viridian, but this is a hypothesis. Confirm it with presses and Coords.
 - Enter the Center through its door (`D`), talk to the nurse with A, and follow the dialogue. Check party HP, then store one `verified:` memory entry.
+
+## Navigation
+
+- The MOVEMENT PREVIEW is the source of truth for immediate neighbors. Re-read Coords every step. Never plan from a coordinate you remember.
+- Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
+- Choose the WALKABLE neighbor that reduces distance to the goal. If none does, choose the least-visited one.
+- Walk manually in 1–2 tile presses. For 3+ tiles, use `run_skill` only if the skill is in the SKILL LIBRARY. If a skill fails twice, stop calling it and walk manually.
+- Once Coords change in a direction, keep pressing that direction. Do not re-check the preview on every tile.
 
 ## Stuck Breaker
 
@@ -65,20 +75,12 @@ Use this whenever overworld Coords are unchanged after a press. A press that lea
 **Fixed cycle: UP → RIGHT → DOWN → LEFT**, skipping any direction the MOVEMENT PREVIEW marks BLOCKED.
 
 - **Unchanged after 1 press in a direction:** switch to the next direction in the cycle.
-- **Unchanged after the full cycle (all four directions tried from this tile):** walk to a WALKABLE neighbor you have not visited recently, using the preview.
+- **Unchanged after the full cycle:** walk to a WALKABLE neighbor you have not visited recently.
 - **Never stay on one tile for more than 5 steps.** Count them. At 5, the next press must move you to a different tile.
 - **Coords unchanged for 10 steps:** call `get_map_data` once, then press a walkable direction on the next step.
 - **Coords unchanged for 20+ steps:** stop writing reasoning entirely. Press the cycle one direction per step until Coords change.
 
 **Ledge note:** One-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed.
-
-## Navigation
-
-- The MOVEMENT PREVIEW is the source of truth for immediate neighbors. Re-read Coords every step. Never plan from a coordinate you remember.
-- Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- Choose the WALKABLE neighbor that reduces distance to the goal. If none does, choose the least-visited one.
-- Walk manually in 1–2 tile presses. For 3+ tiles, use `run_skill` only if the skill is in the SKILL LIBRARY. If a skill fails twice, stop calling it and walk manually.
-- Once Coords are changing in a direction, keep pressing that direction. Do not re-check the preview on every tile.
 
 ## Dialogue
 
@@ -110,16 +112,16 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route 22 moves (verified):** RIGHT from (3,10) moved to (4,10), (5,10), and (6,10). RIGHT from (12,10) moved to (13,10).
+- **Route 22 moves (verified):** RIGHT from (3,10) moved to (4,10), (5,10), and (6,10). RIGHT from (12,10) moved to (13,10). UP from (3,11) moved to (3,10).
 - **Route 22 UP blocks (verified earlier):** UP is blocked from (8,12), (10,12), (11,12), (13,12), and (15,12).
 - **Wild encounters on Route 22:** Spearow at (33,11), Nidoran at (16,9), Rattata at (16,11) and (17,8).
-- **Unverified (test one per step, then record):** the Route 22 gate at (8,5), the Viridian route along row 17, and the Route 22 connection near (39,9). Treat these as hypotheses.
+- **Unverified (test one per step, then record):** the Route 22 gate at (8,5), the Viridian route along row 17, and the Route 22 connection near (39,9).
 
 ## Current Objective and Next Steps
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching Viridian City.
 - **Active:** heal Charmander at the Viridian City Pokémon Center. Charmander is at critical HP.
-- **Last known position:** Route22 (4,10), overworld, unchanged for a long stretch. Coords may differ now; re-read them.
+- **Last known position:** Route22 (3,10), overworld. Re-read Coords before the next press.
 - **Next:** once healed, test the Viridian City north edge for the Route 2 entrance, then continue toward Pewter City.
 
 **Each step, in order:**
@@ -152,7 +154,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 
 ## Failure Handling
 
-- **Reasoning returns as an object, `ResponseAdapter`, or garbled text:** this is a formatting failure, not a map problem. Do not retry the same reasoning. Press the default button immediately with a short plain-text reason. Keep pressing; the press itself is what moves the game.
+- **Reasoning returns as an object, `ResponseAdapter`, or garbled text:** this is a formatting failure, not a map problem. Do not retry the same reasoning. Press the default button immediately with a short plain reason. Keep pressing; the press itself moves the game.
 - **Same action failed twice:** switch to the next direction in the Stuck Breaker cycle. Do not repeat a third time.
 - **Coords unchanged for 3+ steps while pressing:** change direction. Call `get_map_data` once if the 10-step limit allows.
 - **Scripted block:** after 2 tries, change the approach.

@@ -1,6 +1,6 @@
 """idle_noop_break_verified_press
 
-Breaks an idle tool-call loop where no action or position change occurs. Tries the given directions in order, one press at a time, checking the player position after each press and stopping at the first verified move.
+idle_noop_break_verified_press did not persist through the stall; the agent resumed idle tool calls after a single successful UP press. Chain it with a bounded sweep, or use idle_noop_verified_unstick.
 
-effectiveness: high
+effectiveness: low
 """

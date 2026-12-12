@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle guard did not prevent a 50-step tool-call loop with no position change at Route22 (4,10). Prefer skill_0072 or the new bounded sweep.
+no_idle_tool_call_guard did not stop roughly 50 consecutive no-op tool calls at Route22 (3,11)/(3,10). Prefer idle_noop_verified_unstick, which issues a real press and verifies movement.
 
 effectiveness: low
 """

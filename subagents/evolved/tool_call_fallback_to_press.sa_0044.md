@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-Tool calls are returning no effect. Use press_buttons for all movement until the position changes, and treat any non-moving direction as blocked.
+Trigger on the first unparsed tool response. Switch to press_buttons immediately and keep moving. Do not wait for a repeat count before falling back. Break the Route22 (3,10)/(3,11) loop first.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Use this when tool_calls return unparsed or empty results for 2 or more steps in a row. Fall back to press_buttons for every action until 3 consecutive press_buttons calls change the coordinates or the game state. Do not re-verify tiles or count map characters between presses. Use the in-game result, not the map preview, as ground truth: if a direction does not change the coordinates, treat that tile as blocked (including ledges, which only permit jumping down) and mark it in blocked_direction_memory. Then pick another route toward the goal.
+Fallback handler for when tool_calls produce no effect. Trigger after the first unparsed or repr-leaking response, not after many repeats. Action: send press_buttons with a single button press. Verify the result by checking Coords or the screen state in get_game_state. Stay on press_buttons until the agent has made progress for at least 5 consecutive actions. Do not return control to tool_calls-based planning while coords are unchanged. Keep each press_buttons call short (one button) so each result is clearly visible. If the same tile persists after 4 presses in different directions, call get_map_data and choose a different route rather than repeating the same move.

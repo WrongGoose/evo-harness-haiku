@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The agent's responses are being leaked as raw adapter objects and the position has not changed for 3+ steps. Break the loop now with a single plain button press that differs from recent attempts, then return the new state.
+The tool_calls channel is returning unparsed ResponseAdapter objects and the agent is stuck at Route22 (3,10)/(3,11). Use press_buttons exclusively to get unstuck and resume travel. Priority after unsticking: reach a Pokecenter to heal Charmander (3/24 HP) before any other objective.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You are triggered when the previous several steps show reasoning text containing 'ResponseAdapter object at 0x' or when the same action has been issued 3+ times with no change in coordinates or dialogue. Do not reason about the adapter object. Step 1: call get_game_state once to read location, HP and context. Step 2: if HP is below 30%, press a direction that moves away from wild encounters or open the menu and navigate to the Pokemon/Heal path. If in overworld with no active dialogue, press a direction different from the last 3 attempted directions (cycle up, right, down, left). If in dialogue or a menu, press A then B. Step 3: send one press_buttons call with 1-3 buttons, then return. Keep the return message short and state the new coordinates. Never issue tool_calls with empty or unparsed content.
+Trigger: any reasoning text containing 'ResponseAdapter object' or '<utils.' or any raw Python object repr, OR two consecutive tool_calls steps with unchanged Coords. On trigger, do NOT call tool_calls-based tools again in this episode segment. Immediately issue press_buttons with ONE direction toward the next intended tile (or a walkable direction from the map preview). After each press_buttons, read Coords. If Coords changed, log success and continue with press_buttons for the next 2-3 moves. Only re-attempt tool_calls after at least 3 consecutive press_buttons calls have each produced a coordinate change. If a press_buttons call leaves Coords unchanged, try a different direction (cycle UP, RIGHT, DOWN, LEFT) before doing anything else. Never reply with a raw object repr as reasoning. Write a one-line plain-text reason for each action.
