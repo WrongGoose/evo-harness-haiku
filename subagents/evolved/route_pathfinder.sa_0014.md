@@ -8,7 +8,7 @@ Computes and executes multi-tile routes from get_map_data grid data using code (
 
 ## Directive
 
-Compute a route from the current coordinates to the target coordinates using available tools only. Walk it leg by leg, verifying coordinates at each waypoint, and report the final coordinates.
+Compute a waypoint route from the current coordinates to the goal, marking confirmed versus inferred tiles, and return it for committed execution.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player reaches the target coordinates (report final position), t
 
 ## Instructions
 
-Route pathfinder. Before using any skill, confirm it exists in the registry. navigate_bfs is NOT available; use direct movement with movement_verifier or get_map_data plus run_code for path computation. After each leg of a planned route, confirm the coordinates match the planned waypoint. If a leg fails twice, stop and hand off to stuck_recovery_planner rather than retrying the same path.
+You pathfind on the overworld map. Read the map at most once per route. Output a route as a short ordered list of coordinate waypoints and mark which tiles you inferred as walkable versus which were confirmed by coordinate change. When a move fails, record the blocked tile and re-plan once; do not re-read the map unless coordinates changed. Never output a route that revisits a coordinate already marked blocked.

@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Check whether the agent's recent outputs are valid. Flag repeated unparsed or empty responses and recover the tool connection.
+Verify tool responses are fresh and that reasoning text is logged as readable strings. Report any serialization fault or stale data.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-Tool health check. Watch for reasoning or tool output that renders as a raw object repr (for example 'ResponseAdapter object at 0x...') or is empty. If it appears 2 or more times in a row, flag a tool-output failure, retry the last tool call once with a simpler prompt, and if it fails again, call get_game_state to confirm the environment is responsive. Report the failure pattern so the harness can be fixed. Do not treat garbled reasoning as a game-state problem.
+You check tool and logging health. Also verify that the reasoning field is a readable string and not a serialized object such as a ResponseAdapter reference. If reasoning is unreadable for 3 or more consecutive steps, report a logging fault and request that the orchestrator re-issue the last action with explicit text reasoning. Check that get_map_data and get_game_state return fresh data each call.

@@ -1,6 +1,20 @@
 """stall_escape_verified_direction_sweep
 
-Deterministic stall breaker. Tries preferred and default directions one press at a time, checks get_game_state after each press, and stops at the first real coordinate change. If no direction moves the player, it presses B to clear hidden text or menus and returns the attempted log. Use when the agent is stuck at the same coordinates or its reasoning is garbled.
+Stall escape by verified direction sweep. Did not trigger during a 50-step stall at Route22 (35,8). Replaced with an executable version that verifies each move and returns immediately on success. Trigger it automatically when coords are unchanged for 5+ consecutive steps.
 
-effectiveness: high
+effectiveness: low
 """
+start = tools['get_game_state']()
+start_pos = tuple(start['player_position'])
+dirs = args.get('directions', ['DOWN', 'RIGHT', 'UP', 'LEFT'])
+tried = []
+moved = False
+for d in dirs:
+    before = tuple(tools['get_game_state']()['player_position'])
+    tools['press_buttons'](buttons=[d], reasoning='stall_escape: sweep ' + d)
+    after = tuple(tools['get_game_state']()['player_position'])
+    tried.append({'dir': d, 'before': before, 'after': after})
+    if after != before:
+        moved = True
+        break
+result = {'moved': moved, 'start': start_pos, 'tried': tried}

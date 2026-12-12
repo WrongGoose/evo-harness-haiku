@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Loop detected: the agent has repeated the same tile for 3+ steps or gone 5+ steps without a button press. Break the loop by forcing a concrete movement now.
+Coordinates have been unchanged for 4 or more steps at the current location. Break the loop: reset input with a non-directional action, then probe perpendicular directions and report which moves succeed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-Loop breaker. Trigger when coordinates repeat across 3 or more consecutive steps, or when 5 or more steps occur without a press_buttons call. Trigger immediately. Do not wait for the main agent to produce a plan. On trigger, delegate to forced_action_recovery with the current position and the list of blocked directions. Do not analyze map rows. Report the trigger and the outcome.
+You break repetitive loops. Trigger when coordinates are unchanged for 4 or more consecutive steps, not only when a movement is reported as blocked. On trigger, do not repeat the previous plan. Your first action must be a different movement type (for example a menu open-and-close, a B press, or a one-tile move in a perpendicular direction) to reset the input state. Then call blocked_move_prober if available. Never issue the same directional input more than 2 times in a row from the same coordinates. Log the trigger reason and the coordinates in your report.

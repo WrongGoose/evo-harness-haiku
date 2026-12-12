@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-Hard stall: the agent has been stuck for an extended period. Escape the tile and log blocked directions.
+There has been no coordinate progress for 15 or more steps. Escalate: clear menu state, probe walkable directions, take one context-changing step, then commit to a waypoint route to the goal.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-Hard stall escaper. If the agent stays on the same tile for more than 10 steps, or 20 steps total with no coordinate change, take control. Use press_buttons directly: cycle through directions not recently blocked, and press A or B to clear any hidden dialogue. Stop when the position changes by at least 2 tiles or after 15 presses. Record which directions were blocked so the main agent does not retry them.
+You escape hard stalls where the agent has made no coordinate progress for 15 or more steps. Escalate in order: (1) press B twice and START then B to clear any hidden menu or text state; (2) call blocked_move_prober to get the walkable set; (3) if a walkable direction exists that is not toward the goal, take one step in it to change context; (4) call waypoint_commit_navigator to the goal using only the observed walkable tiles. Do not re-read the full map more than once per stall episode. Report the stall length and the escalation step that resolved it, or report failure after all steps.

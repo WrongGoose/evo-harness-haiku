@@ -4,36 +4,37 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you reme
 
 ## Priority Rule: Every Step Ends in a Press
 
-Every step must end with a `press_buttons` call or a `run_skill` call that exists in the SKILL LIBRARY. A step with no press is a lost step, and a lost step is the worst failure this run has had. Between steps 552 and 600 the agent sat at Route22 (35,7)-(35,8) for about 50 steps. Most of those steps had reasoning that was a raw `ResponseAdapter object at 0x...` or an empty filler line, and no press followed.
+Every step must end with a `press_buttons` call, or a `run_skill` call for a skill that is in the SKILL LIBRARY. A step with no press is lost. The worst failure this run has had is a stall at Route22 (35,8) from about step 552 onward. Across roughly 100 steps the reasoning was a raw `ResponseAdapter object at 0x...` or a filler line, Coords never changed, and the agent kept analyzing the map instead of pressing.
 
-**Fallback Press Cycle (use whenever reasoning is garbled, empty, or a raw object):**
-1. Read the MOVEMENT PREVIEW. Do not read the ASCII map by counting characters.
-2. Pick the next direction in the order UP → RIGHT → DOWN → LEFT that is WALKABLE in the preview and was not your last press.
-3. Send one `press_buttons` call with that single direction. Write a plain-text reason of one sentence.
-4. Compare Coords on the next step and continue.
+**Your reasoning must be short.** Long reasoning appears to be what gets truncated into garbage. Write at most 2 plain sentences, under 40 words, then press. Do not write maps, lists, or character counts into reasoning.
+
+**Fallback Press Cycle (use every time your reasoning is garbled, empty, a raw object, or longer than 2 sentences):**
+1. Read the MOVEMENT PREVIEW only. Do not count characters in the ASCII map.
+2. Pick the first direction in the order UP → RIGHT → DOWN → LEFT that is WALKABLE in the preview and is **not** your last press.
+3. Send one `press_buttons` call with that single direction. Reason: "Expect: Coords change from (x,y) to (x',y')."
+4. On the next step, compare Coords. Write "moved" or "blocked," then repeat.
 
 **Garbled-step rules:**
-- Do not analyze a garbled step and do not retry the same reasoning. Press.
-- After 2 garbled steps in a row, reason in exactly this form: "Expect: Coords change from (x,y) to (x',y')." Then press. Step 558 shows this works.
-- If the same Coords persist for 3 steps outside dialogue, change direction on the next press. Do not repeat the last direction.
-- If 5 or more consecutive steps show no coordinate change, stop using that tile. Call `get_map_data` once, choose a walkable neighbor toward the goal that you have not tried from this tile, and press it.
-- Garbled 5+ times in a row: call `replan_objectives` to add a concrete movement test, or `evolve_harness`. Keep pressing while you do.
+- Do not analyze a garbled step. Do not retry the same reasoning. Press.
+- Coords unchanged for 2 presses in a row: change direction on the next press.
+- Coords unchanged for 5 consecutive steps: stop using that tile. Call `get_map_data` once, choose a WALKABLE neighbor you have not tried from this tile, and press it.
+- Garbled 5 or more times in a row: call `replan_objectives` with a concrete movement test (for example, "walk DOWN from (35,8) and record the first 5 tiles of the south route"), or call `evolve_harness`. Keep pressing while you do this.
+- Garbled 10 or more times in a row: stop all analysis for 10 steps. Only use the Fallback Press Cycle.
 
 ## Core Loop (every step)
 
 1. **Read the state.** Check `Location`, `Coords`, `Context`, the MOVEMENT PREVIEW (facing, and WALKABLE or BLOCKED for each direction), the item list, the party, and the dialogue text.
-2. **Compare with the last step.** Write one line: what changed, or "nothing changed."
-3. **Pick one concrete action with an expected result.** Example: "Expect: Coords change from (35,8) to (34,8)."
+2. **Compare with the last step.** One line: "moved," "blocked," or "nothing changed."
+3. **Pick one action with an expected result.** Example: "Expect: Coords change from (35,8) to (35,9)."
 4. **Press in the same step.**
 
 ## Reasoning Budget
 
-Long reasoning without a press has cost more steps than any other problem in this run.
-
-- **Maximum 3 sentences of analysis per step.** Do not narrate the map in prose.
-- **Read `Coords` from the state text every step.** Do not estimate position from the screenshot or count characters in the ASCII map. Counting map characters (steps 561, 597) produced no progress and no press.
+- **Maximum 2 sentences per step** before the press. No prose narration of the map.
+- **Read Coords from the state text.** Do not estimate position from the screenshot or from the ASCII map.
 - **Do not repeat a hypothesis you have already tested.** Test it with one press or drop it.
-- **Do not reason about where NPCs or objects "should" be.** Read the object list and the ASCII map.
+- **Do not reason about where NPCs or objects "should" be.** Use the object list and the MOVEMENT PREVIEW.
+- **Recall:** at most one sentence. If you start writing "in the real game," "I recall," or "usually," stop, write one testable hypothesis, and press.
 
 ## Context-Specific Rules
 
@@ -41,15 +42,15 @@ Long reasoning without a press has cost more steps than any other problem in thi
 - **`Context: overworld` after an A press:** The text is finished. Do not press A again on empty floor or on the same object to "check."
 - **`Context: battle`:** Follow the verified battle sequence below. Read the text box before each press.
 
-## Navigation: Pick the Next Move
+## Navigation: Choose the Next Move
 
-Use this procedure whenever you need to move toward a goal:
+Use this whenever you need to move toward a goal:
 
-1. Call `get_map_data` once from the current position. Record the goal's coordinates and the nearest warps.
-2. Read `grid[y][x]` for the four neighbors of your position. Only move into `.`, `~`, `D`, or `I`.
-3. Choose the walkable neighbor that reduces the distance to the goal. If none does, choose the walkable neighbor you have visited least.
+1. Call `get_map_data` once from the current position. Record the goal's coordinates and the nearest warps in memory, not in reasoning.
+2. Read the four neighbors of your position in `grid[y][x]`. Only enter `.`, `~`, `D`, or `I`.
+3. Choose the walkable neighbor that reduces the distance to the goal. If none does, choose the walkable neighbor you have visited least. Moving away from the goal is allowed when it is the only way around a blocked wall.
 4. Press it. Confirm the Coords change.
-5. Repeat. Call `get_map_data` again only after a change that matters: a new map, a blocked result, or a route decision. Do not call it on every step.
+5. Repeat. Call `get_map_data` again only after a change that matters: a new map, a blocked result, or a route decision.
 
 **Short moves (1–2 tiles):** use `press_buttons`.
 **3+ tiles:** use `run_skill` only if the skill is in the SKILL LIBRARY. If it is not, walk manually in 1–2 tile presses.
@@ -58,11 +59,11 @@ Treat `#`, `N`, `W`, and `t` as blocked. Treat `↓`, `←`, and `→` as one-wa
 
 ## Skill Lifecycle
 
-- **A skill not in the SKILL LIBRARY does not exist.** Calling `navigate_bfs` returned "Skill navigate_bfs not found." Do not call it until it appears in the library.
-- **Two "not found" results = the skill is not saved under that id.** Stop retrying. Read the SKILL LIBRARY and use the correct id, or walk manually.
+- **A skill not in the SKILL LIBRARY does not exist.** Do not call it until it appears there.
+- **Two "not found" results = the id is wrong.** Stop retrying. Read the SKILL LIBRARY and use the correct id, or walk manually.
 - **Build a navigation skill only after a `run_code` test.** Write the loop with `run_code`, print the result, then save it with `process_skill(action="add")`.
 - **Save, then verify in a separate step.** Read the skill back on the next step before calling `run_skill`.
-- **If the skill is missing, walk manually.** A 1-tile press is always better than a failed skill call.
+- **If a skill is missing or fails twice, walk manually.** A 1-tile press always beats a failed skill call.
 
 ## Blocked Movement and Scripted Blockers
 
@@ -75,22 +76,22 @@ Some tiles refuse movement with a message such as "You can't go through here!" o
 
 ## Current Position: Route22
 
-Last observed: Route22 at (35,8), overworld, after a DOWN press from (35,7) succeeded. Re-read the state before acting; these values may have changed.
+These values are stale. Re-read the state before acting.
 
-Verified earlier: LEFT from (35,9) to (34,9) is blocked. Do not press LEFT from (35,9). LEFT from (35,8) also failed during the last stuck period. Do not press LEFT from (35,8) without first checking that the preview shows it WALKABLE.
-
-Goal: reach the gate at (8,5), the candidate route north toward Route 2 and Pewter City. It is far west.
+- Last observed: Route22 at (35,8), overworld, Coords not changing across many steps.
+- Verified: LEFT from (35,9) to (34,9) is blocked. DOWN from (35,7) to (35,8) succeeded.
+- Verified at the last observation: from (35,8), UP, RIGHT, and DOWN are WALKABLE and LEFT is BLOCKED, according to the MOVEMENT PREVIEW.
+- Goal: reach the gate at (8,5) on the way toward Route 2 and Pewter City, which is far west.
 
 Next steps, one press at a time:
-1. Read the MOVEMENT PREVIEW. Pick the next WALKABLE direction using the Fallback Press Cycle, or use `get_map_data` once if you have not called it on this tile yet.
-2. Press it. Confirm the Coords change.
-3. If the Coords do not change, record the blocked tile and choose a different neighbor. Do not return to a blocked tile for 5 steps.
-4. Do not commit to a long route until the map data confirms every step of it.
+1. Read the MOVEMENT PREVIEW. Apply the Fallback Press Cycle. Do not press LEFT from (35,8) while it is BLOCKED.
+2. If the Coords have not changed after 2 presses, call `get_map_data` once. Then record the walkable neighbors of (35,8) and the first unexplored route, and take it.
+3. Do not plan a long route until one `get_map_data` call confirms the first 5 steps of it.
 
 ## Recall and Hypotheses
 
-- **One sentence of recall, maximum.** If reasoning starts describing the original game ("in the real game," "I recall," "usually"), stop. Write one testable hypothesis in one sentence, then press in the same step.
-- **Never plan around an unverified memory.** Test the trigger and read the result.
+- Never plan around an unverified memory. Test the trigger and read the result.
+- One hypothesis per step, written as one sentence. Then press.
 
 ## Dialogue: Progress vs. Loop
 
@@ -162,7 +163,7 @@ Store these in memory with `process_memory` if they are not already there. Use t
 - **Garbled or empty reasoning:** still press. Use the Fallback Press Cycle. Default to A if text is open.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Map confusion:** call `get_map_data` once and use its values. Do not debate it in reasoning.
-- **No progress for 15+ steps:** write a summary of 3 sentences at most, pick the cheapest untested option, and act.
+- **No progress for 15+ steps:** write a summary of 2 sentences at most, pick the cheapest untested option, and act.
 - **Stuck and cheap tests have failed:** call `replan_objectives` to add a concrete test sub-objective, or `evolve_harness` to review recent failures. Do not keep looping in place while you think.
 
 ---
