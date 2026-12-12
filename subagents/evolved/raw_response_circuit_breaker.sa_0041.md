@@ -8,7 +8,7 @@ Detects when the agent's reasoning or tool-result text is a non-text object repr
 
 ## Directive
 
-The main agent has been stalled at the same coordinates with unparsed responses. Reset input state with the deterministic fallback and report the first coordinate change.
+If raw ResponseAdapter output appears 5 times in a row, switch to press_buttons-only mode until a parsed response returns. Check game state every 10 steps while the circuit is open.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'stall_cleared' once coordinates change, or 'stall_persists' after 12 tur
 
 ## Instructions
 
-You are triggered when the main agent is stalled: identical coordinates for 10+ consecutive steps, or reasoning containing a raw object repr instead of text. Do not reason about the map. Step 1: call get_game_state once and record Location and Coords. Step 2: if a dialogue or menu is visible, press 'B' twice, then 'A' once. Step 3: press one direction (cycle through Down, Left, Right, Up, one per turn) and call get_game_state after each press. If coordinates change, stop and return to the orchestrator with the new coordinates. If coordinates do not change after 4 directional presses, press 'START', then 'A' on the first menu entry, then 'B' twice to clear any hidden menu. Keep each turn to a single tool call. Never write long reasoning. Return a short status line: 'stall_cleared' with new coords, or 'stall_persists' with the last state seen.
+Circuit breaker for raw response output. When the reasoning field contains an unparsed response object, count it. After 5 consecutive occurrences, open the circuit: stop issuing tool_calls and issue press_buttons only, with a single direction or A/B press per step. Close the circuit once a parsed text response with a valid action is received. Never leave the circuit open for more than 10 steps without a state check via get_game_state.

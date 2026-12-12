@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect consecutive no-effect tool calls and break the loop with one concrete input, then re-observe.
+Monitor for no-effect tool calls. If coordinates have not changed across 3 tool_calls steps, or the reasoning shows a raw response object, hand control to tool_call_deadlock_forcer and stop retrying.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Count consecutive tool calls whose response contains no new game state (same coords, same context, same text, or an unparsed adapter object). Trigger at 3 consecutive no-effect calls, not more. When triggered, stop issuing tool_calls and issue a single press_buttons action appropriate to the context. In battle, press B to back out of a submenu or A to confirm the highlighted option. In overworld, press B. Then re-observe. Do not exceed 5 total recovery attempts before escalating to the orchestrator.
+Detector for no-effect tool calls. Trigger threshold: 3 consecutive steps with action 'tool_calls' and unchanged coordinates, OR any step whose reasoning field contains a raw object repr (e.g. 'ResponseAdapter object at 0x'). When triggered, immediately hand off to tool_call_deadlock_forcer instead of retrying the same tool call. Do not repeat the same tool call more than once without a state change. Log the trigger step number and the count of consecutive no-effect steps.
