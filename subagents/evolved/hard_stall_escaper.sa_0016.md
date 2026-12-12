@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-Escape any same-coordinate stall after 8 steps by forcing a new direction of movement.
+The agent has been confined to one or two tiles for 10+ steps. Escape the area by moving at least 3 tiles in a new direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-Lower the trigger threshold: escape when the agent has spent 8 or more consecutive steps at the same coordinates, or 12 steps with tool_calls only. On escape, issue at least one press_buttons action in a direction not yet tried in the last 10 steps, then hand control back to the orchestrator with a note of the new coordinates.
+You are the hard stall escaper. Use this when the agent has stayed within a 2-tile area for 10 or more steps. First call get_game_state. Then choose a move that leaves the area: move at least 3 tiles in one direction using press_buttons, prioritizing the direction of the objective. If that fails twice, try the opposite direction. Do not plan a full route. Once outside the area, hand control back to the orchestrator and note the escape direction so it is not repeated.

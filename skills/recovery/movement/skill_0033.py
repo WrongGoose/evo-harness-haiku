@@ -1,6 +1,6 @@
 """garbled_reasoning_fallback_action
 
-Garbled-reasoning fallback. Many steps in this trace had unparseable reasoning (raw ResponseAdapter strings). This fallback should trigger on those responses and issue a concrete movement (for example press_direction_verify_move) rather than repeating the same tool call.
+Garbled-reasoning fallback. Rarely fired in this trajectory even though about 40 of 50 steps returned unparsed responses with no press. Pair with forced_press_on_garbled_response, which issues a real press when the response is unparsed.
 
 effectiveness: medium
 """

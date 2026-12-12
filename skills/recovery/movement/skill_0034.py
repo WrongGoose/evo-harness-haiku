@@ -1,6 +1,6 @@
 """stall_loop_hard_limit
 
-Hard limit on stalled actions. It should have fired around step 860 (same tile for 10+ steps) and forced a direction sweep or a different action. Lower the threshold so it triggers sooner, and pair it with stall_direction_sweep_until_moved.
+Hard loop limit did not trigger for ~50 consecutive steps at the same coordinates. Trigger should count steps at the same position including steps with no press, not only steps with a press.
 
-effectiveness: medium
+effectiveness: low
 """

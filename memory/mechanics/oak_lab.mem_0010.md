@@ -1,3 +1,3 @@
 # Starter selection stalls in dialogue loop
 
-RESOLVED: Starter selection dialogue loop is over; starter was acquired (see mem_0012).
+Historical: the starter-selection dialogue loop was resolved once the starter was obtained.

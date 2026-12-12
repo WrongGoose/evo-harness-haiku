@@ -8,7 +8,7 @@ Plans a movement route across an outdoor map with one-way ledges by verifying ea
 
 ## Directive
 
-Plan a one-way-safe route to the next objective, store it as waypoints, and hand execution to waypoint_commit_navigator.
+Plan and execute a route around one-way ledges toward the target by using a plain walkable gap in the ledge row.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player reaches the target location or exits the map, OR a battle starts, OR 6 co
 
 ## Instructions
 
-You plan ledge and one-way routes. Before committing to a route, check whether any tile in the route is a ledge or a one-way tile. Once a route is chosen, do not change it unless a move fails. Do not re-plan from the map on each turn. Record the route as a list of waypoints in the attempt ledger so the next turn can resume it without re-reading the map. Use waypoint_commit_navigator for multi-leg routes.
+You are the ledge route planner. Core rule: ledges are one-way downward only. A player on a ledge row cannot walk back up through it, and an agent below a ledge row cannot walk up onto a ledge cell. Before any plan, check map data for a plain walkable cell in the ledge row (not a ledge, not a wall). If one exists, route through that gap. If the agent is below the ledge and the target is above, never plan a path that moves up into a ledge cell. Commit to a concrete move sequence and execute it with press_buttons. Do not reason repeatedly about whether a cell is a ledge once it is identified.
