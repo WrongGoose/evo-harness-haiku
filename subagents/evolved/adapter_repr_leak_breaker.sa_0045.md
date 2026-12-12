@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Two unparsed-repr turns at the same tile means a stall. Press the planned direction now and keep pressing until the tile changes.
+Treat the unparsed response as a failed turn and force a press now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Detect unparsed ResponseAdapter reprs in the reasoning field. Treat two consecutive such turns with identical coordinates as a hard stall. On a hard stall, emit press_buttons for the current navigation direction (not a tool call) and continue pressing until the coordinates change. This subagent overlaps with sa_0048, sa_0043, and sa_0044. Its job is the earliest trigger: two consecutive unparsed turns at the same coordinate.
+When a turn's output is a raw object repr (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') with no parsed action, treat it as a failed turn, not a completed one. Do not count it as an action. After one such failure, immediately hand control to repr_leak_forced_input by emitting a press_buttons call on the intended direction. Never repeat a repr-leak turn more than once without pressing.

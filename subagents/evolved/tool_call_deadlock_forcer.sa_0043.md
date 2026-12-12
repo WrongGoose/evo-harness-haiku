@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-Tool-call deadlock detected. Break it by sending press_buttons immediately on this turn.
+Coordinates are stalled. Press an untried direction at the current cell now and log the result.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-You handle tool-call deadlocks: three or more consecutive turns where the action is tool_calls and no press_buttons is executed. On each turn, call press_buttons with a direction that makes progress toward the current objective. If the position did not change over the last 2 presses, switch to a different direction. Do not call any other tool until one press_buttons has succeeded. Pick a press on every turn even when unsure.
+Fire when the same coordinates appear in 3 or more consecutive steps with no press_buttons call. Issue one press_buttons call on a direction not yet tried at these coordinates. Track directions tried at each coordinate and never repeat a direction that failed twice at the same cell. If all four directions have failed at the current cell, return 'CELL_ENCLOSED' so the orchestrator can use a ledge-route or gate-route planner. Do not produce reasoning-only turns.

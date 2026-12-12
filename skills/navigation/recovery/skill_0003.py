@@ -1,8 +1,8 @@
 """stuck_detector_check
 
-Stuck detector flagged the same-location pattern but did not trigger an escape during the Route22 loop.
+stuck_detector_check did not trigger during the 36-step idle run at (3,14). Consider lowering its threshold or chaining it into the forced press breaker.
 
-effectiveness: low
+effectiveness: medium
 """
 max_repeat = args.get('max_repeat', 4)
 history = args.get('history', [])

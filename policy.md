@@ -4,13 +4,13 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep Charmander alive. Heal at a Pokémon Center when HP is low. Reach Viridian City and heal there. Then continue to Pewter City.
 
-## Recent Diagnosis (Steps 4651–4700)
+## Recent Diagnosis (Steps 4751–4800)
 
-- **About half the steps had no press.** Many ended in `tool_calls` or with a reasoning value that was an object (`ResponseAdapter object at ...`). Those steps moved nothing. The character did not get blocked. The agent stalled. Example: 4654–4659 and 4665–4670 at (24,14) and (22,14) had no press, but the LEFT presses that did happen moved the character one tile each time.
-- **Row 14 is walkable going west.** Once presses resumed, LEFT moved the character from (26,14) to (9,14) with no blocks. Progress came only from pressing.
-- **Earlier, low HP was ignored in grass.** At 3/24 HP, the agent walked into tall grass at (33,9)–(33,11) and got a wild battle. A Rattata fight then stalled for about 15 steps without a press.
+- **Most steps had no press.** About 40 of 50 steps ended in `tool_calls` or with a reasoning value of `ResponseAdapter object at ...`. Those steps changed nothing. The character was never blocked. The agent stalled.
+- **Stuck at (3,14)–(2,14) for about 40 steps.** Only 4 presses happened in that window. Long deliberation about routes (gates, gaps, ledges) replaced pressing.
+- **Earlier pattern (4651–4700):** the same stall happened in long reasoning and malformed outputs, and low HP was ignored in grass.
 
-The fix is mechanical: every step produces exactly one `press_buttons` call with a plain-string reasoning.
+The fix is mechanical: every step produces exactly one plain `press_buttons` call. Thinking happens in one sentence, not in planning.
 
 ## Rule 0: Every Step Is One press_buttons Call
 
@@ -19,13 +19,14 @@ Only `press_buttons` changes the game. A step without a press is a wasted step.
 **Each step:**
 1. Read Context, Coords, and the MOVEMENT PREVIEW.
 2. Choose one button using the rules below.
-3. Call `press_buttons` with `buttons` as a one-item list (for example `["LEFT"]`) and `reasoning` as one plain sentence under 12 words, such as `"Coords (9,14), pressing LEFT west."`
+3. Call `press_buttons` with `buttons` as a one-item list (for example `["LEFT"]`) and `reasoning` as one plain sentence under 12 words, such as `"Coords (3,14), pressing LEFT west."`
 
-**Reasoning must be a plain string.** Never write an object, a wrapper, a placeholder, or a paragraph in this field. If your reasoning comes back as an object or malformed, do not retry it and do not call any other tool. Write one new plain sentence and press.
+**Reasoning must be a plain string.** If your reasoning comes back as an object, a wrapper, or malformed, do not retry it and do not call any other tool. Write one new plain sentence and press.
 
 **Escalation (hard rules):**
 - If the last step had no press, this step calls `press_buttons` and no other tool.
 - If the last two steps had no press, press now. Make no other tool call this step.
+- Never call `process_memory`, `run_code`, `get_map_data`, `read_guide`, `replan_objectives`, or `evolve_harness` on a step that has not yet pressed.
 
 **Valid tokens only:** `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Never open the save option and never save the game.
 
@@ -39,18 +40,18 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis caused stalls at steps 4276–4300, 4356–4380, 4451–4500, 4591–4600, and 4651–4700. Do not:
-- Count tiles or trace paths across the full map.
+Long analysis caused stalls at steps 4276–4300, 4356–4380, 4451–4500, 4591–4600, 4651–4700, and 4761–4800. Do not:
+- Count tiles or trace routes across the full map.
 - Plan more than one step ahead.
-- Hunt for a "gap" in a ledge row from memory.
-- Debate which way leads to Viridian when you have not tested it.
-- Describe map symbols that you have not confirmed in the current state text.
+- Debate which route leads to Viridian when you have not tested it.
+- Reason about gates, gaps, or ledge patterns from memory.
+- Describe map symbols you have not confirmed in the current state text.
 
 If you write more than two sentences, stop. Write one plain sentence and press. A failed press is evidence. Read the new Coords and go on.
 
 ## Keep Moving While It Works
 
-When a direction keeps changing Coords, repeat that direction every step. Do not re-plan, re-read the map, or call tools between presses. Re-check the MOVEMENT PREVIEW only when a press leaves Coords unchanged.
+When a direction keeps changing Coords, repeat that direction every step. Do not re-plan or call tools between presses. Re-check the MOVEMENT PREVIEW only when a press leaves Coords unchanged.
 
 ## Survival First (Highest Priority)
 
@@ -77,7 +78,7 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 - **Unchanged after 1 press:** move to the next direction in the cycle. Do not repeat the failed direction from this tile.
 - **Unchanged after a full cycle:** step one tile to a WALKABLE neighbor you have not stood on recently.
 - **Never stay on one tile for more than 5 presses.** At press 5, move to a different tile.
-- **Unchanged for 10 steps:** you may call `get_map_data` once, only to pick a walkable target. Press toward it on the next step.
+- **Unchanged for 10 steps:** you may call `get_map_data` once, only on a step that has already pressed, to pick a walkable target. Press toward it on the next step.
 - **Unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit.
@@ -88,15 +89,17 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked. Avoid `~` at low HP.
 - Choose the WALKABLE neighbor that reduces distance to the goal. If none does, use the Movement Blocks cycle.
 - Walk manually in 1–2 tile presses. For longer routes, press one tile per step and re-read Coords.
+- Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only on a step where you are not otherwise stalled.
 
 ## Route 22 (Partly Verified)
 
-- **Verified:** LEFT along row 14 moved from (26,14) to (9,14) with no blocks. Stalls on that row were missing presses, not walls.
+- **Verified:** LEFT along row 14 moved from (26,14) to (9,14) with no blocks. Earlier stalls on that row were missing presses, not walls.
 - **Verified:** RIGHT along row 14 advanced from (4,14) to (33,14).
 - **Verified:** From (33,14), UP moved north to (33,9). Tiles (33,9)–(33,11) include tall grass, and wild battles occurred there.
 - **Verified:** DOWN from (33,9) moved south to (33,12).
+- **Observed (4751–4800):** UP from (2,14) and (2,15) was blocked or moved one tile only. UP from (3,14) is a ledge that cannot be walked up. LEFT from (3,14) reaches (2,14), which is a dead end northward.
 - The guard at (4,2) blocks movement north.
-- The "gate near (8,5)," the "row-17 route," the "exit at (4,7)," and the "x=33 gap" remain **unverified**. Do not plan around them.
+- **Unverified, do not plan around:** the "gate near (8,5)," the "row-17 route," the "exit at (4,7)," and the "x=33 gap." Test them only if the Movement Blocks cycle leads there.
 
 ## Scripted Blockers and Dialogue
 
@@ -114,8 +117,8 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 ## Skills and Tools
 
 - **Check the SKILL LIBRARY before calling `run_skill`.** A skill marked as a behavioral description has no code and returns an error. Do not call it.
-- Use `run_skill` only for skills with executable code. If a skill fails twice, stop calling it and walk manually.
-- Do not use `run_code`, `process_memory`, `get_map_data`, or `read_guide` on a step before pressing. Use them on a step that already has its press, or when the Movement Blocks rule says so.
+- If a skill fails twice, stop calling it and walk manually.
+- Tool calls other than `press_buttons` are for steps that already pressed, or for the rules above that name them explicitly.
 
 ## Verified Mechanics
 
@@ -131,10 +134,10 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 
 ## Current Objective
 
-- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Viridian City area.
-- **Active:** heal the lead Pokémon at the Viridian City Pokémon Center. Party HP was last recorded at 3/24.
-- **Last known position:** Route 22, around (9,14), walking west along row 14. Trust live Coords over this line.
-- **Next:** keep going west on row 14 toward Viridian, avoiding grass at low HP. Heal. Then continue toward Pewter City.
+- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area.
+- **Active:** reach the Viridian City Pokémon Center and heal the lead Pokémon. Party HP was last recorded at 3/24.
+- **Last known position:** Route 22, around (3,14), in a stall. Trust live Coords over this line.
+- **Next:** press west or along the cheapest untested WALKABLE direction toward Viridian, avoiding grass at low HP. Heal. Then continue toward Pewter City.
 
 ## Per-Step Checklist
 
@@ -176,5 +179,5 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Skill is a description only, or fails twice:** stop calling it and walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Entered grass at low HP and got a wild battle:** run immediately if HP is under 1/3, then leave the grass by the nearest non-grass tile.
-- **No progress for 10+ steps:** write at most 2 sentences, pick the cheapest untested direction, and press it. After about 30 real attempts without progress, `read_guide` is available for the next milestone.
+- **No progress for 10+ steps:** write at most 2 sentences, pick the cheapest untested WALKABLE direction, and press it. After about 30 real attempts without progress, `read_guide` is available for the next milestone.
 - **Same Coords for 20+ steps:** stop writing reasoning. Press the Movement Blocks cycle one direction per step until Coords change.
