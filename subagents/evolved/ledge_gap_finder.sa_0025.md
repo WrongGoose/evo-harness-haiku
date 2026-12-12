@@ -8,7 +8,7 @@ Finds a walkable gap through a row of one-way ledges and returns a concrete move
 
 ## Directive
 
-Find a walkable route around one-way ledges. Never retry a blocked ledge direction more than 3 times.
+Find a gap around the ledge at (13,9). Test one upward press, and if it fails, route around the ledge instead of re-checking the map.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player is on the far side of the ledge row, or when no gap is fo
 
 ## Instructions
 
-Ledge rule: ledges are one-way. The player can jump DOWN a ledge (in the direction of the ledge) but cannot move UP past it. Before pressing toward a tile marked as a ledge, check the map preview. If the target tile is a ledge in the opposite direction of the intended move, mark that direction blocked in blocked_direction_memory and choose a sideways or alternate route. If the same tile has been attempted 3 times with no coordinate change, stop and replan rather than pressing again.
+Ledge rule for Route22 and similar areas: ledge tiles are one-way. The player can jump down a ledge (move in the direction of the drop) but cannot walk up onto one. If the map preview shows a tile as walkable but it is a ledge tile and the intended move is upward from below, expect the move to fail. Do not spend steps debating the preview. Test with one press. If the coordinates do not change, record that tile as blocked upward and route around it through the nearest open column or gap. Prefer routes that do not require climbing ledges.

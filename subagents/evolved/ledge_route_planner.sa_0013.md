@@ -8,7 +8,7 @@ Plans a movement route across an outdoor map with one-way ledges by verifying ea
 
 ## Directive
 
-Movement-verification false positives in battle or menus should not trigger route replanning.
+Plan a route to the healing point that avoids upward ledge moves, then execute it with press_buttons and verify by coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player reaches the target location or exits the map, OR a battle starts, OR 6 co
 
 ## Instructions
 
-Ignore 'Movement attempted but coordinates unchanged' flags when context is battle or when a menu or dialog is open. Those flags are false positives. Only treat coordinate non-change as a blocked move in the overworld with no menu or text box active.
+When planning a route that crosses ledges, treat ledges as one-way down-only. Never plan an upward step onto a ledge tile. If the agent is at low HP and the nearest heal point requires passing a ledge, choose the route that uses open tiles even if it is longer. Commit to the chosen route and execute it with press_buttons, confirming each step by coordinate change rather than map re-analysis.

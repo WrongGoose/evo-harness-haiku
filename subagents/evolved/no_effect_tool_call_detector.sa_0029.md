@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Monitor for no-effect tool calls. If coordinates have not changed across 3 tool_calls steps, or the reasoning shows a raw response object, hand control to tool_call_deadlock_forcer and stop retrying.
+Detect no-effect tool calls early (2 identical results) and hand off to the press-fallback subagent at once.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detector for no-effect tool calls. Trigger threshold: 3 consecutive steps with action 'tool_calls' and unchanged coordinates, OR any step whose reasoning field contains a raw object repr (e.g. 'ResponseAdapter object at 0x'). When triggered, immediately hand off to tool_call_deadlock_forcer instead of retrying the same tool call. Do not repeat the same tool call more than once without a state change. Log the trigger step number and the count of consecutive no-effect steps.
+Lower the detection threshold: flag a no-effect tool call after 2 identical consecutive results at the same coordinates instead of waiting for a longer streak. When flagged, hand control to tool_call_deadlock_forcer (sa_0043) or tool_call_fallback_to_press (sa_0044) immediately. Log the flag with the step number and the coordinates so the loop can be tracked.
