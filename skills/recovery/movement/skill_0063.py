@@ -1,6 +1,6 @@
 """ledge_blocked_verified_direction_sweep
 
-When a move is blocked (e.g. by a one-way ledge), try a bounded sequence of directions, verifying player_position after each press. Stops as soon as the position changes or the context leaves overworld (e.g. a battle starts), so it never loops indefinitely.
+Did not trigger early enough. The agent stayed on the blocked tile through many no-op turns before sweeping. Use a hard cap of 2 blocked presses before switching direction.
 
-effectiveness: high
+effectiveness: low
 """

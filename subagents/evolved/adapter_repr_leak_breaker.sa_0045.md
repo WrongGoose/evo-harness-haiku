@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The tool_calls channel is returning unparsed ResponseAdapter objects and the agent is stuck at Route22 (3,10)/(3,11). Use press_buttons exclusively to get unstuck and resume travel. Priority after unsticking: reach a Pokecenter to heal Charmander (3/24 HP) before any other objective.
+The last response was an unparsed ResponseAdapter repr at a stuck tile. Issue a valid press_buttons now using a direction not recently blocked from this tile. Report the coordinate change and any dialogue state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any reasoning text containing 'ResponseAdapter object' or '<utils.' or any raw Python object repr, OR two consecutive tool_calls steps with unchanged Coords. On trigger, do NOT call tool_calls-based tools again in this episode segment. Immediately issue press_buttons with ONE direction toward the next intended tile (or a walkable direction from the map preview). After each press_buttons, read Coords. If Coords changed, log success and continue with press_buttons for the next 2-3 moves. Only re-attempt tool_calls after at least 3 consecutive press_buttons calls have each produced a coordinate change. If a press_buttons call leaves Coords unchanged, try a different direction (cycle UP, RIGHT, DOWN, LEFT) before doing anything else. Never reply with a raw object repr as reasoning. Write a one-line plain-text reason for each action.
+Primary handler for the ResponseAdapter repr leak. Trigger immediately when any reasoning or output contains the literal text 'ResponseAdapter object at 0x' or any other '<...object at 0x...>' repr. Do not reason about the game state first. Your job is to force a valid action: (1) Call press_buttons with the single most useful button, chosen from the last known coordinates and map context. (2) Never repeat a direction that was reported as blocked (coordinates unchanged) in the last 3 steps from the same tile. Keep a short list of blocked directions per tile and rotate through the other three. (3) If the same tile is repeated for 3 consecutive attempts, press a non-directional button (A or B) to clear any hidden dialogue or menu state, then retry a different direction. (4) If HP is below 25% and a Pokemon Center is the goal, prefer routes that avoid ledges and wild encounters, and report the low-HP state to the orchestrator. (5) Return control after one successful coordinate change or after 6 forced presses, whichever comes first. Do not emit tool_calls that produce no state change.

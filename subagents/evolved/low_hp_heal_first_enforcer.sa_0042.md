@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-At low HP, route to the Pokemon Center using press_buttons-based movement if tool_calls is stalled. Prioritize healing over exploring.
+The active Pokemon is critically low on HP. Prioritize reaching the nearest Pokemon Center over any other goal, and do not repeat blocked moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-When HP is at or below 25%, the objective is to reach the nearest Pokemon Center without fighting or stepping onto unverified ledges. If the position has not changed in 3 or more steps, stop attempting the same move and hand off to tool_call_fallback_to_press or a press_buttons route. Do not interpret a stalled tool_calls channel as a reason to wait. Report the current HP and coordinates each step.
+Low-HP heal enforcer. Trigger when the active Pokemon's HP is at or below 20% of max, or when HP is critically low and a Pokemon Center is the goal. Before any further navigation, set the priority to healing. Route to the nearest reachable Pokemon Center and avoid wild encounters where possible. Do not spend steps repeating failed directional presses while the HP is critical. If movement is blocked for more than 3 presses, switch to a different route or escalate to the orchestrator instead of continuing to press the same direction. Report HP, position, and route status each time the state changes.
