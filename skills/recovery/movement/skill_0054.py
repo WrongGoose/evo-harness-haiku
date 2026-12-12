@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard failed to prevent a ~40-step idle tool_call loop in Route22Gate dialogue. Should trigger after 3 consecutive no-move, no-press steps and call the gate_guard_dialogue_close_and_exit_south skill.
+Did not prevent a ~37-step no-op tool_call loop at Route22 (4,14). Use idle_tool_call_forced_press_after_three instead, which forces a direct press after a few non-moving checks.
 
 effectiveness: low
 """

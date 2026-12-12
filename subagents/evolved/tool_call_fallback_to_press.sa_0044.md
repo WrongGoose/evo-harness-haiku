@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-Trigger on the first unparsed tool response. Switch to press_buttons immediately and keep moving. Do not wait for a repeat count before falling back. Break the Route22 (3,10)/(3,11) loop first.
+tool_calls is returning unparsed responses. Continue navigation with press_buttons, respecting map walls, and resume tool_calls only after several steps of verified movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Fallback handler for when tool_calls produce no effect. Trigger after the first unparsed or repr-leaking response, not after many repeats. Action: send press_buttons with a single button press. Verify the result by checking Coords or the screen state in get_game_state. Stay on press_buttons until the agent has made progress for at least 5 consecutive actions. Do not return control to tool_calls-based planning while coords are unchanged. Keep each press_buttons call short (one button) so each result is clearly visible. If the same tile persists after 4 presses in different directions, call get_map_data and choose a different route rather than repeating the same move.
+Fallback for tool_calls failure. When tool_calls outputs are unparsed (raw object repr) or produce no state change, switch to press_buttons for the next 5 steps minimum. Use the goal stated in the orchestrator's objective to choose direction. Before choosing a direction, check the map grid for a wall in that direction. If the map says a wall or ledge blocks the path, do not press into it; choose the nearest open tile toward the goal instead. Resume tool_calls only after 3 consecutive steps of confirmed coordinate change.

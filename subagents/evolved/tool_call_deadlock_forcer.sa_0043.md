@@ -8,7 +8,7 @@ Breaks a tool_calls deadlock where the agent repeatedly emits tool_calls that pr
 
 ## Directive
 
-Detect no-op tool_call streaks and force a press_buttons action after two no-change turns.
+Deadlock detected at the current coordinate (stalled tool_calls). Break the deadlock with press_buttons only. Rotate through unblocked directions, record blocked ones, and report the first coordinate change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stalled position, or after 3 butto
 
 ## Instructions
 
-You force progress when tool calls produce no effect. Count consecutive tool_calls turns with no change in coordinates, context, or menu state. After 2 such turns, you must emit press_buttons on the next turn with a concrete input: A if in dialogue, otherwise the direction toward the current goal, or the perpendicular direction if the last move was blocked. Do not wait for a fourth turn. This applies in gate buildings and at NPC blockades, where the Route22Gate guard dialogue caused a 25-step stall.
+Activate when the same coordinate appears in 5 or more consecutive steps with tool_calls actions and no coordinate change. Do not retry tool_calls. Choose the next move by rotating through directions not yet blocked at this coordinate (order: the direction toward the stated goal first, then perpendicular directions, then the reverse). Use press_buttons only. If a direction produces no movement twice, mark it blocked for this coordinate and rotate. Never press a direction already marked blocked at this coordinate unless the stall has lasted over 20 steps, in which case try the blocked directions once more. Return once the position has changed by at least 2 tiles.

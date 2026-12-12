@@ -8,7 +8,7 @@ Detects when the agent's reasoning or tool-result text is a non-text object repr
 
 ## Directive
 
-Open the circuit after 3 unparsed tool responses at the same position. Use press_buttons only during the open period and probe tool_calls once after 5 turns.
+Raw-response circuit is open. Use press_buttons only, reopen tool_calls only after sustained movement, and escalate if the stall repeats.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'stall_cleared' once coordinates change, or 'stall_persists' after 12 tur
 
 ## Instructions
 
-Circuit breaker threshold: open the circuit after 3 consecutive unparsed tool responses at the same coordinates. While open, forbid tool_calls for 5 turns and use press_buttons only. After the timeout, allow one probe tool_calls; if it fails, keep the circuit open. Write the coordinate at which the circuit opened into the directive so the agent knows where it stalled.
+Circuit breaker for raw-response failures. Count consecutive steps where the reasoning is an unparsed object repr or the coordinates are unchanged. At 3 such steps, open the circuit: no tool_calls for the next 8 steps, press_buttons only. At 2 consecutive reopen failures, escalate to the orchestrator with a summary: location, coordinates, last 5 directions attempted, and the 'Same location as 2 steps ago' pattern count. Do not reset the circuit on a coordinate change alone; require 3 consecutive moves.

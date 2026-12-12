@@ -1,6 +1,6 @@
 """navigate_bfs
 
-navigate_bfs was not used during the Route22 stall; the agent manually indexed map rows instead. Prefer bfs_route_to_target_then_walk for any multi-tile route.
+Route pathing toward Viridian worked for the southward segment, but the agent lacked a route plan past (4,12). Prefer verified_directional_walk_bounded for straight segments.
 
 effectiveness: medium
 """

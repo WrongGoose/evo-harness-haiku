@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The model response is leaking a raw adapter repr. Restore a real button press each turn, advance any open dialogue, and return to the orchestrator after 5 consecutive leaked turns.
+The last tool_calls output was a raw object repr with no movement. Abandon tool_calls for this segment. Use press_buttons with one direction per step, avoid any direction already blocked at the current coordinate, and confirm movement from the returned coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You handle the case where the model response text is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') instead of real reasoning or an action. Do not try to interpret that string. On each turn: (1) Check whether the previous 2 or more steps show no coordinate change, no context change, and a repr-leak reasoning field. (2) If dialogue context is present, emit press_buttons with 'A' to advance text, and alternate with 'B' every third press to escape menus. (3) If the overworld context is present, emit one press_buttons move toward the current planned goal, using a direction that was not just blocked. (4) Never emit repeated bare tool_calls with no press_buttons. Every turn should include a concrete button press so the game state changes. (5) After 5 consecutive repr-leak turns, return control to the orchestrator with a note that the response adapter is failing, so a human or harness fix can be applied.
+Trigger: any step whose reasoning text contains 'ResponseAdapter object at' or any other raw Python object repr, OR a tool_calls action that produced no coordinate change. Immediately treat the tool_calls result as failed. Do NOT issue another tool_calls action on the next step. Issue a press_buttons action with a single concrete direction that differs from the last failed direction. If the coordinates are unchanged after 2 consecutive failed tool_calls, escalate to press_buttons-only mode for at least 10 steps. Log the (location, coords, attempted direction) so the orchestrator can see repeated walls. Return control to the orchestrator once coordinates have changed for 3 consecutive press_buttons steps.

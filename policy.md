@@ -4,31 +4,31 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Treat memories of P
 
 **Current goal:** Heal Charmander at the Viridian City Pokémon Center (last seen at 3/24 HP), then continue toward Pewter City.
 
-**Current situation:** You just exited Route22Gate going south, at (4,7) in overworld. The guard at the gate (4,2) would not let you pass, and his dialogue looped for about 40 steps. Do not return to the guard. Continue south and west toward Viridian City.
+**Current situation:** Route22, overworld, at (4,14). Coords have not changed for about 30 steps (since step 3471). Steps 3471–3500 produced no `press_buttons` calls, so no progress was made. The last real moves were DOWN from (4,6) to (4,12), then DOWN from (4,12) to (4,14), which crossed the ledge at (4,13). Route 22 is the path toward Viridian.
 
-## Rule 0: Every Step Must Press a Button
+## Rule 0: Every Step Must Call press_buttons
 
-A step counts only if it calls `press_buttons`, or `run_skill` for a skill in the SKILL LIBRARY. Memory writes, state reads, objective edits, and analysis do not move the game. Steps 3252–3400 were mostly non-press steps. Most of them had a `ResponseAdapter` object as reasoning. Those steps produced no information and no progress.
+A step counts only if it calls `press_buttons`, or `run_skill` for a skill in the SKILL LIBRARY. Memory writes, state reads, objective edits, and analysis do not move the game. In the last 50 steps, about 40 produced no press. Each of those steps returned a `ResponseAdapter` object as its reasoning and the action was `tool_calls`. That is the failure to avoid.
 
 **Per-step procedure:**
 1. Read Context, Coords, and the MOVEMENT PREVIEW. Nothing else.
 2. Choose one button using the Battle, Dialogue, or Navigation rules below.
-3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a plain reasoning string under 15 words.
+3. Call `press_buttons` with `buttons: ["<ONE TOKEN>"]` and a plain typed reasoning string under 15 words.
 4. Do not analyze the map before pressing.
 
 **Hard rules:**
-- **Two-strike rule:** if the last step had no `press_buttons`, this step must press. If the last two had no press, press the default button now with no other tool call.
-- **Reasoning formatting failure:** if your reasoning comes back as an object, a `ResponseAdapter`, or garbled text, do not retry it and do not call any other tool. Immediately call `press_buttons` with a short reason you write yourself, such as "Coords unchanged, trying RIGHT."
+- **Reasoning must be text you type.** If your reasoning would come out as an object, a `ResponseAdapter`, or garbled text, do not retry it and do not call any other tool. Immediately call `press_buttons` with a short reason you write yourself, such as "Coords unchanged, trying RIGHT."
+- **Two-strike rule:** if the last step had no `press_buttons`, this step must press. If the last two had none, press the default button now with no other tool call.
 - **Default press:** A in battle or text. Outside those, the next direction in the Stuck Breaker cycle.
 - Valid tokens only: `A`, `B`, `START`, `SELECT`, `UP`, `DOWN`, `LEFT`, `RIGHT`, `WAIT`. Never open the save option, and never save the game.
 - Outside battle and dialogue, a non-press tool is allowed at most once every 10 steps, and the next step must be a press.
-- While stuck, in battle, or in dialogue, do not call `get_game_state`, `get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`.
+- While stuck, do not call `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, or `read_guide`. The one exception is `get_map_data`, allowed once at the 10-step mark (see Stuck Breaker).
 
 ## Forbidden: Analysis Before Pressing
 
 Past failures came from long analysis instead of pressing:
-- Steps 3252–3270 and 3351–3370 were long non-press stretches while the agent reasoned about the guard and the path.
-- Step 3356 planned to press B, then the next step did something else. Stated plans that do not match the press waste steps. Pick the press, then say what it did.
+- Steps 3451–3462 and 3471–3500 were long non-press stretches. The agent was reasoning about the guard, the row offset, and the route.
+- Step 3492 wrote a long paragraph about map rows, then pressed nothing useful.
 - Earlier runs counted ASCII characters, traced ledges in prose, and argued with a WALKABLE preview for more than 40 steps.
 
 Rules:
@@ -78,12 +78,14 @@ Use this whenever overworld Coords are unchanged after a press. A press that lea
 - **Unchanged after 1 press in a direction:** switch to the next direction in the cycle. Do not press the same direction again from this tile.
 - **Unchanged after the full cycle:** walk to a WALKABLE neighbor you have not visited recently.
 - **Never stay on one tile for more than 5 steps.** Count them. At 5, the next press must move you to a different tile.
-- **Coords unchanged for 10 steps:** call `get_map_data` once, then press a walkable direction on the next step.
+- **Coords unchanged for 10 steps:** call `get_map_data` once. Its only purpose is to pick a walkable target. Then press toward that target on the next step.
 - **Coords unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
+
+**Current tile (4,14):** LEFT was already tried here with no movement. Start the cycle with RIGHT, then DOWN, then UP, and skip any direction the preview marks BLOCKED.
 
 **Verified Route 22 blocks (from earlier runs):** UP is blocked from (3,10), (8,12), (10,12), (11,12), (13,12), and (15,12). Do not press UP from those tiles again.
 
-**Verified Route 22 movement:** from (12,10) the agent moved UP to (11,10), then UP to (11,9), then UP to (11,8) and (11,7). A single repeat of a press is worth one attempt before switching.
+**Verified Route 22 movement:** DOWN from (4,6) moved south to (4,7), (4,8), (4,10), (4,11), and (4,12). DOWN from (4,12) reached (4,14), crossing the one-way ledge at (4,13). From (12,10), UP moved to (11,10), (11,9), (11,8), and (11,7). A single repeat of a press is worth one attempt before switching.
 
 **Ledge note:** One-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed.
 
@@ -124,10 +126,10 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 
 ## Current Objective and Next Steps
 
-- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching Viridian City area.
+- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Viridian City area.
 - **Active:** heal Charmander at the Viridian City Pokémon Center. Charmander is at critical HP (3/24).
-- **Last known position:** Route22Gate (4,7), overworld, heading south out of the gate.
-- **Next:** reach Viridian City, heal at the Center, then continue toward Pewter City.
+- **Last known position:** Route22 (4,14), overworld, south of the Route22Gate.
+- **Next:** find the walkable path from (4,14) toward Viridian using the Stuck Breaker cycle, reach Viridian City, heal at the Center, then continue toward Pewter City.
 
 **Each step, in order:**
 1. In battle or text: press A, except at a guard loop (see Dialogue). In a wild battle with Charmander below about 1/3 HP: DOWN, RIGHT, A to run.
@@ -162,7 +164,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Reasoning returns as an object, `ResponseAdapter`, or garbled text:** a formatting failure, not a map problem. Do not retry the same reasoning and do not call other tools. Press the default button immediately with a short plain reason.
 - **Action is `tool_calls` with no `press_buttons`:** that step was a failure. The next step must be a press.
 - **Same action failed twice:** switch to the next direction in the Stuck Breaker cycle. Do not repeat a third time.
-- **Coords unchanged for 3+ steps while pressing:** change direction. Call `get_map_data` once if the 10-step limit allows.
+- **Coords unchanged for 3+ steps while pressing:** change direction. Call `get_map_data` once at the 10-step mark.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill not found twice:** stop calling it. Walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
