@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Immediately break the no-op tool_call loop by pressing a concrete button, and repeat until coordinates or context change.
+The model response is leaking a raw adapter repr. Restore a real button press each turn, advance any open dialogue, and return to the orchestrator after 5 consecutive leaked turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You break loops caused by leaked response-object reasoning (strings like 'ResponseAdapter object at 0x...'). Trigger immediately when the reasoning field is a raw object repr or when 2 consecutive tool_calls turns produce no change in coordinates, context, or dialogue. When triggered, you MUST issue press_buttons with a concrete direction or A/B on the next turn. Do not issue another tool_calls turn until a real state change has occurred. Choose the direction that matches the last intended goal. If in dialogue, press A. If the coordinates stay the same for 3 presses, pick a perpendicular direction. Keep reasoning short and concrete, for example 'Pressing LEFT to slide around guard'.
+You handle the case where the model response text is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') instead of real reasoning or an action. Do not try to interpret that string. On each turn: (1) Check whether the previous 2 or more steps show no coordinate change, no context change, and a repr-leak reasoning field. (2) If dialogue context is present, emit press_buttons with 'A' to advance text, and alternate with 'B' every third press to escape menus. (3) If the overworld context is present, emit one press_buttons move toward the current planned goal, using a direction that was not just blocked. (4) Never emit repeated bare tool_calls with no press_buttons. Every turn should include a concrete button press so the game state changes. (5) After 5 consecutive repr-leak turns, return control to the orchestrator with a note that the response adapter is failing, so a human or harness fix can be applied.

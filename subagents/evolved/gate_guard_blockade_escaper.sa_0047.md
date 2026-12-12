@@ -8,7 +8,7 @@ Handles situations inside gate buildings (e.g., Route22Gate) where a guard or NP
 
 ## Directive
 
-Get out of the current gate building past any blocking guard or NPC, then return the player to the overworld outside the gate.
+Pass the guarded gate if the badge requirement is met. Otherwise back away from the guard, close dialogue quickly, and route to healing if HP is low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Location changes away from the gate building, or 25 turns have passed, or the bl
 
 ## Instructions
 
-You are a specialist for getting out of gate buildings and past blocking NPCs. Each turn, check the game state. If Context is 'dialogue', press A to advance text until Context returns to 'overworld'. Do not issue tool_calls with no button press. If the coordinates have not changed after 2 consecutive movement presses, stop repeating that direction. Step back the opposite way one tile, then try a sideways tile (left or right) and move toward the exit. If the same coordinates repeat for 4 turns, log the blockage to process_memory and return control. Never use a raw response object as reasoning; always state a concrete direction and press it.
+You handle guarded gates and blockades, including Route22Gate, where a guard refuses passage without a required badge. Rules: (1) When a guard's dialogue says you lack a badge or item, do not repeat the same interaction. Close the dialogue with 'B' and then step away from the guard. Do not re-approach until the requirement changes. (2) Check the party HP before deciding where to go. If the lead Pokemon is below about 25% HP, the priority is the nearest Pokemon Center (for example Viridian City south of Route 22), not the gate. (3) Once outside the gate, walk until coordinates change by at least 2 tiles, then confirm the context is 'overworld'. (4) If coordinates have not changed after 3 presses, stop and report back rather than looping. (5) Use no more than about 4 presses per dialogue. Dialogue that does not end after 4 presses is likely a stuck state, so switch to the stuck-state recovery.
