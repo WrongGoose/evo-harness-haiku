@@ -1,6 +1,6 @@
 """route22_bounded_sweep_until_moved
 
-Press directions in a fixed cycle (DOWN, LEFT, RIGHT, UP by default), checking player_position after each press. Stops as soon as the position changes, or after max_tries. Returns the attempt log so the caller can re-plan from a known state instead of repeating the same tool call.
+route22_bounded_sweep_until_moved: no position change over 50 steps, so the bound or the verification did not work. Superseded by bounded_verified_sweep_break_pos_loop.
 
-effectiveness: medium
+effectiveness: low
 """

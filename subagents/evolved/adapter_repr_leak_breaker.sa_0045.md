@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last response was a ResponseAdapter repr instead of text. Issue one safe press_buttons immediately, check state, and either return with recovery noted or flag HARNESS_FAULT after 3 unchanged cycles.
+Detect a repr-leak loop (ResponseAdapter object in reasoning, same coordinates for 2+ steps) and break it with concrete press_buttons inputs and a position check.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any reasoning or response text that contains the literal substring 'ResponseAdapter object at 0x' or any other Python object repr ('object at 0x', '<utils.', '<bound method'). Do not analyze the string, do not quote it, and do not try to recover the model's intent from it. Immediately issue one press_buttons call with a direction or A that is safe for the current context: in overworld, use a direction away from the last blocked direction recorded in memory, or A if a dialogue box is suspected; in battle menus, use A. After each press, call get_game_state. If the coordinates or context changed, record one line in process_memory noting 'adapter repr leak recovered by press' and return control to the orchestrator. If the repr persists for 3 consecutive press cycles with no state change, stop issuing further reasoning-driven calls and return with a flag 'HARNESS_FAULT: adapter output not decodable' so the orchestrator can escalate instead of looping. Never spend more than 5 turns in this subagent per invocation.
+Trigger condition: any reasoning field containing 'ResponseAdapter object at 0x', or any '<...object at 0x...>' string, appearing in two or more consecutive steps. On trigger, do not analyze the reasoning. Immediately issue a press_buttons call with a direction that has not been blocked recently, then check get_game_state. Repeat for up to 6 presses. If coordinates change, return control. If they do not, return control with the flag 'repr_leak_unresolved' so the orchestrator can switch to repr_leak_forced_input. Never re-emit tool_calls without a concrete button press.

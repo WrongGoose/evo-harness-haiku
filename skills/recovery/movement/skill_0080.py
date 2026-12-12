@@ -1,6 +1,6 @@
 """route22_blocked_up_verified_sweep
 
-Route22 blocked-up verified sweep. Relevant to the ledge at (6,13), which blocks upward movement from (6,14). Use the sideways sweep first.
+route22_blocked_up_verified_sweep: fixed UP-first ordering did not escape the [5,14] loop. Use directions ordered by sweep, not a fixed UP priority.
 
-effectiveness: medium
+effectiveness: low
 """

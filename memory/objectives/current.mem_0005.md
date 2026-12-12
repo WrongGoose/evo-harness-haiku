@@ -1,3 +1,3 @@
 # Stuck in Oak's Lab loop (steps 6-25)
 
-Resolved: Oak's Lab loop was broken; starter obtained (see mem_0014). Historical only.
+RESOLVED: Oak's Lab loop no longer active; starter obtained and agent has left Pallet Town. Kept for history only.
