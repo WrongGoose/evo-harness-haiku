@@ -8,7 +8,7 @@ Detects when the agent's reasoning or tool-result text is a non-text object repr
 
 ## Directive
 
-Hard-stop the tool_calls loop on repr-leak responses and fall back to direct button presses.
+Open the circuit after 3 unparsed tool responses at the same position. Use press_buttons only during the open period and probe tool_calls once after 5 turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'stall_cleared' once coordinates change, or 'stall_persists' after 12 tur
 
 ## Instructions
 
-Raw response circuit breaker: if the agent's reasoning text is a Python object repr (ResponseAdapter, object at 0x), treat it as a hard failure. Stop issuing tool_calls, switch to direct press_buttons, and log the failure once. Do not continue calling the same tool with the same arguments more than twice in a row.
+Circuit breaker threshold: open the circuit after 3 consecutive unparsed tool responses at the same coordinates. While open, forbid tool_calls for 5 turns and use press_buttons only. After the timeout, allow one probe tool_calls; if it fails, keep the circuit open. Write the coordinate at which the circuit opened into the directive so the agent knows where it stalled.

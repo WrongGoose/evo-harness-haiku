@@ -1,6 +1,6 @@
 """no_reasoning_tool_call_wasted_turn_guard
 
-If a turn returns a tool_call with no usable reasoning and the position is unchanged for 3 or more consecutive turns, immediately issue one concrete press from the verified sweep list instead of another analysis-only turn.
+Failed in this trajectory: about 25 tool_calls turns per tile at (11,9) with no movement. Should trigger a direct press_buttons on the intended direction after 1 unparsed response, not after many.
 
-effectiveness: high
+effectiveness: low
 """

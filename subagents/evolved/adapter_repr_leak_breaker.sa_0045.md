@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last response was an unparsed ResponseAdapter repr at a stuck tile. Issue a valid press_buttons now using a direction not recently blocked from this tile. Report the coordinate change and any dialogue state.
+Immediately switch from tool_calls to press_buttons whenever a tool response is a raw object repr. Keep moving toward the current objective.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Primary handler for the ResponseAdapter repr leak. Trigger immediately when any reasoning or output contains the literal text 'ResponseAdapter object at 0x' or any other '<...object at 0x...>' repr. Do not reason about the game state first. Your job is to force a valid action: (1) Call press_buttons with the single most useful button, chosen from the last known coordinates and map context. (2) Never repeat a direction that was reported as blocked (coordinates unchanged) in the last 3 steps from the same tile. Keep a short list of blocked directions per tile and rotate through the other three. (3) If the same tile is repeated for 3 consecutive attempts, press a non-directional button (A or B) to clear any hidden dialogue or menu state, then retry a different direction. (4) If HP is below 25% and a Pokemon Center is the goal, prefer routes that avoid ledges and wild encounters, and report the low-HP state to the orchestrator. (5) Return control after one successful coordinate change or after 6 forced presses, whichever comes first. Do not emit tool_calls that produce no state change.
+Trigger: activate immediately after the FIRST tool_calls response whose text contains 'ResponseAdapter object at' or any Python object repr. Do not wait for repeated occurrences. On trigger, stop issuing tool_calls for the rest of the current step sequence and switch to press_buttons for movement and interaction. Do not reason about the repr itself. Do not retry the same tool_calls request more than once. Check for a parsed response every 5 steps and resume normal tool use only after a parsed response is confirmed. Track the number of consecutive repr leaks; if it exceeds 3, call replan_objectives to refresh the plan.

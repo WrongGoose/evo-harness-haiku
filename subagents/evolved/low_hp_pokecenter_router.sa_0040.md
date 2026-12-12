@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-Heal first. At 3/24 HP on Route 22, route to the nearest Pokemon Center before exploring further.
+If the lead Pokemon is below 25% HP in the overworld, go straight to the nearest Pokemon Center and heal before any other objective. Currently: Charmander 3/24 HP, route to Viridian Pokemon Center via Route 22 gate at (8,5).
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-Priority rule: when HP is at or below 20% and the agent is outdoors, the next action must head toward the nearest Pokemon Center or use an in-battle/in-menu heal path before any further exploration. Do not spend more than 5 steps on route exploration while below 20% HP. Viridian City is the goal, so if the Pokemon Center is not on the planned path, route through the nearest known center first.
+Trigger on OVERWORLD state, not only in battle, whenever the party's lead Pokemon HP is below 25% of max (for example Charmander at 3/24). Route the character to the nearest known Pokemon Center immediately. Use press_buttons for movement if tool_calls are returning unparsed responses. Do not enter tall grass or initiate optional battles on the way. Confirm the healing result by checking HP after the Center visit.
