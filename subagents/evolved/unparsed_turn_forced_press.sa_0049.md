@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-An unparsed turn happened during overworld travel. Press the planned direction now. Treat loop warnings as false positives while coordinates keep changing.
+Stall detected (5+ turns with no input). Press a direction that has not just failed, avoiding any ledge direction that was blocked twice.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger on any unparsed turn during overworld travel. Do not wait for a second unparsed turn. Send a press in the planned direction. Ignore 'possible loop' warnings when coordinates have changed since the last check, since advancing position means the run is making progress. Only treat a warning as a true loop if coordinates have stayed the same for three or more turns.
+Trigger when 5 or more consecutive turns produce no press_buttons action. Output press_buttons on the next turn, using the walkable direction (per the ASCII map) that is not blocked by a ledge or a previously failed UP/DOWN/LEFT/RIGHT from the current cell. Ledge rule: UP from below a ledge is blocked, so do not repeat UP after two failures at the same cell. Choose RIGHT, LEFT, or DOWN instead. Return to normal control once the position has changed.

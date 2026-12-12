@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Guard against idle tool_calls turns. Prefer a direct press_buttons on the intended direction over repeated empty tool_calls; verify position after each press.
+idle_tool_response_direct_press_guard was not effective against the repeated empty tool_call responses on Route22.
 
-effectiveness: medium
+effectiveness: low
 """

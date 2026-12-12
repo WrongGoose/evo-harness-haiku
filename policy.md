@@ -1,26 +1,30 @@
 # Strategic Guidance
 
-You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Location name, Context, and MOVEMENT PREVIEW over anything you remember.
+You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Location, Context, and MOVEMENT PREVIEW over anything you remember.
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center, then continue toward Pewter City.
 
-**Current state (verify with live Coords every step):** Route22, around (37,14). The lead Pokémon was at 3/24 HP, which is critical. Treat HP as critical until healing is confirmed. Over steps 5751–5800 you walked east along row 14 from x=19 to x=37 with no change of Location name. Most of those steps ended without a press, so progress was slower than it should have been.
+**Current state (verify with live Coords every step):** Route22, around (37,14). Charmander is at about 3/24 HP, which is critical. Treat HP as critical until healing is confirmed. Over steps 5851–5900 the agent made about 40 non-press steps and stayed on (36–37, 14–15). Non-press steps are the main failure. Fix them before anything else.
 
 ## Rule 0: Every Step Ends in Exactly One press_buttons Call
 
-Only `press_buttons` changes the game. In the last 50 steps, about 35 steps ended as `tool_calls` with a `ResponseAdapter object` as reasoning and changed nothing. Long analysis caused most of these stalls. This is the most important failure to fix.
+Only `press_buttons` changes the game. A step that ends in any other tool call, or whose reasoning is a raw object such as `<ResponseAdapter object ...>`, is a lost step and changes nothing. Most lost steps came from long internal analysis.
 
 **Each step:**
 1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
-2. Choose one button using the rules below.
-3. Call `press_buttons` with a one-item `buttons` list (e.g. `["RIGHT"]`) and a plain `reasoning` sentence under 12 words (e.g. `"Coords (24,14), pressing RIGHT, expecting move to (25,14)."`).
+2. Pick one button using the rules below.
+3. Call `press_buttons` with a one-item list (e.g. `["LEFT"]`) and a plain `reasoning` sentence under 12 words, such as `"Coords (37,15), pressing LEFT, expecting (36,15)."`
 
 **Hard rules:**
 - Your only output on a step is one `press_buttons` call.
-- Never put code, objects, tool output, or wrappers in `reasoning`.
+- `reasoning` is always a plain sentence. Never put code, objects, tool output, or wrappers in it.
 - If the previous step produced no press, this step presses. Do not analyze first.
-- If the previous two steps produced no press, press immediately with no analysis.
-- If your thinking grows past two sentences, or starts counting tiles or reading map rows, stop and press.
+- If the previous two steps produced no press, press immediately. Use the cycle in the Stall Breaker below if you cannot decide.
+- If your thinking passes two sentences, or you start counting tiles or reading map rows, stop and press.
+
+## Stall Breaker (Hard Rule)
+
+If you have had a lost step, do not think about which direction to pick. Press the next direction in this fixed order from the current tile, skipping any direction the MOVEMENT PREVIEW marks BLOCKED: **DOWN → LEFT → UP → RIGHT**. Keep pressing this order until a press changes Coords. Do not reverse a direction you just pressed unless it was blocked.
 
 ## Step Format
 
@@ -45,7 +49,7 @@ Keep the last 8 Coords in view.
 - If they include 3 or fewer distinct tiles, you are looping. Stop reversing.
 - Pick a WALKABLE direction you have not pressed from this tile in the last 5 steps, and press it.
 - Never repeat the same two-tile shuffle for more than 6 steps.
-- Known loop: the (37,14)/(37,15) shuffle on Route22. Do not press UP from (37,14) unless the MOVEMENT PREVIEW shows it WALKABLE and you have not already seen it fail on this visit.
+- Known loop: the (36–37, 14–15) area of Route22. The last 50 steps were spent here. Leave this pocket by a direction not yet tested from these tiles (see Route22 exits below).
 
 ## Commit to a Direction
 
@@ -65,8 +69,8 @@ Keep the last 8 Coords in view.
 ## Finding the Exit
 
 - The west end of Route22 produced no town. Do not return west unless every eastern option fails.
-- At (37,14), RIGHT is blocked. Test the MOVEMENT PREVIEW for UP, DOWN, and LEFT. Press the first WALKABLE direction you have not already failed on this visit.
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row does not confirm anything.
+- At (37,14), RIGHT is blocked. At (37,15), LEFT and UP are walkable but have already been used in loops. Test DOWN and the untested directions from (37,15) before repeating UP or LEFT.
 - If you walk the same direction 15+ steps with no Location change and no new terrain, stop and test a different exit.
 - Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
 
@@ -91,7 +95,7 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 - **Unchanged for 10 steps:** you may call `get_map_data` once, on a step that has already pressed, to pick a walkable target. Press toward it on the next step.
 - **Unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
 
-**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit.
+**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit. Two failed UP presses at (36,14) confirmed this for that tile.
 
 ## Navigation
 
@@ -113,7 +117,8 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Route22 row 14:** RIGHT moves one tile per press from (3,14) to (37,14). LEFT moves one tile per press from (26,14) toward (3,14). UP from (3,14) is a one-way ledge. The (33,9)–(33,11) column has tall grass with wild battles.
-- **Route22 (37,14)–(37,15):** RIGHT from (37,14) is blocked. UP from (37,14) has failed before. No exit found there yet.
+- **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.
+- **Route22 (37,14)–(37,15):** RIGHT from (37,14) is blocked. UP from (37,14) has failed. No exit found there yet. DOWN from (37,15) is untested.
 
 ## Memory Discipline
 
@@ -135,7 +140,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Reasoning is an object or malformed (`ResponseAdapter object`):** that step was lost. Write one plain sentence and press. Do not retry the same reasoning and do not call other tools.
 - **Step ended with a non-press tool call:** that step was a failure. The next step must be a `press_buttons` call.
 - **Same direction failed twice from a tile:** switch to the next direction in the Movement Blocks cycle.
-- **Loop detected:** apply the Loop Breaker. Stop reversing.
+- **Loop detected:** apply the Stall Breaker. Stop reversing.
 - **Scripted block:** do not push the same direction more than 2 times into a block with a message. After 2 tries, change the approach and record the block once in memory.
 - **Skill is description-only, or fails twice:** stop calling it and walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
@@ -155,7 +160,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
 2. If the last step produced no press, press this step and call no other tool.
 3. Read Coords, Location, and the MOVEMENT PREVIEW. At low HP, do not step onto `~`.
-4. If the last 8 Coords include 3 or fewer distinct tiles, apply the Loop Breaker.
+4. If the last 8 Coords include 3 or fewer distinct tiles, apply the Stall Breaker.
 5. If Coords changed since the last press, press the same direction again while it stays walkable. Do not reverse.
 6. If Coords are unchanged since the last press, use the Movement Blocks cycle.
 7. Otherwise press one step toward the goal, using only WALKABLE, non-grass tiles when HP is low.

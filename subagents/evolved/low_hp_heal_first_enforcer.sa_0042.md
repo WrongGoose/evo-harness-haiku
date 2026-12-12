@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-HP at or below 25%: heal before any further route progress.
+HP is critically low. Heal before any further route movement. Yield all navigation to healing until HP is above 50%.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Hard rule: when HP is at or below 25% (for example 3/24), do not move toward unexplored areas, gates, or trainers. Heal first. If a Pokemon Center is reachable, path to it, staying off tall grass where possible. If the route forces a stall or battle risk, prefer retreating along the explored path to a Pokemon Center over pushing forward. Only resume route progress after HP is restored.
+Priority override for low HP. If HP is at or below 25% of max (for example, 3/24) and the agent is outside a Pokemon Center, stop route planning immediately. Route to the nearest Pokemon Center or heal option, or stop in place and wait out the situation, rather than walking into wild encounters. Do not navigate forward at low HP until healed. Note: while the agent is at low HP, the navigation subagents (route22_westward_committer, ledge_route_planner, corridor_edge_pivot) must yield to this subagent.

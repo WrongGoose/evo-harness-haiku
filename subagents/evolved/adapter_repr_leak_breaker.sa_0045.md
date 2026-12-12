@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last turn returned an unparsed response. Re-issue the planned move as one press_buttons call and state the coordinates in plain text.
+A repr leak was detected. Send a concrete press_buttons input now, without tool calls or reasoning. Pick a direction you have not just failed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger after a single unparsed response, not after a streak. When reasoning is a raw object repr (for example `<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>`), immediately re-issue the intended action as a single press_buttons call. Do not repeat tool_calls on unparsed turns. Before the next action, write one plain-text line with the current coordinates and the intended direction. The goal is to keep steps moving forward, not to diagnose the repr.
+Trigger: the previous turn's reasoning contains the literal substring 'ResponseAdapter object at' or any '<utils.' / '0x' repr text. On trigger, do NOT call any tool and do NOT write new analysis. Immediately emit press_buttons with one direction chosen from the most recent known-walkable neighbor, or with A if a dialogue or menu is possibly open. Repeat at most 3 times. If coordinates are unchanged after 3 presses, call get_game_state and then switch to a different direction. Never emit more than 2 consecutive turns of tool_calls without a press_buttons action while this trigger is active.
