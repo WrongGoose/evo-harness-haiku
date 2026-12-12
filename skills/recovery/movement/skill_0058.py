@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-no_reasoning_forced_press_fallback: failed to break a long stall where reasoning was unusable. Should be combined with a bounded direction sweep and a position check.
+Forced press fallback did not change position during the stall. Replace with code-verified sweeps that check player_position after each press.
 
 effectiveness: low
 """

@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle tool call guard. Repeated tool calls without position change were not caught for about 50 steps. Pair with verified_move_sweep_first_success so every press is checked.
+The idle-tool-call guard did not prevent the repeated no-reasoning tool calls at Route22 [5,14]. It needs a hard trigger, such as stall count over 8, that hands off to the code-based unstick.
 
-effectiveness: medium
+effectiveness: low
 """

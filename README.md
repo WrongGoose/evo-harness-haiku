@@ -7,7 +7,7 @@ Model: `claude-haiku-5-5`
 | | |
 |---|---|
 | `policy.md` | the policy the player is following now, as it last rewrote it |
-| `skills/` | code it wrote to do things in the game (98) |
+| `skills/` | code it wrote to do things in the game (100) |
 | `subagents/` | helpers it defined for itself (48) |
 | `memory/` | what it decided was worth remembering (62) |
 | `milestones.md` | how far it has got (6 reached) |

@@ -1,3 +1,3 @@
 # Route22 (5,14) unparsed tool_calls stall, steps 3751-3800+
 
-Route22 (5,14) unparsed tool_calls stall, steps 3751-3900+. Every turn returns ResponseAdapter repr (see mem_0060). Fix: emit a plain text action with a single direction or press_buttons call immediately, without long deliberation. Charmander is at 3/24 HP, so healing at Viridian Center is the priority.
+Route22 (5,14) unparsed tool_calls stall, steps 3751-4000+. Each turn returns a ResponseAdapter repr and no move, so the loop does not self-resolve. Immediate action: call press_buttons with a direction now, without further deliberation. Known route from (5,14): step to x=4 then go south toward Viridian (see mem_0061, mem_0058).

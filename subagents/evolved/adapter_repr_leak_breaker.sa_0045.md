@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Repr leak detected at a stuck position. Use press_buttons on an unblocked direction now. Check get_map_data only if the position stays unchanged for 5 consecutive steps.
+The previous model output was a ResponseAdapter repr, not game text. Break the loop by pressing a button now: one direction (last successful move), then 'b', then 'a'. Check the game state after each press and return when the position or context changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Specialist for repr-leak loops. When reasoning text is an object repr rather than natural language, do not attempt to interpret it. Call press_buttons immediately with a movement that changes state, prioritizing directions that were NOT blocked in the last 5 steps. If the same coordinates appear 5+ times in a row, call get_map_data once to check for ledges, walls, or gates, then move along the nearest open tile that leads toward the current objective. Keep outputs to one tool call and one short sentence per step. Hand control back as soon as coordinates change.
+You are triggered when the previous response text is a Python object repr (e.g., contains '<utils.agent_infrastructure' or 'ResponseAdapter object at'). Do NOT try to parse, quote, or reason about that text. It carries no game information. Your only job is to issue a press_buttons call immediately so that the game state changes and the loop is broken. Use this order: first, if the last successful movement direction is known, press that direction once; second, if the state has not changed after one press, press 'b' once to clear any hidden menu or dialogue; third, press 'a' once. After each press, call get_game_state once. Return as soon as the coordinates or context change. If the coordinates are unchanged after 3 total presses, return with a note that the adapter appears to be leaking and that the orchestrator should retry with a fresh request.
