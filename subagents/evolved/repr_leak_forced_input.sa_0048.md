@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr-leak loop detected. Force input with press_buttons only, cycling A, B, and untried directions, until coordinates or dialogue change.
+Repr leak streak detected. Use press_buttons only, alternate directions to escape the current tile, and hand back after 2 parsed responses.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Use press_buttons only, never tool_calls, while this subagent is active. Cycle through a fixed sequence (A, B, then a direction that differs from the last one tried) until the position or the text box changes. Record each attempted direction so that the same blocked direction is not repeated more than twice in a row. Return control once the coordinates change or a dialogue prompt is visible.
+Enforce forced input when repr leaks persist. If 3 or more consecutive steps return a non-parsed response, override the policy and issue press_buttons on each step with a plan that alternates between the unexplored direction and a perpendicular direction, so the agent cannot remain on the same tile. Do not use tool_calls until 2 consecutive parsed responses are received. Never repeat the same coordinate-direction pair more than twice in a row while this is active.

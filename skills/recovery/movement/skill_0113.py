@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-idle_tool_response_direct_press_guard failed to break the Route22 tool_call loop (steps 5351-5400). Replace with the position-verified sweep that stops on the first move.
+idle_tool_response_direct_press_guard did not fire during the Route22 idle loop at (35-37, 15). Use bounded_direction_sweep_until_moved_code instead.
 
 effectiveness: low
 """

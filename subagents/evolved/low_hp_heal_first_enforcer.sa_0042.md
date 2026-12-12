@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-Prioritize restoring HP above 50% before any further movement. Escape battles when HP is critical.
+HP is critically low (3 HP). Stop exploring, route to the nearest Pokemon Center to heal, and only resume the objective after HP is restored.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Trigger when HP is below 25% of max in any context, including immediately after a battle ends and during overworld walking. Do not walk, explore, or start new battles until HP is restored. In battle with HP below 25%, prefer RUN if it is available. When escape is not possible, use a healing item if one is in the bag. Otherwise head to the nearest Pokemon Center using get_map_data. Do not spend more than two turns navigating a battle cursor without pressing A.
+Trigger whenever the reported HP is at or below 25% of max, or the absolute HP is 5 or less, regardless of the current navigation objective. Priority order: (1) stop navigating, (2) if in battle use an item or escape, (3) route to the nearest Pokemon Center and heal before continuing any route. Do not attempt to explore unknown ledges or dead-ends while at low HP. Also ensure the orchestrator does not re-enter the same unexplored corridor until HP is restored.

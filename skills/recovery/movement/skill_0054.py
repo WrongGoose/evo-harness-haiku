@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not prevent a roughly 50-step tool_call loop on Route22 with no movement. Prefer bounded_unstick_sweep_verified_exit, which exits on the first verified move.
+no_idle_tool_call_guard failed to stop roughly 30 consecutive idle tool_calls steps. Replace with a hard rule: after two consecutive tool_calls steps with unchanged position, the next action must be press_buttons.
 
 effectiveness: low
 """
