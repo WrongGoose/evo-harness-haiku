@@ -8,7 +8,7 @@ Detects when a tool_calls result is an unrendered object (e.g. 'ResponseAdapter 
 
 ## Directive
 
-A tool response came back unparsed. Recover the game state with get_game_state, make one safe input to re-sync, and return to the orchestrator if the failure repeats.
+Recover from unparsed tool responses by re-anchoring on fresh game state and forcing a state-changing input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coords changed from the frozen position, or 6 turns elapsed with a failure repor
 
 ## Instructions
 
-Trigger immediately when a tool call's response is a raw object repr (e.g. 'ResponseAdapter object at 0x...') or otherwise unparsed, rather than game state or a text result. Do not retry the same tool call more than once. After one failed retry, switch to a different observation tool (get_game_state) and then issue a press_buttons action that is known to be safe for the current context (in battle: B or A on a known menu option; in overworld: a no-op such as a single A or B press). Record in the attempt ledger that the call format failed. If three consecutive adapter responses occur, return control to the orchestrator with a status of 'adapter_failure' instead of continuing.
+Activate immediately when any reasoning field contains a Python object repr (e.g. 'object at 0x') or when the same Location/Coords appear for 5+ consecutive steps. Do not attempt to read the previous response text. Call get_game_state to refresh ground truth, then issue exactly one press_buttons call with a direction that has not been used in the last 3 steps. Report whether state changed. Escalate to raw_response_circuit_breaker if no change after 5 such attempts. Keep responses under 3 sentences.
