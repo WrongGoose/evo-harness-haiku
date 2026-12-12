@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback. Strongly supported by steps 4951-5000, where direct press_buttons was the only action that changed position. Trigger after one empty response.
+no_output_direct_press_fallback: did not trigger early enough. Route22 trace showed about 10 consecutive unparsed tool_calls steps per stall before a press. Trigger after 1 to 2 empty responses, not more.
 
-effectiveness: high
+effectiveness: low
 """

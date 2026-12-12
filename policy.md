@@ -4,16 +4,16 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Reach the Viridian City Pokémon Center and heal. Then continue to Pewter City.
 
-**Current state (verify with live Coords):** Route 22, last seen at (26,14). Party HP was last recorded at 3/24, so treat HP as critical until a Pokémon Center confirms otherwise.
+**Current state (verify with live Coords):** Route 22, last seen at (32,14), moving RIGHT along row 14. Party HP was last recorded at 3/24. Treat HP as critical until a Pokémon Center confirms otherwise.
 
 ## Rule 0: Every Step Ends in One press_buttons Call
 
-Only `press_buttons` changes the game. Recent trajectories show that most steps (about 45 of the last 50 in the 5051–5100 window, and 14 consecutive steps at (26,14) in 5180–5200) ended in `tool_calls` with a `ResponseAdapter object` as reasoning. Those steps changed nothing.
+Only `press_buttons` changes the game. In the last 50 steps, about 40 steps ended in `tool_calls` with a `ResponseAdapter object` as reasoning, and those steps changed nothing. Runs of 10 to 15 such steps happened at (27,14) and (28,14). This is the largest failure in the recent trajectory.
 
 **Each step:**
 1. Read Coords, Context, and the MOVEMENT PREVIEW.
 2. Choose one button using the rules below.
-3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as one plain string under 12 words (e.g. `"Coords (26,14), pressing UP north."`).
+3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as one plain string under 12 words (e.g. `"Coords (32,14), pressing RIGHT east."`).
 
 **Reasoning must be a plain string.** Never put code, objects, tool results, or wrappers into it. If you feel the urge to call another tool, press instead.
 
@@ -34,7 +34,7 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis caused stalls at many windows (4276–4300, 4451–4500, 4851–4900, 5051–5100, 5180–5200). Do not:
+Long analysis caused stalls in many windows (4276–4300, 4451–4500, 4851–4900, 5051–5100, 5180–5200, 5261–5300). Do not:
 - Count tiles or trace full routes across the map.
 - Plan more than one step ahead.
 - Debate which route leads to Viridian when you have not tested it.
@@ -45,7 +45,7 @@ If you write more than two sentences, stop and press.
 
 ## Commit to a Direction
 
-- When a direction keeps changing Coords, repeat that direction every step. Row 14 on Route 22 advanced one tile per RIGHT press from (15,14) to (26,14) with no blocks. Keep pressing RIGHT while it works.
+- When a direction keeps changing Coords, repeat that direction every step while the MOVEMENT PREVIEW shows WALKABLE. Row 14 on Route 22 has advanced one tile per RIGHT press from (3,14) to (32,14) with only brief stalls.
 - **Never reverse a direction you just pressed unless the press was blocked or the MOVEMENT PREVIEW gives a reason.** Back-and-forth between two tiles is a loop, not progress.
 - Re-check the MOVEMENT PREVIEW only when a press leaves Coords unchanged.
 
@@ -89,17 +89,17 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 
 ## Route 22 (Partly Verified)
 
-- **Verified:** LEFT along row 14 moves one tile per press, from (26,14) toward (3,14).
-- **Verified:** RIGHT along row 14 advanced from (4,14) to (33,14) with no blocks in the recent run, including (15,14) → (26,14).
+- **Verified:** RIGHT along row 14 moves one tile per press, from (3,14) toward (32,14). Recent run: (4,14) through (32,14) with only brief stalls at (22,14), (27,14), and (28,14).
+- **Verified:** LEFT along row 14 moves one tile per press from (26,14) toward (3,14).
 - **Verified:** From (33,14), UP moved north to (33,9). Tiles (33,9)–(33,11) include tall grass, and wild battles occurred there.
 - **Verified:** DOWN from (33,9) moved south to (33,12).
-- **Observed:** UP from (3,14) is a ledge that cannot be walked up. UP from (2,14) and (2,15) was blocked or moved only one tile.
+- **Observed:** UP from (3,14) is a one-way ledge. UP from (2,14) and (2,15) was blocked or moved only one tile.
 - **Observed:** RIGHT and LEFT between (5,14) and (6,14) produced no progress. Do not oscillate there.
 - **Observed:** the guard at (4,2) blocks movement north.
 - **Unverified, do not plan around:** the "gate near (8,5)," the "row-17 route," the "exit at (4,7)," and the "x=33 gap."
-- **Open question:** at low HP, the only confirmed northward route crosses grass at x=33. Before committing, test any non-grass north exit encountered on the way, one press at a time.
+- **Open question:** whether Viridian is reached by continuing east, or by a north exit. At low HP, the only confirmed northward route crosses grass at x=33. Before committing, test any non-grass north exit encountered on the way, one press at a time.
 
-**Stuck at (26,14) (last stall):** RIGHT is no longer confirmed from this tile. Apply the Movement Blocks cycle now: press UP, then RIGHT, then DOWN, then LEFT, checking Coords after each press.
+**Next action at (32,14):** RIGHT to (33,14) is the last confirmed tile. From (33,14), test whether RIGHT is walkable. If it is blocked, check the MOVEMENT PREVIEW for UP (grass, x=33 route) and DOWN, and choose the non-grass option while HP is low.
 
 ## Scripted Blockers and Dialogue
 

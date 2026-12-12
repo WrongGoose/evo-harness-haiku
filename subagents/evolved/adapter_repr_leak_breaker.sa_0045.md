@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The previous turn produced an unparsed or repr-leaked response. Send press_buttons now in the last productive direction. Verify the coordinate change and return control once the position updates.
+On a repr-leak turn, send press_buttons in the current objective direction without any tool call. Resume tool calls only after two consecutive successful moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any single turn whose reasoning contains a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or whose action is tool_calls with no parsed result. Do NOT retry the same tool_call. Immediately issue press_buttons with the next direction toward the current objective. If the last successful move was in direction D, press D first. If there is no known direction, cycle RIGHT, DOWN, UP, LEFT. Return to the orchestrator after one successful position change or after 3 forced presses, whichever comes first. Never spend more than 2 consecutive turns on tool_calls without a position change.
+When a reasoning field contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at ...>', the previous response was lost. Do not reason about or reproduce the repr. Immediately emit a press_buttons action that continues the current objective's direction, and record only the coordinates. Do not emit tool_calls while the repr leak is active. Resume normal tool use only after two consecutive successful movements.

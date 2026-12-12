@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Stall detected at the current coordinates with repeated unparsed turns. Force press_buttons in the last productive direction now and resume planning only after the position changes.
+After an unparsed or no-movement turn, press a single walkable direction. If blocked for three turns, switch to a perpendicular direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Priority watchdog. If any position-stall pattern appears (same coordinates for 3 or more consecutive turns with unparsed or tool_calls actions), override the planned action and call press_buttons directly. Do not call get_game_state or process_memory during the stall, since those calls appear to contribute to the unparsed loop. Resume normal planning only after coordinates change. Log the stalled coordinate so blocked_direction_memory (sa_0034) can record it.
+Trigger after any unparsed tool_calls turn or any turn where coordinates are unchanged. Respond with press_buttons only. Use the direction last confirmed as walkable. If the position has been unchanged for three or more turns, change to a perpendicular direction, since the path ahead is likely blocked by an NPC, a ledge, or a wall. Do not return to the blocked direction until the coordinates change.
