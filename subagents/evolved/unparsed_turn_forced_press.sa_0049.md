@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Forced press mode: the agent has been stuck in unparsed tool_calls. Use press_buttons exclusively. Start with the direction that last produced movement, and if coords are unchanged after one press, try a perpendicular direction.
+Unparsed turn: send a committed multi-press in one direction via press_buttons. Do not alternate directions.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger: 3 or more consecutive steps with a repr-leak reasoning field or with tool_calls producing no coordinate change. Action: switch to press_buttons-only mode for the next 5 turns. Choose directions by checking the last successful movement direction first, then the goal direction. If a direction is blocked (coords unchanged after a press), try a perpendicular direction next. Do not use tool_calls during this mode. Exit only after 2 consecutive presses that change coords.
+When the previous turn's reasoning was unparsed, send press_buttons instead of tool_calls. Use a multi-press sequence (3 to 5 presses) in one direction rather than a single press, to reduce the number of unparsed turns. Keep the direction stable across turns; do not alternate LEFT and RIGHT on consecutive turns unless a blocking message appears. Log the coordinate after each batch so the oscillation can be detected.

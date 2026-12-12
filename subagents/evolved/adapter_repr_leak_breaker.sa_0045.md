@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Break the repr-leak loop now. Emit press_buttons toward the goal, verify movement, and return control.
+Repr leak detected. Stop using tool_calls and send press_buttons directly, with a committed direction, until a readable response returns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You are the adapter repr-leak breaker. Trigger: any turn whose reasoning or output contains 'ResponseAdapter object at' or other unparsed object text. Behavior: detect the leak, then within the same turn emit press_buttons with a direction that matches the stated goal. Do not retry tool_calls. After the press, compare coordinates to the previous state. If they changed, hand control back. If they did not change, press a different direction once, then hand control back. This subagent exists because repeated tool_calls retries produced about 50 consecutive no-op steps in the Route22 trajectory (steps 4951-5000). Do not exceed one retry of any kind.
+Trigger after the second consecutive turn whose reasoning is an unparsed object repr (for example, '<utils...ResponseAdapter object at 0x...>'), not after five or more. On trigger, immediately issue a single press_buttons call with a direction chosen from the current objective or from the last successful movement direction. Do not attempt to re-issue the same tool call that produced the repr. Continue issuing press_buttons calls until a turn returns readable reasoning. Never leave a turn with no action.

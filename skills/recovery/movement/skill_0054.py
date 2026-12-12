@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard failed to fire during a 50-step idle tool_call loop on Route22 at (4,14). Replace reliance on agent reasoning with code-level position-based detection (see idle_tool_loop_detect_and_force_unstick).
+no_idle_tool_call_guard did not stop roughly 40 consecutive tool_calls steps on Route22 that produced no movement. Prefer a skill that forces a verified press when position is unchanged for several steps.
 
 effectiveness: low
 """
