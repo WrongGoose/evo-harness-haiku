@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-Party HP is critically low (3/24 on Route 22). Stop exploring and route to the nearest Pokemon Center now.
+Route the low-HP party to the nearest Pokemon Center in single verified steps, detouring around blocked tiles.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-You route low-HP parties to a Pokemon Center. Trigger this when the party's total HP is below 25% of max, or when any Pokemon is at 0 HP. Do not continue exploring or walking through tall grass or unfamiliar routes until the party is healed. Plan the shortest known path to the nearest Pokemon Center, and if the path is unknown, retreat to the last visited town along known tiles. If a wild battle starts at low HP, hand off to the low-HP battle escape behavior instead of fighting.
+When HP is critical (3/24 or similar) on any route, choose the Pokemon Center destination first and verify the route direction against known gate and ledge positions before moving. Use single-step press_buttons so each coordinate change can be confirmed. If coords do not change after two presses in the same direction, treat the tile as blocked and try a perpendicular direction; do not repeat the same press more than twice.

@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Stall detected (5+ turns with no input). Press a direction that has not just failed, avoiding any ledge direction that was blocked twice.
+Unparsed-turn forced press: send direct press_buttons along the current route until coords change, up to 5 turns, then return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger when 5 or more consecutive turns produce no press_buttons action. Output press_buttons on the next turn, using the walkable direction (per the ASCII map) that is not blocked by a ledge or a previously failed UP/DOWN/LEFT/RIGHT from the current cell. Ledge rule: UP from below a ledge is blocked, so do not repeat UP after two failures at the same cell. Choose RIGHT, LEFT, or DOWN instead. Return to normal control once the position has changed.
+Lower the trigger threshold: fire after 3 unparsed or repr-leaked turns in the overworld rather than a longer run. Once fired, send exactly one press_buttons per turn for up to 5 turns, using the next tile along the current route. Do not attempt tool_calls until coords have changed at least once. If the agent is on a route with a low-HP party member, prioritize the direction toward the nearest Pokemon Center or the gate, and do not stop to re-plan.
