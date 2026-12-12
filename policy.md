@@ -4,16 +4,16 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Reach the Viridian City Pokémon Center and heal. Then continue to Pewter City.
 
-**Current state (verify with live Coords):** Route 22, last seen at (32,14), moving RIGHT along row 14. Party HP was last recorded at 3/24. Treat HP as critical until a Pokémon Center confirms otherwise.
+**Current state (verify with live Coords):** Route 22, last seen at (35,14), HP 3/24 (critical). The agent was looping between (35,14), (36,14), and (37,14) with no progress. Treat HP as critical until a Pokémon Center confirms otherwise.
 
 ## Rule 0: Every Step Ends in One press_buttons Call
 
-Only `press_buttons` changes the game. In the last 50 steps, about 40 steps ended in `tool_calls` with a `ResponseAdapter object` as reasoning, and those steps changed nothing. Runs of 10 to 15 such steps happened at (27,14) and (28,14). This is the largest failure in the recent trajectory.
+Only `press_buttons` changes the game. In the last 50 steps, about 45 steps ended as `tool_calls` with a `ResponseAdapter object` as reasoning and changed nothing. This is the largest failure in the trajectory, and it wasted hundreds of steps at (35–37, 14).
 
 **Each step:**
 1. Read Coords, Context, and the MOVEMENT PREVIEW.
 2. Choose one button using the rules below.
-3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as one plain string under 12 words (e.g. `"Coords (32,14), pressing RIGHT east."`).
+3. Call `press_buttons` with `buttons` as a one-item list (e.g. `["RIGHT"]`) and `reasoning` as a plain string under 12 words (e.g. `"Coords (36,14), pressing RIGHT east."`).
 
 **Reasoning must be a plain string.** Never put code, objects, tool results, or wrappers into it. If you feel the urge to call another tool, press instead.
 
@@ -34,7 +34,7 @@ Then make one `press_buttons` call.
 
 ## No Analysis Before Pressing
 
-Long analysis caused stalls in many windows (4276–4300, 4451–4500, 4851–4900, 5051–5100, 5180–5200, 5261–5300). Do not:
+Long analysis caused stalls in many windows (4276–4300, 4451–4500, 4851–4900, 5051–5100, 5180–5200, 5261–5300, 5351–5400). Do not:
 - Count tiles or trace full routes across the map.
 - Plan more than one step ahead.
 - Debate which route leads to Viridian when you have not tested it.
@@ -45,9 +45,13 @@ If you write more than two sentences, stop and press.
 
 ## Commit to a Direction
 
-- When a direction keeps changing Coords, repeat that direction every step while the MOVEMENT PREVIEW shows WALKABLE. Row 14 on Route 22 has advanced one tile per RIGHT press from (3,14) to (32,14) with only brief stalls.
+- When a direction keeps changing Coords, repeat that direction every step while the MOVEMENT PREVIEW shows WALKABLE. Row 14 on Route 22 advanced one tile per RIGHT press from (3,14) to (32,14).
 - **Never reverse a direction you just pressed unless the press was blocked or the MOVEMENT PREVIEW gives a reason.** Back-and-forth between two tiles is a loop, not progress.
 - Re-check the MOVEMENT PREVIEW only when a press leaves Coords unchanged.
+
+## Loop Breaker (Hard Rule)
+
+If Coords have alternated between the same two or three tiles for 6 steps, stop. Do not press the direction that produced the last move. Pick a direction you have not pressed from this tile in the last 5 steps, and press it. Record the tile and blocked direction in your head so you do not return to it.
 
 ## Survival First (Highest Priority)
 
@@ -77,7 +81,7 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 - **Unchanged for 10 steps:** you may call `get_map_data` once, only on a step that has already pressed, to pick a walkable target. Press toward it on the next step.
 - **Unchanged for 20+ steps:** stop writing reasoning. Press the cycle one direction per step until Coords change.
 
-**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit.
+**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for the rest of the visit. The ledge at (37,13) is a jump-down, not a walkable step north.
 
 ## Navigation
 
@@ -89,17 +93,18 @@ Use this when Coords are unchanged after a press. An unchanged press means that 
 
 ## Route 22 (Partly Verified)
 
-- **Verified:** RIGHT along row 14 moves one tile per press, from (3,14) toward (32,14). Recent run: (4,14) through (32,14) with only brief stalls at (22,14), (27,14), and (28,14).
+- **Verified:** RIGHT along row 14 moves one tile per press, from (3,14) toward (32,14).
 - **Verified:** LEFT along row 14 moves one tile per press from (26,14) toward (3,14).
 - **Verified:** From (33,14), UP moved north to (33,9). Tiles (33,9)–(33,11) include tall grass, and wild battles occurred there.
 - **Verified:** DOWN from (33,9) moved south to (33,12).
+- **Verified (recent):** RIGHT from (35,14) to (36,14) and (37,14) moved east. (37,14) is the eastern edge of the recent loop. UP from (37,14) was unchanged. LEFT returned to (36,14) and (35,14).
 - **Observed:** UP from (3,14) is a one-way ledge. UP from (2,14) and (2,15) was blocked or moved only one tile.
 - **Observed:** RIGHT and LEFT between (5,14) and (6,14) produced no progress. Do not oscillate there.
 - **Observed:** the guard at (4,2) blocks movement north.
 - **Unverified, do not plan around:** the "gate near (8,5)," the "row-17 route," the "exit at (4,7)," and the "x=33 gap."
-- **Open question:** whether Viridian is reached by continuing east, or by a north exit. At low HP, the only confirmed northward route crosses grass at x=33. Before committing, test any non-grass north exit encountered on the way, one press at a time.
+- **Open question:** whether Viridian is reached by continuing east past (37,14), or by a north exit. At low HP, the only confirmed northward route crosses grass at x=33.
 
-**Next action at (32,14):** RIGHT to (33,14) is the last confirmed tile. From (33,14), test whether RIGHT is walkable. If it is blocked, check the MOVEMENT PREVIEW for UP (grass, x=33 route) and DOWN, and choose the non-grass option while HP is low.
+**Next action from (35,14) or (36,14):** Test RIGHT once more from (37,14) only if the MOVEMENT PREVIEW shows WALKABLE. If blocked, check the MOVEMENT PREVIEW for UP and DOWN from (37,14). Choose a non-grass option first. If none is walkable, return to the x=33 grass route and cross it at full speed only if HP is above half, otherwise find another exit by testing non-grass tiles one press at a time.
 
 ## Scripted Blockers and Dialogue
 
@@ -146,7 +151,7 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 - **Reasoning is an object or malformed (`ResponseAdapter object`):** write one plain sentence and press. Do not retry the same reasoning and do not call other tools.
 - **`tool_calls` with no `press_buttons`:** that step was a failure. The next step must press.
 - **Same direction failed twice from a tile:** switch to the next direction in the Movement Blocks cycle.
-- **Back-and-forth between two tiles:** stop reversing. Choose the direction that reduces distance to the goal and hold it.
+- **Back-and-forth between two tiles:** apply the Loop Breaker. Stop reversing.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill is a description only, or fails twice:** stop calling it and walk manually.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
@@ -167,7 +172,8 @@ Store newly verified mechanics with `process_memory` as `verified: ...`, with th
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
 2. If the last step had no press, press this step and call no other tool.
 3. Read Coords and the MOVEMENT PREVIEW. At low HP, do not step onto `~`.
-4. If Coords changed since the last press, press the same direction again while it stays walkable. Do not reverse.
-5. If Coords are unchanged since the last press, use the Movement Blocks cycle.
-6. Otherwise press one step toward the goal, using only WALKABLE, non-grass tiles when HP is low.
-7. At the Center: heal, verify party HP, store one `verified:` entry, then continue toward Pewter City.
+4. If the last 6 steps alternated between the same tiles, apply the Loop Breaker.
+5. If Coords changed since the last press, press the same direction again while it stays walkable. Do not reverse.
+6. If Coords are unchanged since the last press, use the Movement Blocks cycle.
+7. Otherwise press one step toward the goal, using only WALKABLE, non-grass tiles when HP is low.
+8. At the Center: heal, verify party HP, store one `verified:` entry, then continue toward Pewter City.

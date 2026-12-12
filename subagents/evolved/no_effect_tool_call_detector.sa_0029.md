@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-When coordinates are unchanged for two consecutive turns, or a response is an unparsed repr, immediately send press_buttons in a different walkable direction. Do not send another tool_calls turn until movement resumes.
+Three or more no-effect tool_calls detected. Switch to press_buttons and check for a blocked direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detect no-op tool calls aggressively. If a tool_calls turn produces an unparsed or repr-style response, or if coordinates are unchanged after two consecutive turns, treat it as a no-effect turn. On the next turn, issue press_buttons with a single direction that is walkable per the last known map, never another tool_calls turn. If the same coordinates persist across three or more turns, escalate to a different direction or to an interaction press (A). Log the count of consecutive no-effect turns in the reasoning field so the orchestrator can see the streak.
+Count consecutive tool_calls that do not change coordinates, map, menu, or dialogue. Trigger at 3 consecutive no-effect calls, not at a longer streak. On trigger, switch to press_buttons for the next move and cap the number of tool_calls per turn to one. If the agent has been on the same tile for more than 6 turns, hand off to blocked_direction_memory (sa_0034) or stuck_cell_escape_prober (sa_0028).

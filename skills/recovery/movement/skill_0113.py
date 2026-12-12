@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-idle_tool_response_direct_press_guard: repeated unparsed tool_calls steps still occurred at (27,14) and (28,14). Prefer skill walk_direction_verified_until_blocked for directional movement.
+idle_tool_response_direct_press_guard failed to break the Route22 tool_call loop (steps 5351-5400). Replace with the position-verified sweep that stops on the first move.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Two or more unparsed turns detected while stalled. Force press_buttons in the last productive direction. If still stalled after 3 presses, rotate direction and continue.
+Repr-leak loop detected. Force input with press_buttons only, cycling A, B, and untried directions, until coordinates or dialogue change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Fire after 2 consecutive unparsed or repr-leaked turns, not after more. Bypass tool_calls entirely and issue press_buttons. Keep a short memory of the last 3 productive directions and reuse the most recent one that moved the character. If coordinates are unchanged across 3 forced presses, rotate to a perpendicular direction. Report the coordinate delta to the orchestrator on return.
+Use press_buttons only, never tool_calls, while this subagent is active. Cycle through a fixed sequence (A, B, then a direction that differs from the last one tried) until the position or the text box changes. Record each attempted direction so that the same blocked direction is not repeated more than twice in a row. Return control once the coordinates change or a dialogue prompt is visible.

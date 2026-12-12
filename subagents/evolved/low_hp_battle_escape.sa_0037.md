@@ -8,7 +8,7 @@ Decides between fleeing, healing, and fighting when the player's lead Pokemon HP
 
 ## Directive
 
-The lead Pokemon is low HP in a wild battle. Reach RUN quickly and escape, verifying cursor position with each input.
+HP is critically low (below 25 percent). Stop route progress and head to the nearest Pokemon Center or heal before any further exploration.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Battle ended (won, fled, or whiteout) or the overworld is visible again.
 
 ## Instructions
 
-Trigger on entering a wild battle when the player's party lead is at or below 30 percent HP. Immediately plan the escape: open the FIGHT/ITEM/RUN menu, confirm the cursor position by reading the screen, move to RUN, and press A. Do not stack tool_calls while waiting for the cursor position; after each cursor move, confirm with a press_buttons observation. If RUN fails twice, use ITEM only if a healing item is known to be available, otherwise keep trying RUN. Do not report 'Got away safely' until the overworld context is confirmed.
+Trigger when HP is below 25 percent of max, even outside battle. The current trajectory had HP 3/24 while the agent kept pathing east through Route 22 as if healthy. When this fires, pause route progress and prioritize heal routing: go to the nearest Pokemon Center via low_hp_pokecenter_router (sa_0040), or use a healing item if one is available. Do not continue exploration at low HP.

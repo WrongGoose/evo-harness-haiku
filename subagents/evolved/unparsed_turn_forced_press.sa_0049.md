@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-After an unparsed or no-movement turn, press a single walkable direction. If blocked for three turns, switch to a perpendicular direction.
+Unparsed turn detected. Issue one press_buttons and return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger after any unparsed tool_calls turn or any turn where coordinates are unchanged. Respond with press_buttons only. Use the direction last confirmed as walkable. If the position has been unchanged for three or more turns, change to a perpendicular direction, since the path ahead is likely blocked by an NPC, a ledge, or a wall. Do not return to the blocked direction until the coordinates change.
+Activate when the agent emits an unparsed or repr-only turn at least once. Issue a single press_buttons on the next turn, with no tool_calls, and then return to the orchestrator. Limit this subagent to one forced press per trigger so it does not take over normal navigation.

@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-On a repr-leak turn, send press_buttons in the current objective direction without any tool call. Resume tool calls only after two consecutive successful moves.
+A ResponseAdapter repr or 2+ no-effect tool_calls have been detected. Send one plain press_buttons immediately to break the pipeline, then resume with a normal written reasoning line.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-When a reasoning field contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at ...>', the previous response was lost. Do not reason about or reproduce the repr. Immediately emit a press_buttons action that continues the current objective's direction, and record only the coordinates. Do not emit tool_calls while the repr leak is active. Resume normal tool use only after two consecutive successful movements.
+Trigger immediately when the most recent 2 agent turns contain a raw Python object repr (pattern '<...object at 0x...>') in the reasoning field, or when 2 consecutive tool_calls produce no change in coordinates, map, or dialogue state. Do not wait for longer streaks. On trigger, stop issuing tool_calls and send a plain press_buttons with a single direction or 'A' to flush the input pipeline. Then resume normal play with a short, plain-text reasoning line that describes the current state. Never write object reprs into reasoning. If three presses in a row still show no change, escalate to tool_call_stall_breaker (sa_0021) and log the stall.
