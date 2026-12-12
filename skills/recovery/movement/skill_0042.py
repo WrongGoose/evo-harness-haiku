@@ -1,6 +1,6 @@
 """forced_press_on_garbled_response
 
-Did not fire during the 50-step Route22 stall. Garbled ResponseAdapter output was not converted into a press. Superseded by forced_direction_escape_verified_run.
+Forced press on garbled response did not fire during the Route22 idle loop (steps 1851-1900). Needs an explicit trigger on repeated identical coords, not only on garbled text.
 
 effectiveness: low
 """

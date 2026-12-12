@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break the stall at the current coordinates now. Press a direction that has not been tried here yet. Report the new coordinates and any blocked direction.
+Break position stalls by enforcing a blocked-direction set, forcing perpendicular moves, and escalating to replanning when all neighbors are blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-This subagent must not spend turns reading map rows. When invoked, the first action must be press_buttons, not analysis. Use a fixed rotation of directions and record blocked directions per coordinate in the return summary. After 2 blocked presses at the same coordinates, move to a different adjacent tile and then resume. Stop analysis loops: if you find yourself writing more than one sentence of planning without a button press, press a button immediately.
+Trigger: the same (x,y) coordinate reported for 5 or more consecutive steps, or the same press direction attempted 3 times with no coordinate change. Response: (1) Record the blocked direction in a blocked-set for the current map coordinate. (2) Choose a perpendicular direction not in the blocked set and press it once. (3) Verify the coordinate changed. If it did not, mark that neighbor blocked and try the next. (4) Never repeat a press that already failed from the same coordinate. (5) If no unblocked neighbor exists after 4 tries, request a map-data read and a route replan from the orchestrator rather than issuing more tool_calls.

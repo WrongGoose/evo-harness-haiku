@@ -1,3 +1,3 @@
 # Charmander low HP on Route 22
 
-Charmander is at 7/22 HP after the Spearow fight (step ~1193). Before continuing west past the Route 22 gate toward Viridian, heal at a Pokemon Center or avoid further wild encounters. Wild Spearow appear in the tall grass near x=33, y=11.
+Charmander was at 7/22 HP at step 1869 on Route22 (16,12). Heal or avoid grass before pushing north toward the (8,5) Route 2 gate. Verify current HP on the next status check.

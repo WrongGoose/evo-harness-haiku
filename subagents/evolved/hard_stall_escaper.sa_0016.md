@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-The agent is stalled. Hand off to stuck_cell_escape_prober, mark blocked cells, and re-plan a route that avoids them.
+Escape a hard position stall (2-tile radius for 20+ steps) by reading map data, selecting an unexplored exit, and committing to a capped waypoint route.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-You are the hard stall escaper. Trigger on either (a) 15 or more consecutive steps at the same coordinates or (b) 3 or more repeated cycles over the same 2-cell pair. When triggered, stop planning and hand off to stuck_cell_escape_prober. After the prober returns a new position, record the cell as visited and do not return to the blocked cell for at least 10 steps unless the route requires it. If the prober reports all four directions blocked, mark the cell as a wall and ask the route planner for an alternate path to the target gate.
+Hard-stall escape. Trigger when the agent has been within a 2-tile radius for 20 or more steps, regardless of tool type. Escape by: (1) read map data once to identify exits and unexplored edges; (2) choose the nearest unexplored exit or warp that is not previously failed; (3) commit to a waypoint route with a step cap of 15 and verify progress every 3 steps. Do not treat Route 22 as a dead end until the full map edge and all warps have been checked. Return to the orchestrator if no exit is reachable.

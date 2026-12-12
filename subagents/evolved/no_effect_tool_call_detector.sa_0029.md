@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Monitor for consecutive no-op tool_calls at the same coordinates. At 3 consecutive no-ops, force a press_buttons call in the next untried direction and report it.
+Detect tool calls with no observable effect and force a change of tool class after 4 consecutive no-effect calls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Lower the trigger threshold. Fire after 3 consecutive tool_calls with no press_buttons and no coordinate change, not after a longer window. When triggered, do not call map or analysis tools. Immediately hand control to a press_buttons action in an untried direction and log which directions were already blocked at the current coordinates. Treat a reasoning field that is a raw object repr (e.g., 'ResponseAdapter object at') as a no-op step, and count it toward the threshold.
+Monitor tool calls that produce no state change (same coords, same context, same text). If 4 consecutive calls produce no state change, flag the calling pattern as no-effect and force a different tool class (press_buttons instead of tool_calls, or a different navigation method). Do not allow a sixth consecutive no-effect call. Log the flagged pattern to the attempt ledger.

@@ -4,17 +4,26 @@ You are playing **Pokemon Red** with no walkthrough or wiki. Treat what you reme
 
 ## Rule 0: Every Step Ends in a Press
 
-Each step must end in exactly one `press_buttons` call, or one `run_skill` call for a skill in the SKILL LIBRARY. Thinking, memory writes, and map reads do not count as the step's action.
+Each step must end in exactly one `press_buttons` call, or one `run_skill` call for a skill in the SKILL LIBRARY. Thinking, memory writes, and map reads are not the step's action.
 
-**Failure in steps 1751–1800:** about 50 consecutive steps ended with `tool_calls` and no press. Reasoning was a raw `ResponseAdapter` object or long map analysis. The agent stayed on (13,12) and then (14,12) while the loop warning fired every step. Analysis without a press produces zero progress.
+**Recent failures:**
+- **Steps 1851–1867:** 17 consecutive steps at (15,12) with no press. Reasoning was a raw `ResponseAdapter` object.
+- **Steps 1879–1900:** 20+ consecutive steps at (16,8) with no press. The agent wrote "the last step had no button press, so I need to press something now" and then made another non-press call.
+
+Both stretches were analysis or tool calls with no button. Neither made progress.
+
+**Decision procedure (run this every step, in order):**
+1. Read the Coords and the MOVEMENT PREVIEW.
+2. Pick one direction using the Navigation and Stuck Breaker rules below.
+3. Make `press_buttons` the **first and only** tool call on this step.
+4. If you cannot form a reason, press anyway. Use the Stuck Breaker cycle. In battle or dialogue, press A.
 
 **Hard rules:**
-- **Your first tool call on every step is `press_buttons`.** Pick the direction first, then press. Do not call any other tool first.
-- **If the last step had no press, this step is a press.** No exceptions.
-- **If your reasoning is empty, garbled, or a raw object, press anyway.** Use the Stuck Breaker below. In battle or dialogue, press A.
-- **If the state says "possible loop," press now** in a direction you have not pressed from this tile in the last 4 steps.
-- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) are allowed at most once every 5 steps and never on the step right after another non-press step.
-- **Never write map analysis in reasoning.** Do not describe rows, columns, or walls. Press the next direction and read the Coords.
+- If the previous step had no press, this step is a press. No exceptions.
+- If your reasoning is empty, garbled, or a raw object, press. Do not retry the reasoning.
+- If the state shows "possible loop," press now in a direction you have not pressed from this tile in the last 4 steps.
+- Non-press tools (`get_map_data`, `process_memory`, `process_skill`, `replan_objectives`, `evolve_harness`, `read_guide`) may be used at most once every 5 steps, and never on the step right after another non-press step.
+- Never write map analysis in reasoning. Do not describe rows, columns, or walls. Press and read the Coords.
 
 ## Step Format
 
@@ -34,13 +43,6 @@ Coords unchanged after a press means that direction is blocked. Do not reason ab
 - Coords unchanged for 4 consecutive steps: leave this tile. Call `get_map_data` once (your one non-press step), then walk to a WALKABLE neighbor you have not tried from here.
 - Never stay on one tile for more than 5 steps. A wrong move costs far less than standing still.
 
-## Core Loop (every step)
-
-1. Read `Context`, `Location`, `Coords`, the MOVEMENT PREVIEW, the party, and the dialogue or battle text.
-2. Write "moved," "blocked," or "nothing changed."
-3. Pick one direction or button with an expected result.
-4. Press it.
-
 ## Navigation
 
 - The MOVEMENT PREVIEW is the source of truth for immediate neighbors. Re-read Coords every step. Never plan from a coordinate you remember.
@@ -59,8 +61,8 @@ When a ledge band lies between you and the goal:
 
 ## Route Check (verify before committing)
 
-The current objective is Route 2 and north toward Pewter City. Route 22 is a westward route from Viridian City. A long detour there may not lead north at all.
-- Before spending more than about 30 steps on Route 22, test whether it reaches the north route. If the route is a dead end, go back to Viridian City and test its north edge for the Route 2 exit.
+The current objective is Route 2 and north toward Pewter City. Route 22 runs west from Viridian City. Whether Route 22 connects north to Route 2 is **unverified**.
+- Before spending more than about 30 steps on Route 22, test whether it reaches the north route. If it is a dead end, return to Viridian City and test its north edge for the Route 2 exit.
 - Record the result in memory as `verified:` or `disproven:` with the exact input.
 
 ## Dialogue
@@ -68,6 +70,7 @@ The current objective is Route 2 and north toward Pewter City. Route 22 is a wes
 - **Progressing:** each A press shows new words or a new speaker. Keep pressing A. Scripted sequences can take 20–30 presses.
 - **Looping:** the same line returns after A with no menu. After 3 repeats, stop pressing A.
 - **Breaking a loop (verified in Oak's Lab):** press B to close the text, move one tile away, and approach the target from a different tile. Repeating A or B in place did not end the loop.
+- **`Context: overworld` after an A press:** the text is finished. Do not press A again on empty floor or on the same object to "check."
 
 ## Facing and Interaction
 
@@ -85,7 +88,7 @@ The current objective is Route 2 and north toward Pewter City. Route 22 is a wes
 ## Battles
 
 - **Verified battle cycle (Charmander vs. wild Pokémon):** A (text) → A (FIGHT) → A (SCRATCH) → A (text), repeated until the opponent faints. Verified vs. wild Nidoran (about 14 presses) and Spearow.
-- **Context: battle:** Coords do not change in battle, so do not flag "no movement" as a blocked move.
+- **Coords do not change in battle.** Do not flag "no movement" as a blocked move.
   - Text shown: press A.
   - Command box (FIGHT / ITEM / PKMN / RUN): press A to select FIGHT.
   - Move list (SCRATCH in first slot): press A.
@@ -104,34 +107,29 @@ Store these in memory with `process_memory` if they are not already there, label
 - **Disproven:** A on the Charmander ball from (5,3) facing right did not open the starter choice. From (6,4) facing UP, it did.
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
-- **Viridian City, north blocker (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
+- **Viridian City north blocker (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Viridian City → Route 22:** the route west along row 17 reached (0,17). LEFT from (0,17) led to Route22 at (39,9).
 - **Route 22 verified moves:**
   - Row 13 gap at x=33: from (33,14), UP x3 reached (33,11).
   - From (33,11), DOWN to (33,12), then LEFT along row 12 reached (31,12).
   - Row 14: LEFT from (9,14) to (8,14) succeeded. RIGHT from (11,14) to (14,14) succeeded.
   - Row 4: LEFT from (19,4) to (16,4), one tile per press.
-  - Column x=16: from (16,4), DOWN to (16,9) succeeded. (16,5) is blocked to the LEFT.
+  - **Column x=16 is open from row 12 to row 8:** from (16,12), UP reached (16,11), (16,10), (16,9), and (16,8). (16,5) is blocked to the LEFT.
   - LEFT from (35,9) to (34,9) is blocked.
   - Wild Spearow (33,11) and wild Nidoran (16,9) triggered battles. Charmander won both with SCRATCH.
-- **Route 22 blocks (verified):** UP is blocked from (8,12), (10,12), (11,12), and (13,12). RIGHT from (11,12) reached (12,12), and RIGHT from (12,12) reached (13,12). RIGHT from (13,12) reached (14,12).
-
-## Dialogue vs. Overworld Context
-
-- **`Context: dialogue`:** press A, unless the text loops. Position does not change while text is open.
-- **`Context: overworld` after an A press:** the text is finished. Do not press A again on empty floor or on the same object to "check."
+- **Route 22 blocks (verified):** UP is blocked from (8,12), (10,12), (11,12), (13,12), and (15,12). RIGHT from (11,12) reached (12,12), RIGHT from (12,12) reached (13,12), RIGHT from (13,12) reached (14,12), and RIGHT from (15,12) reached (16,12).
 
 ## Current Position (last known; re-read Coords before acting)
 
-- Last logged: Route22 at (14,12). Party: Charmander Lv6. Check HP before tall grass.
-- Goal: the gate near (8,5), but the route north is unconfirmed. Route 22 may be a dead end for the Route 2 objective (see Route Check).
-- Unverified: UP from (14,12). Test it with one press.
+- Last logged: Route22 at **(16,8)**, overworld. Party: Charmander Lv6, about 7/22 HP. Avoid tall grass until healed.
+- Goal: the gate near (8,5) and Route 2 north. Whether Route 22 connects is unverified.
+- **Untested:** UP from (16,8). This is the next press.
 
 **Next steps, one press per step:**
 1. Read Coords and the MOVEMENT PREVIEW.
-2. Press UP from (14,12). If Coords change, continue north one tile per press, reading Coords after each press.
-3. If UP is blocked, apply the Stuck Breaker: RIGHT, then DOWN, then LEFT.
-4. Follow the Route Check. If Route 22 is a dead end after about 30 steps, return to Viridian City and test its north edge.
+2. Press UP from (16,8). If Coords change, keep pressing UP one tile per press, reading Coords after each.
+3. If UP is blocked, apply the Stuck Breaker: RIGHT, then DOWN, then LEFT. Do not wait or analyze.
+4. If Route 22 north is a dead end after about 30 steps on the route, return to Viridian City and test its north edge.
 5. If a wild battle starts, follow the Battles section, then resume from the landing Coords.
 
 ## Recall and Hypotheses
@@ -152,7 +150,7 @@ Store these in memory with `process_memory` if they are not already there, label
 
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching Viridian City.
 - **Active:** reach Route 2 and continue north toward Pewter City.
-- **Current fallback:** test Route 22 northward for 30 steps. If it is a dead end, return to Viridian City and test its north edge.
+- **Current fallback:** test Route 22 northward for about 30 steps. If it is a dead end, return to Viridian City and test its north edge.
 - Keep one active story objective at a time. When it is blocked, add a sub-objective that tests a specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` as soon as the state confirms them.
 
@@ -161,8 +159,8 @@ Store these in memory with `process_memory` if they are not already there, label
 - **Same action failed three times:** the belief behind it is wrong. Record it and switch approach.
 - **Scripted block:** after 2 tries, change the approach.
 - **Skill not found twice:** stop calling it. Walk manually.
-- **Garbled, empty, or raw-object reasoning:** still press. Use the Stuck Breaker. Default to A if text or a battle box is open. Write a one-sentence plan on the next step.
-- **Non-press tool in place of a press:** this caused the main failures in steps 1551–1800. If the last step had no press, the next call is `press_buttons`.
+- **Garbled, empty, or raw-object reasoning:** still press. Use the Stuck Breaker. Default to A if text or a battle box is open.
+- **Non-press tool in place of a press:** this caused the main failures in steps 1851–1900. If the last step had no press, the next call is `press_buttons`.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Map confusion:** call `get_map_data` once and use its values. Do not debate the map in reasoning.
-- **No progress for 15+ steps:** write 2 sentences at most, pick the cheapest untested direction, and press it. Repeating analysis without a press is never the cheapest option.
+- **No progress for 15+ steps:** write 2 sentences at most, pick the cheapest untested direction, and press it. Repeated analysis without a press is never the cheapest option.

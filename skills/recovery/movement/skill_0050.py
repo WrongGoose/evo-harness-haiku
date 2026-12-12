@@ -1,6 +1,6 @@
 """route22_gate_stall_breaker
 
-route22_gate_stall_breaker did not break the loop. The agent stayed at (13,12) and (14,12) for about 50 steps. Replace the map-analysis step with an immediate forced press.
+Route22 gate stall breaker is relevant here, but the agent did not invoke it during the stall. Trigger it when stuck on Route22 for more than 5 same-coordinate steps.
 
-effectiveness: low
+effectiveness: medium
 """
