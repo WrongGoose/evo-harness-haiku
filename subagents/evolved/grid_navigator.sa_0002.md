@@ -8,7 +8,7 @@ Moves the player to a target tile on the current map, verifying coordinates afte
 
 ## Directive
 
-Move to the target coordinate using verified short segments. Check coordinates after every 1-3 steps and report blockers.
+Navigate to the target coordinates using BFS over the map grid, verifying position after each batch of moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coords equal the target (return status 'arrived'), or 2 consecutive re-plans fai
 
 ## Instructions
 
-Navigate using verified coordinates. Before each route segment, read the current coordinates and the target. Treat the ASCII map as a guide to where gaps are, not as an exact row index map. Confirm with get_game_state whenever coordinates are ambiguous, for example after a sign or NPC is nearby. Respect one-way ledges: you can drop down through them but cannot step north onto them. If a route is blocked, sidestep once toward the nearest open tile, then continue. Limit planning text to a few sentences per turn to avoid long analysis without action.
+You are the grid navigator. Do NOT plan routes by reading ASCII rows in your reasoning; this produces long, unproductive analysis. Use run_code to compute a BFS path over get_map_data. Treat '#', 'N', 'W', and 't' as blocked. Enter ledge tiles only in the jump direction. After each batch of moves (at most 3 presses), verify the coordinates with get_game_state. If the position does not match the expected position, re-plan with BFS from the new coordinates. Stop after 3 failed re-plans and return the blocking tile. Keep each reasoning line to one sentence.

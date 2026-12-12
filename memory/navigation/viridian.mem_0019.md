@@ -1,0 +1,3 @@
+# Viridian north exit blocked by NPCs at (17-19,9)
+
+From (19,10), UP into (19,9) works, but UP again from (19,9) gives 'You can't go through here!' then 'This is private property!' and no movement. A sleeping man at (18,9) and a girl at (17,9) stand nearby. Pressing A on the sleeping man at (18,10) produced no response. Repeated A and UP presses here did not change anything (about 15 steps wasted, 251-266). Unverified: the agent believes Route 2 is reached via the Route 22 gate at (8,5). Try that route before spending more turns on Viridian's north exit. Reached Route 22 via the west edge of Viridian at (0,17) (LEFT from there warps to Route 22 at (39,9)).

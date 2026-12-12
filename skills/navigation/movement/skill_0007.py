@@ -1,6 +1,6 @@
 """bfs_walk_to_tile
 
-BFS walk to tile. Should be the default for Route 1 and other ledge maps; the agent reasoned by hand instead and looped. Add a one-way ledge rule: ledges are passable only moving down.
+Canonical BFS walker. Agent attempted to duplicate it as navigate_bfs at step 268, and that registration never became runnable. Prefer this skill or grid_bfs_walk_with_guard over creating a new skill id with the same purpose.
 
 effectiveness: medium
 """

@@ -1,0 +1,3 @@
+# Stalled turns and skill lookup failures (Route 22, steps 268-300)
+
+After process_skill add, run_skill('navigate_bfs') returned 'Skill navigate_bfs not found' on 3 consecutive attempts. Do not retry the same skill id more than once. Walk manually with press_buttons, a few steps at a time, and check coordinates after each batch. From step 272 on, many turns returned no parseable action (ResponseAdapter object text in reasoning, no move executed). If a turn yields no action, immediately issue a simple press_buttons (e.g., a single direction) instead of re-deliberating. Long reasoning with no move is the failure mode to avoid.
