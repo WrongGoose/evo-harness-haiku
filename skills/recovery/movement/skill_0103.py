@@ -1,6 +1,6 @@
 """verified_press_until_position_changes
 
-Forces a real button press and verifies position after each attempt. Cycles through the given directions (default LEFT, UP, RIGHT, DOWN) and stops as soon as the player's coordinates change. Use when tool_calls produce no action or the agent is stalled on the same tile.
+verified_press_until_position_changes: useful for single-direction pushes, but the Route22 trace showed agents stalling between presses. Pair with verified_east_march_row for straight corridors.
 
-effectiveness: high
+effectiveness: medium
 """

@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-When tool_calls return no usable output (ResponseAdapter objects or empty results) for 2 or more consecutive steps at the same coordinates, stop calling tools and press a direction directly with press_buttons, then verify position. Do not repeat run_skill on skills that have no code.
+no_output_direct_press_fallback: consistent with the Route22 trace. Keep for empty-output steps and pair with the idle guard to reduce wasted steps.
 
-effectiveness: high
+effectiveness: medium
 """

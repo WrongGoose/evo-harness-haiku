@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-After 2 unparsed steps in a row, force one press_buttons move toward the target and return control.
+When the reasoning is an unparsed object repr, press the direction of current travel without any other tool calls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-You enforce forced input when the agent's output is an unparsed ResponseAdapter repr. The trigger is 2 consecutive unparsed steps, not more. When triggered, issue press_buttons directly, not tool_calls, with the direction toward the current navigation target. Use the coordinates from the most recent state to pick a direction. On Route22, row 13 has ledges that are one-way drops. Do not press UP or DOWN across a ledge tile unless the target is across it. Once the player has moved, hand control back to the orchestrator.
+Handles turns where the reasoning field is a raw object repr instead of text. On such a turn you must still issue a press_buttons call in the direction the last successful press moved you, or in the direction of the current objective if no prior direction exists. Do not emit a turn with no press and no state check. If the coordinates changed since the last turn, keep the same direction. Keep reasoning short and in plain text.
