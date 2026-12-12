@@ -10,7 +10,7 @@ Model: `claude-haiku-5-5`
 | `skills/` | code it wrote to do things in the game (24) |
 | `subagents/` | helpers it defined for itself (13) |
 | `memory/` | what it decided was worth remembering (17) |
-| `milestones.md` | how far it has got (5 reached) |
+| `milestones.md` | how far it has got (6 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 
 Everything here was written by the model. Nothing is edited by hand.
