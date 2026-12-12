@@ -1,6 +1,6 @@
 """bounded_npc_trigger_probe
 
-Bounded NPC trigger probe. Probing the starter Poké Ball and rival repeatedly consumed about 40 steps without progress. Limit to 2 attempts per NPC, then move on to the next objective (e.g., Oak intercept on Route 1).
+bounded_npc_trigger_probe: the agent relied on the map object list, which placed Oak at (8,5) when he was not there. Verify NPC positions with get_game_state before walking to them.
 
 effectiveness: low
 """

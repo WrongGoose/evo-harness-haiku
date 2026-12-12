@@ -1,6 +1,6 @@
 """stuck_detector_check
 
-Stuck detector. Flagged many 'possible loop' patterns during the Oak's Lab loop, but its warnings did not change the agent's plan. Pair it with a forced change of objective after N repeated flags.
+stuck_detector_check: the coordinate-unchanged warning fired many times during dialogue, which is a false positive. Skip the check when the context is dialogue.
 
 effectiveness: medium
 """

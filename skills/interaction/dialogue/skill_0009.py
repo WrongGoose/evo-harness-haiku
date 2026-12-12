@@ -1,6 +1,6 @@
 """clear_dialogue_before_move
 
-Before any movement, repeatedly press A until the game context is overworld (no open dialogue box), with a step cap. Returns the final location, position, and whether control was regained. Prevents directional presses from being silently swallowed by open text.
+clear_dialogue_before_move: correct in principle but was not applied consistently. Steps 79-125 issued moves inside dialogue. Run check_context_before_move first.
 
-effectiveness: high
+effectiveness: medium
 """

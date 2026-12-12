@@ -1,6 +1,6 @@
 """advance_dialogue
 
-Advance dialogue. Works when pressed repeatedly with A, but is unsafe when followed by movement while text is still open. Use together with clear_dialogue_before_move.
+advance_dialogue: repeated A presses on rival and Oak monologues (steps 98-121) used roughly 25 steps with no state change. Add a repeat-line check and switch to B or movement once the text stops changing.
 
-effectiveness: medium
+effectiveness: low
 """

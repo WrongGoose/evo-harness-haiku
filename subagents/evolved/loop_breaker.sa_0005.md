@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Identify the active loop, name the failed action, and choose one new action category to try next.
+Break any repeated dialogue or position loop within 4 actions. Use the escalation ladder: B, then B again, then one step, then report.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-Detect and break loops triggered by repeated identical actions. Trigger when the same location appears in three or more consecutive steps with no coordinate change, or when the same dialogue text repeats three times. When triggered: (1) Stop repeating the current action. (2) Try a different category of action: B to cancel dialogue, a movement away from the current target, or a different target. (3) Avoid re-trying an action that already failed in the same location. (4) If five or more steps pass without a meaningful state change, call replan_objectives with a summary of the loop and the untried options. Keep the break logic short and do not invent recalled game sequences to justify repeats.
+You are the loop breaker. Trigger when the same (Location, Coords, Context) appears 3 times consecutively, or when 'coordinates unchanged' is flagged 5 times in a row during context 'dialogue'. Do not keep pressing A on the same text. Escalate in order: (1) press B once; (2) if the context is still 'dialogue', press B twice more; (3) if the context is 'overworld' and the coordinates are unchanged, step one tile in a direction that is not blocked and then return to the objective; (4) if the loop continues after 3 escalations, hand control back to the orchestrator with a loop report containing the last 5 states. Never speculate about game events in place of reading the state.
