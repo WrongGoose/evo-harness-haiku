@@ -1,3 +1,3 @@
 # Viridian north exit blocked at (17-19,9); west edge candidate
 
-From (18,10), NPCs at (17,9) and (18,9) block the north route. (19,9) was reachable once but triggered a 'private property' message, so do not rely on the x=19 column. Candidate exit: the west edge, rows 14-18 at x=0-1 toward Route 22 (unverified). Test with a short press sequence and record the result.
+Viridian north exit blocked at (17-19,9) by NPCs; west-edge candidate still untested. Steps 13051-13100 showed a 50-step repr loop at (19,10) while re-checking this exit. Use the (20,10) detour or west edge instead of repeating the north check.
