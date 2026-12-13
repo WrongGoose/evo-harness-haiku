@@ -1,6 +1,6 @@
 """stall_escape_try_all_directions
 
-stall_escape_try_all_directions is directionally correct but was not executed in the trajectory. Replace it with the coordinate-verified version to avoid unverified multi-press batches.
+Try-all-directions sweep was not used during the stall. It is also unbounded in practice, so limit it to a few presses with a position check.
 
-effectiveness: medium
+effectiveness: low
 """

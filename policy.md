@@ -4,24 +4,25 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal it, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around (35,15). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, around (36,15). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must Send One Valid Press
 
-The game advances only when a call presses a button. In the last 50 steps, nearly every call failed because `reasoning` was an object (`ResponseAdapter`) instead of a string. No press happened on those steps. The Coords stayed at (34,15) and then (35,15) for about 50 steps. The terrain was not the cause.
+The game advances only when a call presses a button. In the last 100 steps (8751 to 8800), most calls returned a `ResponseAdapter` object in `reasoning` instead of a string. Those calls pressed nothing, so the game did not advance. The only successful press in that window was step 8791 (`RIGHT`, reasoning `"(35,15): RIGHT, moving east."`). Terrain was not the cause.
 
-**Standard movement call:**
+**Standard movement call (copy this shape):**
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="(35,15): RIGHT, moving east.")
+press_buttons(buttons=["RIGHT"], reasoning="(36,15): RIGHT, moving east.")
 ```
 
 **Hard rules:**
-- `reasoning` is always a literal string you type directly in the call. Keep it under 12 words. Never pass an object, list, tool result, previous response, or variable.
-- Write no prose before a movement or battle call. Phrases like "I'm checking," "let me," or "I'm weighing" come before the object-valued reasoning. Send the call first.
+- `reasoning` is a literal string you type fresh in this call. Keep it under 12 words. Never pass an object, a list, a tool result, a previous response, or a variable. Never reuse a prior step's reasoning text by reference.
+- Write no prose before a movement or battle call. Do not write "I'm checking," "let me," "I'm weighing," or any analysis first. Make the call first.
 - On movement and battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
 - Do not analyze the ASCII map on movement steps. Use Verified Mechanics and MOVEMENT PREVIEW.
-- **If a call fails or the reasoning comes back as an object, the next call is** `press_buttons(buttons=["DOWN"], reasoning="Retrying: moving south.")`. Do not repeat the failed call, and do not explain the failure.
+- **If a call fails or returns an object-valued reasoning, the next call must be:** `press_buttons(buttons=["DOWN"], reasoning="Retrying: moving south.")`. Do not repeat the failed call, and do not explain the failure in prose.
+- **If three consecutive steps produce no press, stop reasoning entirely.** Send a short press with a one-line string reasoning on every following step until one press registers.
 - **Pressing beats planning.** One tile moved is worth more than a perfect plan that is never sent.
 
 ## Stall Escape (Overrides the Movement Cycle)
@@ -43,11 +44,11 @@ On Route22 (east is the current target): **RIGHT → UP → DOWN → LEFT**. Els
 - If a press leaves Coords unchanged, that direction failed from this tile. Take the next direction in the cycle.
 - Walkable tiles are `.`, `~`, `D`, and `I`. Treat `#`, `N`, `W`, and `t` as blocked. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - **The observed result outranks the preview.** If the preview says WALKABLE and the press does not move you, believe the press.
-- `run_skill` only applies to a skill with executable code in the SKILL LIBRARY, and only when a plain press is stalled. Description-only skills are not navigation.
+- `run_skill` applies only to a skill with executable code in the SKILL LIBRARY, and only when a plain press is stalled. Description-only skills are not navigation.
 
 ## Failed-Direction Ledger and Counters
 
-Keep one short line per tile in memory, for example: `(35,15): RIGHT untested, LEFT ok.` Update it only when a result changes it.
+Keep one short line per tile in memory, for example: `(36,15): RIGHT untested, LEFT ok.` Update it only when a result changes it.
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Tile counter:** after 3 presses with no Coords change, change direction. After 5 presses on one tile, leave by any untested walkable direction.
@@ -92,7 +93,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15) and (35,15)→(36,15) in the last session.
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15) and (35,15)→(36,15).
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (36,14). Confirmed (32,14)→(33,14)→(34,14)→(35,14)→(36,14).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN leads to (37,15), which is walkable.
 - **Route22 UP failures (do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (26,14), (36,14), (37,14).
@@ -136,7 +137,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 ## Per-Step Checklist
 
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
-2. If the last step produced no press, press now with a literal-string reasoning. Make no other call first.
+2. If the last step produced no press, press now with a fresh literal-string reasoning. Make no other call first.
 3. Read Coords, Location, and MOVEMENT PREVIEW. At low HP, do not step onto `~`.
 4. Check the Failed-Direction Ledger for this tile. Skip any direction already failed twice here.
 5. If Coords were unchanged after 3 presses, or the last 8 Coords hold 3 or fewer distinct tiles, apply Stall Escape.

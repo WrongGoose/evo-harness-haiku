@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The current tile has produced repeated repr-leak or no-effect responses. Break the loop by issuing single press_buttons moves in untested directions, verifying each by coordinate change, and returning once the position changes.
+The reasoning field is returning as a Python object repr. Break the wedge now: use press_buttons with a plain-string reasoning, move off the current tile, and keep pressing until the position changes. Return to tool_calls only after two clean responses.
 
 ## Returns when
 
@@ -16,4 +16,15 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Purpose: break out when tool-call responses come back as unreadable repr strings (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or when the agent emits tool_calls that produce no state change. Procedure: (1) If the last 2 responses were repr leaks or tool_calls with unchanged coordinates, STOP issuing tool_calls. (2) Issue exactly one press_buttons call with a single direction chosen from the directions NOT yet tried from the current tile. (3) Read Location and Coords from the state block after the call, not from the reasoning text. (4) If coords changed, return control to the orchestrator. If unchanged, record that direction as blocked and try the next untested direction. Never index the ASCII map by eye to decide walkability; rely on the coordinate delta. Do not repeat a blocked direction from the same tile more than once.
+Purpose: detect and break a tool-call wedge where the reasoning or response field is serialized as a Python object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') instead of readable text.
+
+TRIGGER (act immediately, do not wait for a second occurrence): any step whose reasoning field contains 'ResponseAdapter object at' or any '<... object at 0x...>' string, OR any two consecutive steps with a 'possible loop' flag and no change in Coords.
+
+BEHAVIOR:
+1. Do NOT retry tool_calls with the same structure. Retrying has failed repeatedly (about 40 identical failures in the last trajectory).
+2. Call press_buttons directly. Use a plain-string reasoning field with one short sentence (e.g. 'Moving RIGHT to escape repr wedge').
+3. Choose the direction from the planned route, or from the last known passable direction. If HP is low (under 25%), prioritize routing to a Pokemon Center over exploring.
+4. After each press_buttons call, re-read the game state. If Coords changed, continue with press_buttons only, one or two presses per step, until the route is complete or a battle or menu starts.
+5. Return to normal tool_calls only after two consecutive clean tool_calls with plain-string reasoning return a normal response.
+
+NEVER: send a reasoning value that is not a plain string; spend more than 3 consecutive steps on tool_calls after the trigger; repeat the same failed call more than once.

@@ -1,6 +1,6 @@
 """garbled_reasoning_stall_trigger
 
-Did not break the 50-step garbled-reasoning loop at Route22 (9,14). Replace with bounded_code_unstick_sweep_no_reasoning.
+Did not trigger during the Route22 stall. Replace with the bounded direct-press skill and the no-op guard.
 
 effectiveness: low
 """

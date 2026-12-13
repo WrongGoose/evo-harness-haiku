@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback was not sufficient. Presses were issued without position verification or early exit, so the loop persisted.
+Direct-press fallback is the only path that produced movement in this trajectory (step 8791). Prioritize it when tool_calls return non-string reasoning.
 
-effectiveness: low
+effectiveness: medium
 """

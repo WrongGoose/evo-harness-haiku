@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not break a ~50-step loop at Route22 (34,15)/(35,15). It presses without verifying position change, so it should be replaced by skill_0187-style verified stall breaking (see new no_output_stall_breaker_preferred_dir_verified).
+Direct press is the working fallback, but it should be bounded by a max_tries and a position check, as in direct_press_until_position_changes_bounded.
 
-effectiveness: low
+effectiveness: medium
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
