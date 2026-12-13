@@ -4,24 +4,26 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around Coords (37,14)–(37,15). The last run of steps (about 10251–10300) produced no game movement. Charmander's HP was about 3 of 24. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, around Coords (18,14), moving LEFT along row 14. The last 50 steps (about 10351–10400) moved the agent from (29,14) to (18,14), but only on steps that sent `press_buttons`. Most other steps produced no game movement. Charmander's HP was about 3 of 24 at last check. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must Send a Real Press (highest priority)
 
-In the last 50 steps, every step ended with a non-press output, and the reasoning field held a Python object repr (`<...ResponseAdapter object...>`). Those steps did nothing in the game. Only `press_buttons` advances the game. The agent stayed on (37,14) for all 50 steps.
+In the last 50 steps, about 35 steps ended with no press. Their reasoning field held a Python object repr (`<...ResponseAdapter object...>`) and the agent's tool calls did nothing in the game. The steps that sent `press_buttons` with a plain sentence moved the character one tile at a time. **Only `press_buttons` advances the game.** Every non-press step is a lost step.
 
 **Every step:**
-1. Your only output is one `press_buttons` call. Make no other tool call first. Do not call `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, or `complete_direct_objective` before a press.
+1. Your only output is one `press_buttons` call. Make no other tool call first. Do not call `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, or `process_skill` before a press.
 2. `reasoning` is one new plain English sentence, under 10 words, written fresh for this step.
 3. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Moving left along row 14.")
+press_buttons(buttons=["LEFT"], reasoning="Moving left along row fourteen.")
 ```
 
-**Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure. Do not retry the failed call.
+**Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure. Do not retry the failed call. Do not write memory.
 
 **Lockout check:** If the last 3 steps had no press, stop reasoning. Send one `press_buttons` with the cheapest untested walkable direction.
+
+**Pattern warnings are not a reason to stop.** A "possible loop" warning on a row where Coords change is normal progress. Only a repeated Coords value across presses is a stall.
 
 **Multi-press:** On a row already verified as walkable (see Verified Mechanics), send up to 4 identical directions in one call. Check Coords after. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or near NPCs.
 
@@ -30,7 +32,7 @@ press_buttons(buttons=["LEFT"], reasoning="Moving left along row 14.")
 - Assume HP is critical until confirmed otherwise.
 - **Bag check (once):** if memory has no bag entry, press START, then ITEM, use a Potion or other healing item on Charmander if present, then close menus with B. Never save from the START menu. Open the bag at most twice in total.
 - Healing outranks exploration. If no healing item is confirmed, a Pokémon Center is the priority.
-- **Pokémon Center:** believed to be in Viridian City, east of Route22 (**unverified**). Do not call it verified until a Location change confirms it.
+- **Pokémon Center:** believed to be in Viridian City (**unverified**). The Route22 hypothesis is that Viridian lies east of Route22. Do not call it verified until a Location change confirms it.
 - **Do not enter tall grass (`~`) while Charmander is below half HP.** If the only route crosses grass, test non-grass routes first.
 - If Charmander faints, the game returns you to the last Pokémon Center. That is acceptable. Do not freeze to avoid it.
 - At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
@@ -52,14 +54,14 @@ press_buttons(buttons=["LEFT"], reasoning="Moving left along row 14.")
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, stop retesting failed directions and press an untested walkable direction.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
-- `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled.
+- `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
 
 ## Finding the Exit
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- **Route22 direction:** the hypothesis is that the way to Viridian (and healing) lies east. The east end near x=37 appears closed on rows 14 and 15. Do not keep pressing into it.
-- **Current escape plan from the (37,14)/(37,15) pocket:** press LEFT along row 15 or row 14 to a tile far from the east end, then test untested walkable directions on rows 13 and 16, one tile at a time. Record each result.
-- Choose one target per trip and keep to it. Do not reverse along the same row unless a Location change or a blocked tile forces it.
+- **Current run:** the agent is traveling west along Route22 row 14 (verified, one tile per LEFT press). Keep going LEFT on row 14 while Coords change. Stop at the first tile where LEFT is blocked or the row ends, then test UP and DOWN there.
+- **Unresolved question:** the east end near x=37 appeared closed on rows 14 and 15. The westward run does not by itself reach healing. Before going far west, record one target for this trip (for example, "find a north or south exit from Route22 between x=10 and x=20"). Keep to that target.
+- Do not reverse along the same row unless a Location change or a blocked tile forces it.
 - If you press the same direction 15+ times with no Location change and no new terrain, stop and test a different exit.
 - **Pewter City** is beyond Viridian, unverified. Record each exit result as `verified:` or `disproven:`.
 
@@ -73,7 +75,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Disproven:** A on the Charmander ball from (5,3) facing right did not open the starter choice. From (6,4) facing UP, it did.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). Re-verified at steps 10075–10100.
+- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT moves one tile per press from (29,14) to (18,14) (steps 10355–10400, all on press steps). Ledge tiles at (8,14), (13,14), (17,14) are jump-down only.
 - **Route22 row 15:** LEFT moves one tile per press from (37,15) to (9,15). RIGHT moves one tile per press from (2,15) to (9,15), and from (34,15) to (37,15).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice in earlier attempts. DOWN to (37,15) is walkable.
 - **Route22 (37,15):** UP to (37,14) worked once (step 10183). RIGHT is untested from here.

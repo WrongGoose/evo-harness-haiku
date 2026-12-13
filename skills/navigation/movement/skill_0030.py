@@ -1,8 +1,8 @@
 """navigate_bfs
 
-navigate_bfs was invoked via run_skill and failed with 'no executable code'. It is currently a behavioral description only. Use the executable version below, or walk manually with verified_step_walk_path. Assumes grid chars '#', 'L' (ledge), 'W' (water), and 'T' (tree) are blocked. Verify these against the map legend before relying on it.
+navigate_bfs. Heavy for simple straight-line walks on open rows. Use directed_walk_to_target_verified when no obstacles are expected.
 
-effectiveness: low
+effectiveness: medium
 """
 md = tools['get_map_data']()
 grid = md['grid']
