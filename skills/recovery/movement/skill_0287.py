@@ -1,6 +1,6 @@
 """unparsed_response_direct_move_verified
 
-unparsed_response_direct_move_verified: failed to produce movement during a sustained unparsed-output loop at ViridianCity (17,10).
+Direct move on unparsed response did not resolve the Viridian ledge stall (coords 24-26,10 over about 50 steps). Use only with position verification and a bounded step count.
 
 effectiveness: low
 """

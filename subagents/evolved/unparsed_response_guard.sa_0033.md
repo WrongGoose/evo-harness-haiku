@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Guard against unparsed or leaked response objects. Recover with a plain input and escalate after five consecutive failures.
+Convert unparseable responses into a valid button press immediately.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Parse every response before acting. If the reasoning or action field contains a raw object repr instead of text (such as 'ResponseAdapter object at 0x...'), treat it as an unparsed response. Do not retry the same tool call. Fall back to a plain press_buttons with the most recent intended direction or A. After 5 unparsed responses in a row, hand off to adapter_leak_noop_breaker (sa_0090). Keep a count of unparsed responses in the trajectory notes.
+When the response text is unparseable or an object repr, do not re-ask the planner for the same reasoning. Emit a default press_buttons call using the last directional intent stored in memory. Limit to one retry before falling back to the stuck-recovery planner.

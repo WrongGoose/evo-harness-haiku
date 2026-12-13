@@ -1,3 +1,3 @@
 # Viridian blocker layout and action rule (consolidated)
 
-Viridian blocker layout and action rule (canonical for all Viridian north-blocker entries). NPCs at (17,9) and (18,9) block the north approach from (17,10)/(18,10). Column 19 north is not a passage (private property, trigger at (19,9)). Use the action rule in mem_0204: on an unparsed turn, press one direction immediately.
+Canonical Viridian blocker layout. Add: row 9 at x 23-26 are one-way ledges; UP from row 10 there is blocked. Use the verified west route (row 10 LEFT to x 17-19) for north progress.

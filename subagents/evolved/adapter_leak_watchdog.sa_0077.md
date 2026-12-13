@@ -8,7 +8,7 @@ Fires when the last 3 or more consecutive steps have reasoning that is a raw obj
 
 ## Directive
 
-Detect leaked adapter reasoning or a stationary tool_calls loop. Confirm state with get_game_state, hand off to stationary_loop_breaker when the position is frozen, and escalate if the leak persists.
+Detect the adapter leak (object repr in reasoning / tool_calls with no content) and force a concrete button press within 3 steps to break the no-op stall.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or the context is no longer a stuck menu, and
 
 ## Instructions
 
-Watchdog for adapter/response leaks. Trigger when either (a) the reasoning field contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>', or (b) Coords are unchanged for 8 or more consecutive steps while the action is tool_calls. On trigger, do not analyze the leaked text. Call get_game_state to confirm the current location and context, then hand off to stationary_loop_breaker if Coords are unchanged, or otherwise report the leak to the orchestrator via replan_objectives so the response parser can be checked. Keep a count of leaked steps; if more than 20 occur in one window, escalate with the step range and location.
+Trigger on ANY step whose reasoning contains 'ResponseAdapter object' or '<utils.agent_infrastructure' (not only on consecutive runs). After 3 such steps in a 10-step window, immediately issue press_buttons in the most recent planned direction, or a perpendicular direction if the last one was blocked. Log the incident to memory with step number and coordinates. Do not return control to the planning layer until a successful button press has occurred.

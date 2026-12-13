@@ -8,7 +8,7 @@ Breaks loops where tool_calls responses leak as ResponseAdapter repr strings and
 
 ## Directive
 
-Detect response-adapter leakage or a zero-progress loop. Break it with plain button input, and escalate to blocked_npc_interactor when an NPC blocks movement.
+Break a 'same coordinate, no press' loop by forcing a committed press sequence instead of further analysis.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator when the player reaches the Pokemon Center entrance o
 
 ## Instructions
 
-Trigger when ANY of the following holds: (a) the reasoning field is a non-text object repr (for example, it contains 'ResponseAdapter object at'), or (b) three consecutive steps show the same coordinates and no context change. On trigger, stop issuing tool_calls and emit one plain press_buttons command chosen from the last successful action. If the coordinates are still unchanged after 3 plain presses, call blocked_npc_interactor if the context is overworld, or press A then B if the context is dialogue. Do not repeat the same failed tool call more than twice in a row. Log every trigger with the step number so the orchestrator can see how often the adapter leaks.
+Escalate when the same (x,y) repeats for 8+ consecutive steps with tool_calls-only turns. Stop all tile-probing. Issue press_buttons in a direction not yet tried from this coordinate; if all four have been tried, move 2 tiles along the most-recently-successful direction. Only one probe per tile per 20 steps is allowed.
