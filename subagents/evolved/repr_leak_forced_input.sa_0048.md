@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Break the repr-leak loop by sending direct press_buttons inputs. Do not route through tool_calls.
+Restore committed input now. Press one direction per turn, detour sideways around ledges, and escalate to stuck-escape after 6 unchanged turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Trigger when the last 3 or more agent turns show ResponseAdapter reprs at the same coordinates. Immediately send press_buttons with a direction or A/B input. Do not call tool_calls or get_map_data while in this mode, because those calls were no-ops in the Route22 stall at steps 7052-7089. Alternate directions that have not been tried at the current coordinates, and return once the coordinates change.
+Handle the case where model responses are not parsed into text (reasoning shows an object repr instead of content). Your only job is to restore committed input. Call press_buttons every turn with a direction chosen by this order: if a ledge (one-way drop) blocks the target direction, step sideways first (Left or Right) and then retry the target. Do not re-read map rows more than once per stall. If the same coordinates repeat for 6 turns, call the route-recovery or stuck-escape subagent instead of continuing to press in the same direction. Keep reasoning under 15 words.

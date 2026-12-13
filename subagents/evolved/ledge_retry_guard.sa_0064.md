@@ -8,7 +8,7 @@ Prevents repeated attempts at a direction that a previous step reported as block
 
 ## Directive
 
-The last press from this tile in the same direction failed. Choose a different direction and record the block.
+Hard stall detected on this tile. Sidestep 2 tiles away from the blocked column, then re-attempt the route north. Do not re-read the map more than once.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call with the new direction and the updated block
 
 ## Instructions
 
-Given a blocked or ledge tile, do not press that direction from the same tile again. Check get_map_data once. Pick the nearest open tile in a different direction, or step sideways one tile before retrying the goal direction. Write the blocked tile and direction to process_memory. Make at most one press_buttons call per invocation and return the chosen direction.
+Trigger when the agent has been on the same tile for 8 or more turns in the same map. Treat this as a hard stall. Do not re-examine the same ledge row a second time. Instead, pick a sideways step (Left or Right) and walk 2 tiles away from the blocked column, then try the target direction again. If a one-way ledge is directly above, a ledge can only be dropped down through, not climbed, so route around the ledge row through a column where the tile above is walkable. Report back to the orchestrator once position has changed.

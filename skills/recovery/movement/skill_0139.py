@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-critical_hp_heal_before_progress was ignored at 3/24 HP while the agent kept attempting the same blocked UP move. Should trigger a retreat toward the Pokemon Center rather than a route-progress attempt.
+Heal priority is correct at 3/24 HP, but the agent did not act on it. Pair it with a forced-move breaker so the heal route actually executes.
 
-effectiveness: low
+effectiveness: medium
 """
