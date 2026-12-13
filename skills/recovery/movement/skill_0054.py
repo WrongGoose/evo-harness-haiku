@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not stop a roughly 40-step run of tool_calls that produced no input on Route22. Prefer bounded_axis_walk_verified, which issues a press on every iteration and checks position after each one.
+No-idle-tool-call guard did not prevent about 40 consecutive tool_calls with no positional progress. Add a hard cap: after 6 same-tile steps, force a bounded verified escape.
 
-effectiveness: low
+effectiveness: medium
 """
