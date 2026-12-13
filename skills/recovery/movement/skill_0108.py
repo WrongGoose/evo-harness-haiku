@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-Run with run_skill for no-output fallbacks, but only if it presses buttons and verifies position each step.
+Did not break a 50-step stall at Route22 (16,14) where model output was unparsed. Use bounded_unstick_then_bfs_to_target instead when no output is produced.
 
-effectiveness: medium
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

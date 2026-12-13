@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not break the no-output loop in steps 7851-7900. Prefer skill_0151 or the new no_output_bounded_unstick_verified_inline.
+No-idle-tool-call guard did not trigger during a 50-step no-output stall. Needs a hard step counter and a forced code-side move.
 
 effectiveness: low
 """

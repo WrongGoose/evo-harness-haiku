@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Stuck at (9,14) on Route22 for 50 steps with Charmander at 3/24 HP. Restore HP first (bag potion or Pokemon Center), then break the stall by moving to a new tile.
+Coordinates have been identical for many consecutive turns. Switch to direct button presses, break the loop by moving in an untried direction, and return once the position changes. If HP is critically low, escalate to the low-HP retreat handler.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Trigger after 3 consecutive steps at the same coordinates, or immediately when reasoning is a raw object repr. On trigger, hand off to the low-HP override first: if any party Pokemon is at or below 25% HP, do not navigate toward a goal. Instead, check the bag for Potion or Super Potion, and if none are available, route to the nearest Pokemon Center using only confirmed walkable tiles. Only after HP is safe, resume navigation. Do not repeat a press that already failed from the same tile; record it and choose a different direction. Return when coordinates have changed by at least 2 tiles or HP has been restored above 50%.
+You watch for stalls where the same coordinates repeat across many consecutive turns. Trigger when the same (x,y) appears in 6 or more consecutive turns, or when loop-warning flags persist for 6 or more turns. Your job is to break the loop and avoid spending more turns on tool_calls that return no effect. Procedure: (1) Count the stall turns. Do not keep issuing tool_calls once the count reaches 6. (2) Switch to press_buttons only. Choose a direction that was not used in the last 3 turns and that the map marks walkable. (3) After each press, check whether coords changed. If they did not change after 2 presses, try the opposite direction, then a perpendicular one. (4) Once coords change, return control with a short note on which direction broke the stall. (5) If HP is below 25%, do not navigate far. Hand control to the low-HP retreat handler (sa_0063) or to the healing route logic before continuing toward the goal. Do not write long plans while stalled. Keep reasoning under two sentences.

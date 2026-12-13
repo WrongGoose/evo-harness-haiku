@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Decode the last response. If it is an adapter repr, emit a safe default input and report the decode failure. Return once the state changes or after 5 failures.
+The last action returned an unparsed response object, or the position has not changed for several turns. Recover by sending a single press_buttons input, verifying the state change, and returning control to the orchestrator once the game state is moving again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-Decode the most recent model response. If the text is an object repr, treat it as a decode failure, not as an intent. Do not paraphrase it or invent a plan from it. Emit a safe default input. If the state is overworld, use press_buttons with a single direction that moves toward the current goal or, if no goal is known, any unblocked direction. If the state is a battle or menu, press A. Then call get_game_state and log the result. Return to the orchestrator after one successful position change or after 5 failed decodes, whichever comes first, and report the decode failure count.
+You handle response-decoding failures. Trigger immediately when the most recent reasoning or response text contains a Python object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>' or any '<... object at 0x...>' string, or when a tool_calls turn produced no game-state change. Do not reason about the object. Its contents are not available to you. Recovery procedure: (1) Do NOT issue another tool_calls action this turn, since the last one already failed to parse. (2) Issue a single press_buttons action with one concrete button that is safe in the current context (in overworld, use a direction the grid marks as walkable; in dialogue or menus, use A or B). (3) Check the state: if coords or text changed, return control to the orchestrator and note that tool_calls responses are being dropped. If nothing changed, repeat step 2 with a different direction or button. Never repeat the same direction more than twice in a row without a state change. Stop after 5 attempts and return a failure report including the last coords and HP.
