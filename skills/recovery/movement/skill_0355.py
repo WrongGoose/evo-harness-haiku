@@ -1,6 +1,6 @@
 """unparsed_loop_direct_press_position_verified
 
-Breaks an unparsed-reasoning or tool-call stall by pressing directions directly, cycling through the list, and stopping as soon as the player's position changes. Bounded by max_tries. Use when reasoning output is garbled or repeated at the same coordinates.
+unparsed_loop_direct_press_position_verified. Did not break the ViridianCity 18,10 stall; the press was not executed in the trajectory. Replace with unparsed_loop_bounded_direction_escape_pos_verify.
 
-effectiveness: high
+effectiveness: low
 """

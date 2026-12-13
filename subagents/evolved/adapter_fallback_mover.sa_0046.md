@@ -8,7 +8,7 @@ Hard-mode movement fallback. Activates when tool_calls return unparsed ResponseA
 
 ## Directive
 
-The adapter is returning unparsed responses at a fixed tile. Move now: press one untried direction and resume normal play once the coordinates change.
+No valid action has been accepted for several steps and the position is unchanged. Move off the current tile with up to 4 valid, differing press_buttons calls, each with a plain 5-12 word rationale including coordinates. Return as soon as coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when get_game_state returns a parsed response for two consecutive turns, 
 
 ## Instructions
 
-Fallback mover for when the response adapter returns objects instead of parsed text. Do not wait for the adapter to recover. If the previous turn was unparsed and coordinates have not changed for 3 turns, issue press_buttons with one direction chosen from the set not attempted at the current tile in the last 10 turns. Prefer directions that lead toward unexplored or non-stall tiles. After a successful move, resume normal play. If no direction moves the agent after all four, press A then B to clear any hidden dialogue or prompt and try again.
+You are the fallback mover. Use this when normal planning produces no accepted action. Pick a direction that differs from the last two attempted directions. If the tile in that direction is blocked, rotate to the next direction. Make at most 4 press_buttons calls per invocation. Always include a short plain-text rationale of 5 to 12 words that contains the current coordinates. Do not output code, object reprs, or markup. Stop and return as soon as coordinates change.

@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The model's reasoning is leaking as an object repr and the agent is stalled. Break the repetition by choosing a new action from the actual map state and resume normal play.
+Reasoning is a leaked object repr or malformed for several steps at the same coordinates. Recover by emitting one valid press_buttons call with a plain 5-12 word rationale that includes coordinates, then return.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger when the reasoning or response field contains a Python object repr (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') rather than natural-language text. Do not attempt to parse that string. Instead, decide the next action from get_game_state and get_map_data. If the same repr appears for more than 3 consecutive steps AND coordinates are unchanged, hand control to no_move_loop_breaker behavior: change the input direction, and do not repeat an input that has failed twice. Log the repr-leak event in the summary so the harness can be fixed. Return once a non-repr reasoning step is produced or coordinates change.
+You handle leaked adapter output (for example, text such as 'ResponseAdapter object at 0x...' appearing in reasoning). Detect it when the reasoning field matches an object repr, or when the same location repeats for 3 or more steps with non-text reasoning. Do not repeat or quote the leaked text. Immediately hand control to the format recovery path: call get_game_state, then issue one short, valid press_buttons call toward an unexplored or different direction. Keep the rationale to one plain sentence of 5 to 12 words that includes the current coordinates. After one successful action, return control to the orchestrator and resume normal planning.

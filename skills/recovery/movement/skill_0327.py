@@ -1,6 +1,6 @@
 """unparsed_stall_bounded_escape_position_verified
 
-unparsed_stall_bounded_escape_position_verified: the bounded escape did not fire or did not succeed in the observed 50+ step stall.
+unparsed_stall_bounded_escape_position_verified. Did not produce movement during the ViridianCity 18,10 loop; the bounded count was not enforced across steps.
 
 effectiveness: low
 """
