@@ -8,7 +8,7 @@ Detects when the agent's reasoning is an unparsed adapter object and its positio
 
 ## Directive
 
-When tool responses are opaque or non-actionable, retry once, then fall back to direct press_buttons in the planned direction until the game state changes.
+The response adapter is returning unusable reasoning. Continue by pressing directions to change position, and do not stop to reason until movement succeeds.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change from the stall position (report new coordinates a
 
 ## Instructions
 
-Handle cases where the response adapter returns an opaque object (for example, a ResponseAdapter repr) with no actionable content. On the first such response, retry the same request once. On the second consecutive opaque response, stop issuing tool calls and fall back to press_buttons with the most recent planned direction (e.g., the UP/DOWN/LEFT/RIGHT stated in the last reasoning). Keep the fallback running until a real game-state change is observed. Never allow more than 2 opaque responses in a row without a physical input.
+Trigger: reasoning text is missing, empty, or is a raw object repr (e.g. '<...ResponseAdapter object at 0x...>') for 3 or more consecutive steps. Do not attempt to recover the lost reasoning. Instead, act: press the next direction from the fixed sequence Down, Left, Right, Up at the current position, and call get_game_state after each press. If the position changes, resume normal play. If the same coordinates persist after 4 presses, press A then B and repeat. Do not write analysis about NPCs, ledges, or routes while in this mode; that analysis has repeatedly consumed steps without producing movement. Record the number of leaked-reasoning steps so the orchestrator can detect the adapter fault.

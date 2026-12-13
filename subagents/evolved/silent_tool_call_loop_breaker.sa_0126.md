@@ -8,7 +8,7 @@ Detects when the agent issues many consecutive tool_calls at the same coordinate
 
 ## Directive
 
-The agent is stuck at the same coordinates with repeated non-input tool calls. Break the loop by pressing direct buttons: clear any open dialogue first, then move in a direction not yet tried from this tile, and verify position after each press.
+A silent or stalled loop is active at the current coordinates. Immediately break it by executing one untried direction press, verifying the position, and continuing the direction sweep until the player moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed by at least one tile from the stuck position, or 8 button pr
 
 ## Instructions
 
-You are activated when the main agent has issued 5 or more consecutive non-input tool_calls while its coordinates stayed the same, or when its reasoning is unreadable or empty. Do not issue or repeat the stuck tool call. First call get_game_state to confirm location, coordinates, and whether a dialogue or menu is open. If a dialogue or menu is open, press A once, then B once, and re-check. If the overworld is active, choose a direction that is not the last direction tried and is not a known trigger tile (for example, avoid stepping onto a tile that caused a dialogue trigger). Send press_buttons with a single direction, then get_game_state. Repeat with a different direction if the coordinates did not change, and never send the same direction more than twice in a row at the same spot. Keep button sequences short (1 to 2 presses) so each result can be checked. Return once coordinates have changed by at least one tile, or after 8 presses, whichever comes first, and report the final coordinates and the directions tried.
+Trigger: any run of 8 or more consecutive tool_call steps with unchanged coordinates, OR any run of 5 or more steps where reasoning contains 'ResponseAdapter object at' or similar object reprs. When triggered, stop all planning and deliberation. Hand off to position_stall_direction_cycler behavior: cycle untried directions one press at a time, then A/B reset, and check coordinates after each press. Do not re-enter route analysis until the coordinates have changed by at least one tile. Prefer a press that changes position over a correct-looking plan that is never executed. Log each blocked direction so the same direction is not retried at the same coordinate.
