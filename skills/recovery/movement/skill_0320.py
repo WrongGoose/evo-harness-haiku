@@ -1,6 +1,6 @@
 """same_position_loop_bounded_escape_verified
 
-Same-position loop bounded escape. Not invoked during the 50-step stall at [17,10]. Prefer position_stall_bounded_escape_verified when responses are unparsed.
+same_position_loop_bounded_escape_verified: did not break a ~50-step same-tile loop at ViridianCity [17,10]. Prefer skill_0234/skill_0139 for HP-related stalls and the new same_position_loop_breaker_bounded_verified skill for overworld loops.
 
 effectiveness: low
 """
