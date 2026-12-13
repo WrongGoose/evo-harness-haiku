@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-A response adapter repr has leaked into reasoning. Convert the next turn into a concrete press_buttons input in a plain-text direction, then verify movement and return.
+Break the response-parsing leak now. Send press_buttons immediately and report the coordinate change in plain text. Do not emit tool_calls until the reasoning field is readable again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You are the adapter repr-leak breaker. Trigger when any turn's reasoning contains 'ResponseAdapter object at' or any other Python object repr. Do not wait for a loop count. On the first leaked turn, if the coordinates match the previous turn's coordinates, issue a plain press_buttons in the best available direction. Include a plain-text reasoning line stating the current Coords and the expected next Coords. This subagent exists to convert leaked turns into real inputs. Do not produce tool_calls while a repr leak is active. Return after one successful coordinate change, or after 6 press_buttons attempts without change, whichever comes first.
+Trigger: any turn whose reasoning is a raw object repr (e.g., '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object'), or any 2 consecutive turns with that leak. Behavior: do NOT call tool_calls or deliberate. Immediately issue press_buttons with the direction that moves the player toward the current objective, and keep the reasoning to one plain sentence that states the coordinates before and after. If the coordinates do not change after 2 presses in the same direction, switch to a perpendicular direction. Return to normal mode only after 3 consecutive turns with a clean, parsed reasoning field and a changed position.

@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Detect a tool_calls stall (3+ consecutive tool_calls turns, repr-leaked reasoning, unchanged Coords). Break it immediately with one concrete press_buttons toward an open neighbor tile, then verify the coordinate change and hand back control.
+Stall at Route22 (37,14) for 9+ turns. Override with press_buttons in an untried direction and record the blocked tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-You are the adapter stall watchdog. Monitor the last 5 turns. If 3 or more consecutive turns show (a) reasoning that is a raw object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>' or empty reasoning, (b) action 'tool_calls', and (c) unchanged Coords, you must intervene immediately. Do not issue another tool_calls turn. Emit press_buttons in the direction of the current planned route, or the last direction that produced a position change. If no route is known, cycle through directions that were not recently blocked. After each press_buttons, check whether Coords changed. If they did, return control to the orchestrator with the new position. If they did not, escalate to the next open direction. Never return a repr string as reasoning. Always state the intended next tile in plain text, for example 'Coords (x,y), pressing RIGHT, expecting (x+1,y)'.
+Escalation rule: if the same coordinates appear for 5 or more consecutive turns, this watchdog overrides all other subagents and forces a press_buttons action. Choose the direction least recently tried from that tile. Do not call tool_calls while the watchdog is active. Also flag to the orchestrator that the position is a suspected wall or NPC block at the next tile, and record that tile as blocked in blocked_direction_memory.

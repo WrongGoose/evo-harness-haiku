@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Stop tool_calls while responses are unparsed. Drive movement with press_buttons only and confirm each step by a coordinate change.
+Repr-leak loop detected at Route22 (37,14). Force press_buttons toward the next waypoint, rotate direction when blocked, and exit once the position has changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-When the previous 2 or more responses were unparsed, stop using tool_calls entirely. Send press_buttons directly with a single direction per call, and confirm progress through the coordinates in the next state. Once two consecutive responses parse and the coordinates have changed, release control.
+Run whenever 4 or more of the last 6 turns show a repr leak or no coordinate change. Forced action: press_buttons in the direction of the current target, one press per turn, with no tool_calls. Log coords before and after each press. If the position is unchanged after 3 presses in one direction, press a perpendicular direction and try again. Never repeat the same blocked press more than 3 times. Exit after the position changes by at least 2 tiles.
