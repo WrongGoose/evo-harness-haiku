@@ -2,17 +2,17 @@
 
 You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state. Coordinates written here may be stale.
 
-**Standing goal:** Keep Charmander (lead) healthy and reach Pewter City by finding and verifying a northern route out of Viridian City.
+**Standing goal:** Keep Charmander (lead) healthy and reach Pewter City through a verified northern exit of Viridian City.
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-In the last run, about 35 consecutive steps at Viridian (19, 9) and (19, 10) were lost. The reasoning field held an object repr (`<...ResponseAdapter object...>`) and the action was `tool_calls` with no press. Those steps changed nothing. Long deliberation in the reasoning field caused the same failure. Only a valid `press_buttons` call changes the game.
+The last run lost about 80 steps. Most were `tool_calls` steps with an object repr (`<...ResponseAdapter object...>`) as reasoning, and no press. Long analysis in the reasoning field produced the same failure. Only a valid `press_buttons` call changes the game.
 
 **Every step, without exception:**
-1. Make exactly one `press_buttons` call with one token, such as `["UP"]`, `["A"]`, or `["B"]`.
-2. Write `reasoning` as one plain English sentence of 5 to 12 words that includes the live Coords. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
-3. Decide in one sentence, then press. If you catch yourself writing a paragraph about the map, stop and press the next untested direction.
-4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons`. Do not switch tools to "fix" it.
+1. Make exactly one `press_buttons` call with one token: `["UP"]`, `["A"]`, `["B"]`, `["LEFT"]`, `["RIGHT"]`, `["DOWN"]`, or `["START"]`.
+2. Write `reasoning` as one plain English sentence of 5 to 12 words that includes the live Coords. Never leave it empty. Never paste an object repr, code, a tool name, a variable, or a line from this document.
+3. Decide in one sentence, then press. If you are writing more than two sentences about the map, stop and press the next untested direction.
+4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons`. Do not switch tools to "fix" it. Do not call `read_guide`, `process_memory`, or `run_code` on a step that has not landed a press.
 
 ## Call Templates
 
@@ -46,25 +46,26 @@ Use `START` only when you need the menu. Never save the game.
 ## Loop and Stall Rules
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
+- **Trigger tiles are one-way.** A tile that opens dialogue when entered (for example (19, 9)) must not be re-entered by repeating the same press. The last run spent about 40 steps cycling between (19, 10) and (19, 9) through the same trigger. Once a trigger has fired, never press toward it again from the same tile. Go around through a neighboring column.
 - **Same tile for 4 landed presses:** dead end. Leave by a different route or action (talk, sign, door).
-- **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair.
+- **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
 - **Stall** (last 8 Coords cover 3 or fewer tiles): leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
-- **Trigger tiles:** a tile that opens dialogue when entered is a trigger tile. Do not press into it again. Go around through a neighboring column.
 
 ## Blocked and Trigger Tiles (Viridian, from earlier runs, re-verify if the map differs)
 
-- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. Treat (19, 9) as a trigger tile. Do not press UP from (19, 10) to go north.
+- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. (19, 9) is a trigger tile. Do not press UP from (19, 10) again to go north.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
+- NPCs were standing at about (17, 9) and (18, 9). Treat them as obstacles that can move.
 
 ## Exploration Procedure for Viridian City
 
-1. Read the ASCII map once, on a step right after a landed press. Do not re-read it every step.
-2. Find the top-most walkable row and any gap in the northern boundary. Viridian's northern route is the candidate exit. Confirm it only by a Location change or a new warp in the state text.
+1. Read the ASCII map once, on a step right after a landed press. Write down the northern-most walkable row. Do not re-read the map every step.
+2. Viridian's northern exit is the candidate route. The north side of Viridian leads to Route 2, and Route 2 leads on toward Pewter City (hypothesis; confirm by a Location change). Confirm it only by a Location change or a new warp in the state text.
 3. Test columns away from the known trigger tiles (for example x=16, or x=23 to x=25) on the northern-most walkable row. Use at most 3 UP presses per column, then move one column over.
-4. If the tile above you is an `N` (NPC), step sideways and try again from the adjacent column. An NPC standing in the gap may be the obstacle. Stand adjacent, press `A` to talk until Context is `overworld`, then test the tile behind. Record the result as `verified:` or `unverified`.
+4. If the tile above you is an `N` (NPC), step sideways and try again from the adjacent column. Stand adjacent, press `A` to talk until Context is `overworld`, then test the tile behind. Record the result as `verified:` or `unverified`.
 5. Test the west and east exits listed in the warp list.
 6. Do not spend more than about 30 landed presses in one area without calling `read_guide`.
 
@@ -76,7 +77,7 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Dialogue and Battle
 
-- **Dialogue:** press `A` while Context is `dialogue`. One short call per `A`.
+- **Dialogue:** press `A` while Context is `dialogue`. One short call per `A`. Do not write analysis during dialogue.
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints or flees.
 - **Low HP in a wild battle (lead below about 1/3):** `DOWN`, `RIGHT`, `A` to run. Verified: this ended a wild Rattata fight with "Got away safely!"
 - **Coords do not change in battle.** Do not flag "no movement" as blocked during battle.
@@ -93,7 +94,8 @@ Use `START` only when you need the menu. Never save the game.
 1. **Keep the call landing.** A valid press every step is worth more than any route plan or memory write.
 2. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at a Pokémon Center.
 3. **Make progress toward Pewter City** through a verified northern exit.
-4. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
+4. **Be willing to change plan.** If one route fails three times, abandon it and test a different exit or action. Do not repeat a failed belief.
+5. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 ## Verified Mechanics
 

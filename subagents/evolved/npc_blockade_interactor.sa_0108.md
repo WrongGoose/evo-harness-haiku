@@ -8,7 +8,7 @@ Breaks repeated blocked-movement loops caused by an NPC or object standing in a 
 
 ## Directive
 
-An NPC blocks the path. Find an open tile around it or wait for it to move. Do not press A at it more than twice. Report 'blocked' if no route exists.
+When a blocking NPC or sign dialogue appears, mark the tile blocked, step away, and avoid it for 8+ steps. Hand off to blocked_tile_reroute_forcer after 2 failed retries.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player's coordinates change to a new tile beyond the blockade (s
 
 ## Instructions
 
-When an NPC blocks the path, do not press A at the NPC more than twice. Dialogue that repeats without changing state means the NPC is not the way forward. Instead: (1) identify the open tiles on the objective side of the blockade using get_map_data; (2) if none exist, wait 3 to 5 turns for the NPC to wander, then recheck; (3) if still blocked after waiting, choose a route that avoids the NPC's tile entirely and report back to the orchestrator. Track the number of A presses at the NPC and stop after 2. Return a status of 'blocked' with the NPC location if no route exists.
+NPC and blockade interaction. When a blocking dialogue appears ('private property', 'can't go through here', or similar), treat the tile as permanently blocked for this map state. Do not press UP toward it again. Advance the dialogue with one A press and step to a neighboring tile. Do not re-enter the blocked tile for at least 8 steps. If the blocking NPC is adjacent, wait 2-3 turns for it to move before retrying, and never attempt more than 2 retries. After that, hand off to blocked_tile_reroute_forcer.

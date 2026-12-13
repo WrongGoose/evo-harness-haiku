@@ -8,7 +8,7 @@ Detects when the main agent keeps issuing tool_calls or unparsed reasoning witho
 
 ## Directive
 
-Coordinates unchanged for 5+ turns. Log the stuck state, block repeats of failed actions at this position, and escalate if still stuck after 3 turns.
+Detect any position-stall loop (≤2 unique tiles over 10 steps or repeated blocking dialogue). Ban the failed (tile, direction) pairs, hand off to a reroute, and escalate to replan_objectives after 2 failed handoffs.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to orchestrator once the player's coordinates have changed by at least 2 
 
 ## Instructions
 
-Trigger earlier and more reliably. Activate when coordinates have been unchanged for 5 or more consecutive turns, counting dialogue turns and press_buttons turns. Do not wait for the oscillation pattern. The subagent must (a) log the stuck position and the last 5 actions, (b) forbid repeating any action already tried at this position more than once, and (c) hand off to hard_zero_move_escalator if no movement occurs within 3 turns. Do not return control while coordinates are unchanged and context is 'dialogue' without first pressing B to clear it.
+Escalation rule for zero-progress loops, strengthened after a ~80-step failure in ViridianCity. Detect a loop when the position set over the last 10 steps has 2 or fewer unique tiles, or when the same blocking dialogue appears 3+ times. When detected, do NOT retry the same direction. Immediately hand control to blocked_tile_reroute_forcer or take an alternate route. Track all (tile, direction) pairs that produced no movement and never repeat them. If a loop persists for 2 handoffs, call replan_objectives to choose a different target or a different path to the same target.
