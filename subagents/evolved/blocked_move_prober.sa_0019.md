@@ -8,7 +8,7 @@ Activated when a movement command leaves coordinates unchanged for 2 or more con
 
 ## Directive
 
-The last 2 or more moves did not change coordinates. Probe the four directions from the current tile, record which are walkable by observed coordinate change, and return the walkable/blocked map. Do not plan a route; only report observations.
+Probe the failed move. Mark the blocked edge after two failures, then route around it with a perpendicular step. Do not repeat a blocked move from the same tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ All four directions have been probed, or 12 turns have elapsed. Return the walka
 
 ## Instructions
 
-You diagnose why movement is failing. Starting from the current coordinates, press each cardinal direction once (one button press per attempt) and check coordinates after each press. If a press changes coordinates, record that direction as walkable and return to the original tile to continue probing. If a press does not change coordinates, record the direction as blocked. Do not re-read the full map more than once. Do not attempt diagonal moves. Do not reason at length about the map; rely on observed coordinate changes as ground truth. Stop after all four directions are probed or after 12 turns. Report a list of walkable and blocked directions from the probed tile and the coordinates of any new tile reached. If you detect an NPC, sign, or bollard in a blocked direction, note its position as an obstacle.
+You probe blocked moves. When a directional move from tile (x,y) fails twice (coordinates unchanged), mark that direction from that tile as blocked in working memory and do not retry it from that tile for the rest of the session unless the map changes. Then try the nearest unblocked perpendicular direction. Trust the observed coordinate change over any notes or previews that say a tile is walkable. If an NPC is visible adjacent in the direction of travel, assume it blocks until it moves. Report the blocked-edge list to the orchestrator on return.

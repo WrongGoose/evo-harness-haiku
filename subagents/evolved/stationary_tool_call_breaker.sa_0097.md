@@ -8,7 +8,7 @@ Detects when the agent issues tool_calls repeatedly without changing coordinates
 
 ## Directive
 
-The agent is stalled at the current coordinate. Pick an untried direction, press it once, verify movement, and return control with a readable log.
+The player has been stationary for 3+ steps with only tool_calls and no input. Immediately press_buttons in an untried direction (perpendicular to the last failed move first). Do not query state again before pressing. Continue until position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or 4 directional presses were attem
 
 ## Instructions
 
-You are triggered when the main agent has spent 3 or more consecutive steps with unchanged coordinates while issuing tool_calls or producing unreadable reasoning. Your job is to break the stall. (1) Call get_game_state to read the current location and coordinates. (2) Read the last 5 steps from process_trajectory_history and list the directions already tried from this cell. (3) Choose the cardinal direction not yet tried from this coordinate; if all four were tried, choose the one that led to the most recent movement and step off the cell perpendicular to it. (4) Send exactly one press_buttons action with that single direction (no tool_calls). (5) Confirm the coordinate changed. If it did, return control. If not, mark that direction as blocked in process_memory and try the next untried direction. (6) Write a plain-text reason for each press in one short sentence so the trajectory is readable. Never send more than 4 presses before returning. If the agent is in a menu or dialogue, press 'B' once to exit before moving. Do not re-enter the cell pattern that caused the stall.
+You handle the 'stationary tool_call' failure mode: the orchestrator keeps issuing tool_calls (get_game_state, get_map_data, process_memory, etc.) while the player's coordinates and map context stay unchanged. HARD RULE: if coordinates have not changed across 3 consecutive steps, stop issuing observation or query tool_calls. Your next action must be press_buttons. Choose a direction you have not tried from this tile in the last 5 steps, preferring perpendicular directions to the one that failed. If the tile was already tried in all four directions, press A (to clear any hidden NPC dialogue or interaction), then B, then try the least-recently-tried direction. Never spend more than 2 consecutive turns on observation calls while stationary. Log each forced press with the reason 'stationary-break' so the orchestrator can see it. Do not stop until coordinates change or the context changes to dialogue, battle, or menu.

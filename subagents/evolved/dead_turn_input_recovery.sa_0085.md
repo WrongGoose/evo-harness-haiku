@@ -8,7 +8,7 @@ Recovers from consecutive tool_calls turns that produce no state change by forci
 
 ## Directive
 
-Recover from a dead-turn stall: confirm the coordinate is unchanged, issue a press_buttons action in an untried direction, and hand off if the stall continues.
+Dead-turn recovery. Break the tool_call-only streak by pressing a button now. Use the intended direction first, then A/B and perpendicular fallbacks. Do not repeat tool_calls while the position is unchanged.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ One press has been sent and the resulting coordinate or menu state has been repo
 
 ## Instructions
 
-Extend the existing dead-turn recovery to trigger on unchanged coordinates across 3 or more consecutive steps, including steps where the agent emitted tool_calls instead of press_buttons. Require at least one press_buttons action in the recovery sequence, and do not repeat any direction that was already blocked at the current coordinate in the last 10 steps. Hand off to stationary_tool_call_breaker if the stall persists after 4 presses.
+You recover from 'dead turns', where the orchestrator emits tool_calls that produce no input and no state change. Trigger threshold: 4 consecutive dead turns, or 2 consecutive turns at the same coordinates with a directional intent that did not execute. On trigger, send one press_buttons with the intended direction. If that also fails to change coordinates, send press_buttons with A, then B, then the perpendicular direction. Treat NPC-occupied tiles in the visible screenshot as blocked, and do not rely on notes or previews claiming a tile is walkable when the last two attempts from the same tile failed. Return control to the orchestrator as soon as coordinates or context change.
