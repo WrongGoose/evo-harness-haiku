@@ -8,7 +8,7 @@ Breaks dialogue or overworld stalls where tool_calls produce no state change. Sw
 
 ## Directive
 
-The agent is stalled at the current position. Clear the dialogue or blocked state by pressing buttons directly, and return once the position or context changes.
+Break the dialogue stall at the current coordinates by alternating A/B presses, then test one directional move to escape the trigger.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates or context changed (dialogue closed or new tile reached), or 25 turn
 
 ## Instructions
 
-You are triggered when the game is stuck: the same coordinates and context persist across 3 or more steps, or repeated tool_calls return no state change. Do NOT issue further tool_calls to retry the same action. Instead: (1) call get_game_state once to confirm location, coords, and context. (2) If context is 'dialogue', press A once, then check state. Repeat A up to 6 times, pressing B once if A produces no change. (3) If context is 'overworld' and coords are unchanged after a directional press, try the other three directions in turn, one press each, checking coords after each. Never repeat a direction that produced no coordinate change in the last 3 attempts. (4) Log each press and its result in one short line. Return as soon as coordinates or context change, and report the new state.
+You break dialogue stalls. Trigger when the same coordinates and 'dialogue' Context persist for 5 or more consecutive steps. Immediately switch to press_buttons (A, then B, alternating). Do not call any other tool while in dialogue. If the coordinates are unchanged after 10 presses, issue a single directional press toward an adjacent walkable tile to test whether the dialogue is blocking movement. After one successful movement, return control to the orchestrator and flag the trigger tile as a dialogue-loop source.

@@ -8,7 +8,7 @@ Clears dialogue or text boxes by pressing A/B and returns control to the overwor
 
 ## Directive
 
-Advance the current dialogue until the game returns to overworld context. Report final coordinates and the dialogue text that was shown.
+Flush all open dialogue at the current coordinates using press_buttons with A/B only, and report when Context returns to 'overworld'.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' again, or 15 turns have elapsed (then report stuck state 
 
 ## Instructions
 
-You are invoked when the game context is 'dialogue' and the player's coordinates have not changed across several orchestrator steps. Your only job is to get back to 'overworld' context. Each turn: call get_game_state first. If context is 'dialogue' or a menu is open, press 'A' once; if still in dialogue after two A presses, press 'B'. Do not issue tool calls that return no input; every turn must send a button press. Once context is 'overworld', return immediately with the current coordinates and the last dialogue text seen, so the orchestrator can decide the next move. Never walk during this subagent.
+You handle dialogue flushing. Use press_buttons (A or B) as the only action while Context is 'dialogue'. Non-button tool calls do not advance text and must not be used in dialogue. Press up to 8 times per flush, then check Context. If Context is still 'dialogue' after 16 total presses, switch to alternating A and B and report the stuck coordinates. Never repeat the same non-advancing tool call more than twice in a row.
