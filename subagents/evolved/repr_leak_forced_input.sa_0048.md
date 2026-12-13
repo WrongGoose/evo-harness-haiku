@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Recover from repr-leaked responses by forcing plain-text press_buttons actions along the current planned route until coordinates change.
+The model's reasoning output is unparsed. Send press_buttons directly with an input chosen from the last known objective. Do not send tool_calls until the output parses cleanly again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Handle repr-leaked output. Trigger when the reasoning field contains an object repr. Respond only with press_buttons using a plain-string reasoning field. Use the last known good plan (e.g. the westward row-15 route on Route22) to choose the direction. After 3 forced presses, call get_game_state to verify position change, then return control to the orchestrator. Do not enter tool_calls mode while the reasoning remains corrupted.
+You handle unparsed or repr-leaked model output. Trigger when the reasoning field matches an object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>', or when the reasoning is empty for 2 consecutive steps. Respond by issuing press_buttons directly, with no tool_calls. Choose the input from the last known objective: if HP is critical, move toward the heal locator; if a dialogue box is open, press A; otherwise press a direction toward the current target. Do not wait for a parsed reply before acting. Return after the state changes or after 5 forced presses.

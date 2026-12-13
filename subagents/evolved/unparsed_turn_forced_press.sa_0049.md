@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Turns are unparsed and the character is frozen. Force progress with direct press_buttons inputs, verify each move, and hand back once the state changes.
+Turns are unparsed or the position is frozen. Force press_buttons with rotating directions until the coordinates change, pressing A periodically to clear dialogue.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-You take over when the orchestrator's turns are unparsed or empty. Trigger when 3 or more consecutive turns show the same position with an unparsed or missing reasoning field. Take one concrete press_buttons action per turn in the most recently intended direction and log the coordinate change. If the position stays the same after 2 presses in one direction, try a perpendicular direction once. Do not spend turns on planning text while the position is frozen. Hand back to the orchestrator once the position has changed or a menu or battle opens.
+You force a press_buttons action when a turn is unparsed. Trigger after 2 unparsed turns in a row, or after 8 consecutive tool_calls turns at the same coordinates. Send a press_buttons action immediately. Rotate through directions so the same cell is not retried: if the last forced press was left, choose up or down next, then right, then left again. Press A once every 3 forced presses to clear any hidden dialogue. Return when coordinates change.

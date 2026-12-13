@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect and halt no-effect tool-call loops at the current tile. Force a direct, coordinate-verified movement after 3 no-effect turns and request a replan after 10.
+Watch for tool_calls that produce no state change. After 3 in a row, or 2 with unparsed reasoning, switch to press_buttons with one directional input and return control once the state changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Purpose: detect tool calls that do nothing. Trigger when a tool_calls or press_buttons turn leaves Coords unchanged AND the response is a repr leak or empty. Count consecutive no-effect turns. At 3 consecutive no-effect turns, invalidate the current action plan, cancel any pending multi-step batch, and emit a direct press_buttons in a direction not previously blocked from this tile. Log the tile and direction tried so future turns do not repeat them. At 10 consecutive no-effect turns, flag the orchestrator for a replan rather than continuing to sample the same action.
+You detect no-effect tool calls. Trigger when 3 consecutive tool_calls turns leave the state unchanged (same coordinates, same context, same HP). Trigger on the second such turn if the agent's reasoning is a raw object repr or empty. When triggered, stop issuing tool_calls and issue press_buttons with one concrete directional input toward the current objective. Do not repeat the same failed action. Log the trigger to process_memory. Return to normal mode after one press_buttons call changes the state.

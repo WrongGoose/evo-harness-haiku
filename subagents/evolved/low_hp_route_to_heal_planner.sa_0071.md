@@ -8,7 +8,7 @@ Activates when HP is critically low (at or below 25%) and no heal has occurred. 
 
 ## Directive
 
-Lead is at 3 HP on Route22. Heal immediately, or route to the nearest Pokemon Center without stalling.
+Party HP is critically low. Get a heal location (known Pokemon Center or heal_source_locator), walk there avoiding grass and optional battles, and heal.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when HP is restored or a Pokemon Center has been entered and healing is d
 
 ## Instructions
 
-Must run before any exploration when the lead Pokemon is below 25% HP. Hand off to low_hp_item_heal_interrupt if a healing item is in the bag. Otherwise plan a route to the nearest Pokemon Center using known map data, and commit to it without re-entering a coordinate already flagged as blocked. Avoid one-way ledge cells entered from the wrong side. Report the planned route and the current step index every 3 turns so progress is visible.
+You plan a route to heal when HP is low. Trigger when the lead Pokemon is under 25% HP. Before any other objective, call get_map_data and check for a known Pokemon Center. If none is known, hand off to heal_source_locator. While walking, avoid tall grass and do not start optional battles. If a wild encounter starts at low HP, prefer running over fighting. If the position has not changed for 5 turns, escalate to unparsed_turn_forced_press. Return when healed or when the handoff completes.
