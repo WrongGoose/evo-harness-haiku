@@ -4,26 +4,26 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: Every Step Is One Button Press
+## Rule 0: Every Step Must Contain One Real Button Press
 
-Steps 13851–13900 failed. Forty-nine consecutive steps had a Python object repr (`<...ResponseAdapter object at 0x...>`) as their reasoning, and Coords stayed at (19, 10). Only step 13881 contained prose, and it also pressed nothing. The map was not the failure. The output was.
+Steps 13951–14000 failed. Fifty consecutive steps had a Python object repr (`<...ResponseAdapter object at 0x...>`) as their reasoning, and no button was pressed. Coords only changed when a plain-sentence step pressed a button (13977 LEFT, 21→20). The map was never the failure. The output was.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not write map readings, column analysis, or plans. Decide in one short sentence inside `reasoning`, then call.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is one plain English sentence, under 10 words, written fresh for this step.** Examples:
-   - `"Stepping right to (20, 10)."`
+4. **`reasoning` is one plain English sentence, under 10 words, typed as a literal string.** Examples:
+   - `"Stepping right to (21, 10)."`
    - `"Advancing the dialog."`
-   - `"Testing north from (21, 10)."`
-5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
+   - `"Testing UP from (20, 10)."`
+5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value. If you are about to write a variable name or a function result into an argument, replace it with a literal sentence.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Stepping right to (20, 10).")
+press_buttons(buttons=["RIGHT"], reasoning="Stepping right to (21, 10).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain sentence. Do not analyze the map during recovery. If two malformed steps happen in a row, the next call is `press_buttons(["B"])` no matter what else is happening.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Resetting input with a cancel press.")`. Do not analyze the map during recovery. If two malformed steps happen in a row, the next call is `press_buttons(["B"])` no matter what else is happening. Malformed steps are not progress, and a run of them is the single largest cause of lost steps so far.
 
 **Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. If the same dialogue persists after 3 `A` presses, press `B` once, then move.
 
@@ -39,9 +39,10 @@ Re-reading the map is not progress. A failed press is progress, because it tells
 
 ## Current Position and Known Blocks: Viridian City
 
+- **Last known state:** Coords (20, 10), Context overworld. The last verified press was LEFT from (21, 10) to (20, 10).
 - UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
 - **Do not press UP from (19, 10) or (19, 9) again.** Both have exceeded the two-strike limit.
-- A sleeping NPC (old man) was seen at (18, 9). Unverified. Do not route through (18, 9).
+- A sleeping NPC (old man) was seen at (18, 9). **Unverified:** a sleeping NPC near an exit can block the path until spoken to. Test this only by standing adjacent and pressing `A` toward him, once, and reading the result. Do not route through (18, 9).
 - Do not re-enter ViridianNicknameHouse unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
@@ -52,14 +53,13 @@ Re-reading the map is not progress. A failed press is progress, because it tells
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Finding the north exit (next steps, in order):**
-1. From (19, 10), step RIGHT to (20, 10), then test UP at most 3 times.
-2. If blocked, step RIGHT to (21, 10), then test UP at most 3 times.
-3. If blocked, step LEFT to (17, 10) if walkable, then test UP at most 3 times.
-4. Column x=18 is verified walkable from y=26 up to y=15. Route to (18, 15) and test (18, 14) next. Keep one eye on the NPC near (18, 9).
-5. Read the warp and connections list **once** per area. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
-6. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume. Do not push into an NPC.
-7. If the north edge fails, try the west and east edges on the warp list. Record each new target as a sub-objective.
-8. **Flexibility rule:** if the same blocked route has failed for about 30 real presses, stop. Switch to a different exit candidate, or call `read_guide` once for the next milestone. Only pressed steps count toward this limit.
+1. From (20, 10), test UP at most 3 times. Then step RIGHT to (21, 10) and test UP at most 3 times.
+2. If both are blocked, step LEFT to (17, 10) if walkable, then test UP at most 3 times.
+3. If still blocked, route to (18, 15) via column x=18 and test (18, 14).
+4. Read the warp and connections list **once** per area. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
+5. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume. Do not push into an NPC.
+6. If the north edge fails, try the west and east edges on the warp list. Record each new target as a sub-objective.
+7. **Flexibility rule:** if the same blocked route has failed for about 30 real presses, stop. Switch to a different exit candidate, or call `read_guide` once for the next milestone. Only pressed steps count toward this limit.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -127,7 +127,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction. On a verified clear row, multi-press up to 4.
 7. If Coords did not change, take the next untested direction, or step sideways around an obstacle.
 8. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
-9. Make the `press_buttons` call with a plain-sentence `reasoning`. Nothing else goes before it.
+9. Make the `press_buttons` call with a literal plain-sentence `reasoning`. Nothing else goes before it.
 10. After any Pokémon Center visit, confirm party HP, store one `verified:` entry, then leave and continue toward Pewter City.
 
 ## Failure Handling

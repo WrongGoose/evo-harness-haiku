@@ -8,7 +8,7 @@ Detects when the player's coordinates have not changed for many consecutive step
 
 ## Directive
 
-Detect identical-coordinate stalls from get_game_state alone. Vary the input at each step and escalate after 3 failed interventions at the same tile.
+Detect no-progress coordinate freezes, including tool_call-only freezes, and force a physical movement input within 2 steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return success when coords change from the frozen position. Return failure with 
 
 ## Instructions
 
-Fire on any stall of 5 or more consecutive actions with identical coordinates, regardless of the reasoning text. Do not depend on reasoning content, since reasoning may be a raw object repr. Each intervention must use a direction or action not used in the last 5 actions at that coordinate. Log the stall count and the directions already tried. After 3 failed interventions at the same coordinate, escalate by calling replan_objectives and returning control instead of repeating the same input.
+Trigger on any stall signal, including pure tool_call streaks as well as press_buttons no-ops. Count consecutive steps where Coords are identical to the prior step's Coords; if the count reaches 3 and the actions in that span were tool_calls, hand off to stalled_tool_call_breaker or perform the same break directly: issue one press_buttons direction input, then verify Coords changed. Do not spend more than 2 consecutive steps issuing tool_calls without a physical input. Prefer directions not previously blocked at this coordinate. If a direction was pressed and Coords did not change, mark that direction blocked at that coordinate and try a different one. Always write reasoning as plain text.

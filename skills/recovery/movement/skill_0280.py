@@ -1,6 +1,6 @@
 """unparsed_tool_loop_direct_press_until_moved
 
-When responses are unparsed (ResponseAdapter objects) and the position is stuck, skip tool_calls and press a fixed direction directly, checking coordinates after each press. Stops once the position changes or the step budget runs out.
+unparsed_tool_loop_direct_press_until_moved: failed to escape the ViridianCity (21,10)/(20,10) loop over 50 steps. Needs position verification and a bounded attempt count; use the new cycle-until-moved verified skill instead.
 
-effectiveness: high
+effectiveness: low
 """
