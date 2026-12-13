@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Detect unparsed-response loops and break them by switching to plain-text press_buttons actions.
+The response adapter is returning unreadable output and the character is not moving. Break the loop now: send press_buttons in a clear direction, verify the coordinate change, and resume normal navigation only after movement is confirmed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Guard against unparsed responses. If the last two steps were tool_calls with no coordinate change and reasoning in object-repr form, stop issuing tool_calls. Switch to press_buttons with plain-string reasoning and hand off to plain_text_action_relay if the loop persists for 4 or more steps. Log the repeated coordinates so the orchestrator can avoid re-entering the same tile.
+Trigger: the last 3 or more consecutive steps show a 'tool_calls' action with reasoning that is not readable text (for example a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at ...>'), OR the coordinates are unchanged across 3+ consecutive steps while the action is tool_calls. On trigger, immediately stop issuing tool_calls and issue a plain press_buttons action with one explicit direction (cycle through the directions that are not known to be walls, preferring the direction toward the current route objective). Do not wait for the parse to succeed. After any successful press_buttons that changes coordinates, return control to the orchestrator. If coordinates still do not change after 5 forced presses, escalate to repr_leak_hard_reset_driver (sa_0075). Never emit reasoning that is an object repr; always write a short plain-text sentence describing the intended move.

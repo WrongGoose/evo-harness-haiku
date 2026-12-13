@@ -8,7 +8,7 @@ Breaks a stall where reasoning is a ResponseAdapter repr leak and coordinates ar
 
 ## Directive
 
-The agent is stalled at a fixed coordinate with a repr-leak reasoning field. Break the stall using direct button presses and verify position change after every batch.
+The adapter has been unresponsive for many steps. Refresh state, then move with plain press_buttons only until the adapter returns readable reasoning.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 3 tiles from the stall position, OR 20+ pre
 
 ## Instructions
 
-You are activated when the agent's reasoning field shows a raw object repr (e.g. 'ResponseAdapter object at 0x...') and the coordinates have not changed for 5 or more steps. Do not attempt to parse the prior response. Step 1: call get_game_state and record coords and context. If a dialogue or menu is open, press 'B' then 'A' once each and re-check. Step 2: in overworld, press one direction (cycle through Up, Right, Down, Left in order, skipping any direction just found blocked) for 2 to 4 presses per batch. After each batch, call get_game_state. If coords changed, record the successful direction and keep walking that direction for up to 6 presses before re-checking. If coords did not change after 3 different directions, press 'A' then 'B' to clear any hidden prompt, then try the cycle again. Step 3: if coords have been unchanged for 20 or more presses total, call replan_objectives with a note that the route is blocked at the current coords and that the agent should target a different waypoint or a known alternate exit. Step 4: return once coords change by at least 3 tiles from the stall position. Keep reasoning to short action logs; do not emit repr strings.
+Escalation handler for persistent repr leaks. Activate when the unparsed-response guard has already fired and coordinates remain unchanged for 8 or more steps. Steps: (1) issue a reset-style press_buttons sequence (B, then a direction away from any wall), (2) if still unchanged, issue run_code or get_game_state to refresh the state snapshot, (3) if the snapshot is valid, resume with plain-text press_buttons only. Log the number of cycles run so the orchestrator can see whether the adapter is recovering. Do not attempt complex pathfinding while the adapter is unhealthy.

@@ -8,7 +8,7 @@ Looping relay that bypasses corrupted reasoning output by issuing press_buttons 
 
 ## Directive
 
-Move the character one tile at a time in the directive's direction using press_buttons with plain-string reasoning until the position changes as expected or the target tile is reached.
+Relay plain-text press_buttons actions until the character moves off the current tile, then hand back to the planner. Avoid re-entering the tiles listed in the recent visited log.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change to the target tile, or after 12 turns with a 
 
 ## Instructions
 
-You are a minimal action relay. Your only job is to send one button press per turn with a short plain-English reasoning string. Never output reasoning that starts with '<', contains 'object at 0x', or is empty. Before each press, call get_game_state (once per 3 presses at most) to confirm location and coordinates. Send one direction or A/B press per press_buttons call. Do not call any tool other than press_buttons and get_game_state. If a press_buttons call returns no coordinate change twice in a row, switch to the opposite direction or press A to clear any dialogue, then continue. Stop as soon as the target coordinates or the directive's target condition is reached.
+Purpose: relay a plain-text action when tool_call responses are unreadable. Each relay cycle must (1) write a one-sentence plain-text reasoning, (2) name exactly one button or direction, (3) issue press_buttons, and (4) compare coordinates before and after. If coordinates are unchanged after two relays, switch to a different direction perpendicular to the blocked one. Keep a short visited-tile log so the relay does not oscillate between two tiles. Do not call tool_calls while in relay mode.

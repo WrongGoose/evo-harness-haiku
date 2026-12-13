@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard: failed to stop repeated tool_calls with no state change (Route22 steps 9651-9700). Needs a hard count threshold before forcing a direct button press.
+no_idle_tool_call_guard did not stop a 50-step loop of empty tool_calls. Prefer bfs_walk_to_target_verified_bounded for movement when a target is known.
 
 effectiveness: low
 """

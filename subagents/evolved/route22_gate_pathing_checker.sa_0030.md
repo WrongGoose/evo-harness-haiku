@@ -8,7 +8,7 @@ Plans and verifies a concrete move sequence from the current Route22 position to
 
 ## Directive
 
-Cross Route22 westward along row 15 using the straight corridor walker. Report the coordinates when the western boundary is reached.
+Choose a verified route to Route 22's gate. Confirm each tile on the path is passable before moving, reject dead-end corridors, and defer the crossing if HP is critically low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates equal (8,5), or when 25 turns elapse, or when two consec
 
 ## Instructions
 
-Route22 westward movement is a straight corridor with no branches between the gate and the western exit. Do not re-plan or re-query the map at each tile. Use straight_corridor_batch_walker in direction LEFT, and only check the coordinate after each press. If the coordinate does not change for 2 presses, look for a trainer or NPC in the adjacent tile and handle it through the battle subagents before continuing.
+Before committing to any Route 22 path, verify the candidate route by checking the map grid for walls at each planned tile. Reject any leftward or westward route that ends at a boundary wall with no exit (the row-15 corridor on Route 22 ended at x=2, a dead end). Prefer the gate route through the known gate opening (the candidate gate tile near (8,5)) and confirm the path is open before issuing moves. If the agent is below about 1/3 HP, return to the nearest Pokemon Center before attempting the Route 22 crossing, rather than pushing forward.

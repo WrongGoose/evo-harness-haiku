@@ -1,3 +1,3 @@
 # Consolidated stall rule (unparsed repr output)
 
-Consolidated stall rule (unparsed repr output): on the first unparsed repr turn while on Route22 row 14/15, send press_buttons in the direction of the current objective (LEFT/west toward Viridian). Do not wait for 2 or 3 unparsed turns. Stalls have lasted 15-45 turns (steps 8451-8500, 9451-9480, 9551-9600, 9651-9700) when this was ignored.
+AUTHORITATIVE stall rule (unparsed repr output, any location): if the last turn returned a ResponseAdapter repr or unparsed tool_call, call press_buttons on the next turn with the planned direction. Do not count turns and do not re-read the map. Observed failure: steps 9752-9800 at (9,15)/(10,15) went 45+ turns without an action.
