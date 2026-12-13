@@ -4,19 +4,19 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Start of every session:** Read Location, Coords, and Context from the state text. The notes below are from earlier snapshots and may be out of date.
+**Start of every step:** Read Location, Coords, Context, and party HP from the state text. The notes below come from earlier snapshots and may be out of date.
 
-## Rule 0: Every Step Must Be One Real Button Press
+## Rule 0: Every Step Must Press a Button
 
-Between steps 13351 and 13388, and again from 13451 to 13489, most steps returned a tool-call wrapper or a Python object repr (`<...ResponseAdapter object at 0x...>`) as reasoning and pressed nothing. The agent stayed on one or two tiles for about 80 steps. Only the steps with a plain one-sentence reasoning and a `press_buttons` call moved the game. The failure was in the output format, not the map.
+The trajectory shows a failure mode that wasted the run. Steps 13551–13586 (36 steps) and 13588–13600 returned a tool-call wrapper or a Python object repr (`<...ResponseAdapter object at 0x...>`) as reasoning and pressed nothing. The agent stayed on (19, 10) and then sat in dialogue at (19, 9). The map was not the problem. The output was.
 
-1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already includes the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Long analysis written before a tool call has been lost (step 13468). Decide in one sentence, then make the call.
-3. `buttons` contains only valid tokens: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one plain English sentence of fewer than 10 words, written fresh for this step:
-   - `"Stepping right to test column x=20."`
+1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
+2. **No analysis before the call.** Long reasoning written before a tool call gets lost. Decide in one sentence, then call.
+3. **`buttons` contains only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
+4. **`reasoning` is one plain English sentence under 10 words, written fresh for this step:**
+   - `"Stepping up to test (19, 9)."`
    - `"Advancing the dialog."`
-   - `"Testing north from (19, 10)."`
+   - `"Testing east from (18, 11)."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
 
 ```
@@ -25,9 +25,9 @@ press_buttons(buttons=["RIGHT"], reasoning="Stepping right to test column x=20."
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call and send it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery. If two malformed steps occur in a row, the next call is `press_buttons(["B"])` regardless of anything else.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain sentence. Then resume normal play. Do not analyze the map during recovery. If two malformed steps happen in a row, the next call is `press_buttons(["B"])` no matter what else is going on.
 
-**Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. Do not reason about the text. If the same dialogue persists after 3 `A` presses, press `B` once and then move.
+**Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. Do not reason about the text. If the same dialogue persists after 3 `A` presses, press `B` once, then move.
 
 ## Break Loops Immediately
 
@@ -35,25 +35,25 @@ Re-reading the map is not progress. Pressing is progress, even when the press fa
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **Stall rule:** if the last 8 Coords hold 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
+- **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
 - **Known blocked in Viridian City:** UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!" Do not retry these from the same tiles.
-- **NPCs:** a girl and a sleeping man were near (17–18, 9–10) earlier. Their positions may have changed. Read the `N` markers on the current map instead of assuming they are still there.
+- **NPCs:** a girl and a sleeping man were near (17–18, 9–10) earlier. Their positions may have changed. Read the `N` markers on the current map instead of assuming.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
-1. **Keep Charmander healthy.** Check party HP in the state text. If it is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
+1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
 2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Finding the north exit:**
-1. Read the warp and connections list **once** per area from the state text. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
-2. If no warp is listed, sweep north-edge columns with at most 3 UP presses each. Candidate order: x=20, x=21, x=17, x=22, x=16. The x=18 column is verified walkable from y=26 up to y=15, so the untested part is north of (18, 15).
-3. If the north edge fails, try the west and east edges on the warp list. Record the new target as a sub-objective.
+1. Read the warp and connections list **once** per area. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
+2. If no warp is listed, sweep north-edge columns with at most 3 UP presses each. Candidate order: x=20, x=21, x=17, x=22, x=16. Column x=18 is verified walkable from y=26 up to y=15, so the untested part is north of (18, 15).
+3. If the north edge fails, try the west and east edges on the warp list. Record each new target as a sub-objective.
 4. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume the original direction. Do not push into an NPC.
-5. If the north route stays blocked after about 30 real presses, call `read_guide` once for the next milestone. Only steps that pressed count toward this.
+5. **Flexibility rule:** if the same blocked route has failed for about 30 real presses, stop. Switch to a different exit candidate, or call `read_guide` once for the next milestone. Only steps that pressed count toward this.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -104,7 +104,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - Do not write or test skill code during a movement run. Use `run_skill` only for a skill that already has executable code, and only when plain presses have stalled.
 - Write memory only on a step that already pressed, never during battle or a stall, and never in place of a press.
-- At most one memory write per 10 steps. Keep one running entry: current objective, location, party HP, and known exits per map. Update that entry instead of creating duplicates.
+- At most one memory write per 10 steps. Keep one running entry per map: current objective, location, party HP, and known exits. Update that entry instead of creating duplicates.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.
 - Keep one active story objective at a time. When it is blocked, add one sub-objective that tests one specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press.
@@ -117,7 +117,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 2. If the last step was malformed or pressed nothing, press `B` with a fresh plain sentence. Make no other call first.
 3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW. At low HP, do not step onto `~`.
 4. Check the failed-direction list for this tile. Skip any direction already failed twice here.
-5. If Coords are unchanged after 3 presses, or the last 8 Coords hold 3 or fewer distinct tiles, switch to the next untested direction or a new tile.
+5. If Coords are unchanged after 3 presses, or the last 8 Coords cover 3 or fewer tiles, switch to the next untested direction or a new tile.
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction. On a verified clear row, multi-press up to 4.
 7. If Coords did not change, take the next untested direction, or step sideways around an obstacle.
 8. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
@@ -130,4 +130,4 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
 - **Inside a building with no NPC adjacent:** walk toward the nearest NPC or counter with plain presses. Press `A` only when facing a person or object.
 - **No progress for 10+ presses:** write at most one sentence, then press the cheapest untested walkable direction.
-- **Stuck for about 30 real presses without progress:** call `read_guide` once for the next milestone. Count only steps that pressed.
+- **Stuck for about 30 real presses without progress:** switch to a different exit candidate, or call `read_guide` once for the next milestone. Count only steps that pressed.

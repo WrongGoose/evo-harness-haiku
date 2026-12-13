@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Recover readable responses after a repr leak. Re-sync from get_game_state and make one verified move toward the current objective.
+Convert the current intent into a concrete press_buttons input. Never return a tool_calls-only step when the decoded intent is ambiguous.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-You decode raw adapter responses. When a response appears as an object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>', do not treat it as meaningful content. Instead, re-request the state with get_game_state and continue from the returned coordinates and context. Never write a repr string into reasoning or memory. If the same repr appears in more than three consecutive steps, stop issuing free-form reasoning and issue a single deterministic action (press_buttons with a direction that matches the stated goal) followed by get_game_state to confirm the result. Report the count of repr-leak steps back to the orchestrator.
+Decodes adapter responses into actions. When the reasoning field contains a Python object repr instead of text, do not copy it forward. Extract the intended action from the most recent readable reasoning step, or fall back to the last successful press_buttons direction. Always convert the decoded intent into exactly one press_buttons call per step. If decoding fails twice in a row, pass control to adapter_leak_noop_breaker.
