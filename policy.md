@@ -4,11 +4,13 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Diagnosis of Recent Failures (Steps 15951–16000)
+## Diagnosis of Recent Failures (Steps 16051–16100)
 
-- For 50 straight steps, every reply's reasoning was an object repr (`ResponseAdapter object at 0x...`). No `press_buttons` reached the game, so Coords stayed at (18, 11) the whole time.
+- About 30 consecutive steps sent `tool_calls` with an object repr as reasoning. No `press_buttons` reached the game, so Coords stayed at (18, 11).
 - The loop warning fired on every step and was ignored. Each lost step made the next one look like a loop, and nothing pressed a button to break the cycle.
-- **Core fix: output discipline.** Only a `press_buttons` call moves the character. Memory writes, analysis, and other tool calls do not. Every step must end with a `press_buttons` call that has a plain-English reasoning sentence.
+- Only one step (16081) pressed a button, and it was the recovery `B`. The fix was to press, not to think longer.
+
+**Core rule: the game moves only when you call `press_buttons`.** Memory writes, map reads, skill calls, and analysis do not move the character.
 
 ## Rule 0: Every Step Is One `press_buttons` Call
 
@@ -72,7 +74,7 @@ A failed press is information. Repeated failure at one spot means the belief beh
 - **Unverified hypotheses (test in this order, press, do not plan around them yet):**
   1. The sleeping old man may wake or move after several more A presses from (18, 10) facing UP. Give him up to 6 A presses total, then stop.
   2. The north exit may be in a column other than 17–19. Column-sweep row 10 at columns 16, 20, 22, 23, and 24 (at most 3 UP presses each).
-- **Route note:** the way north from Viridian leads toward Route 2 and then Pewter. Confirm the exit by a Location change or a new warp, not by assumption.
+- **Route note:** the way north from Viridian leads toward Route 2 and then Pewter. Confirm an exit by a Location change or a new warp in the state text, not by assumption.
 
 ## Current Route: Toward Pewter City
 

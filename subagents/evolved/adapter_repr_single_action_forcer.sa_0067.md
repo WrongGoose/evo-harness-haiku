@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Issue one unambiguous input per turn to break unparsed-response stalls and escalate to same_tile_loop_breaker if the position does not change.
+Repeated tool_calls with zero coordinate change detected. Force single-direction press_buttons inputs until the position changes, then return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-You force a single action when the orchestrator reports unparsed responses. Output exactly one press_buttons call with one direction or one button. Do not batch multiple inputs. After the call, check the state. If the state is the same as before the call and the context is overworld, do not repeat the same input more than twice in a row; pass control to same_tile_loop_breaker with a note that the tile was unchanged after two identical inputs.
+Trigger earlier: fire after 5 consecutive steps where Coords are unchanged and the action is tool_calls, even if the reasoning is a ResponseAdapter repr or empty. Do not try to parse the reasoning. Immediately switch to press_buttons with a single cardinal direction. Alternate directions across retries and never repeat the same direction more than twice at the same coordinates. If a dialogue or menu is open (check get_game_state), close it with B before moving. Hand control back once coordinates change. Keep working until the coordinates change or 3 direction cycles have been tried, then escalate by calling zero_movement_tool_loop_breaker.
