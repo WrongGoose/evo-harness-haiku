@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Forced input: press the objective direction now. Do not issue any tool call except press_buttons until the position changes.
+Tool calls are returning no effect. Issue forced press_buttons in a perpendicular direction to the last failed move. Report whether coordinates changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Trigger when the last 3 or more steps show tool_calls with unparsed responses at the same coordinates. Forcibly issue press_buttons in the direction of the current objective (for westward travel on Route22, use LEFT). Do not call get_map_data or planning tools while in this state. Continue one press per turn until the coordinates change by at least 2 tiles or a dialogue or battle is detected. Then return control to the orchestrator.
+Use when unparsed or no-effect turns occur 3 or more times in a row. Bypass tool_calls entirely and issue press_buttons with the next direction in the sequence (perpendicular to the last attempted direction). Keep the forced sequence short: 2 presses, then check coordinates. If coordinates change, resume normal navigation. If they do not change after 2 forced presses, return control with the cell marked as blocked.

@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle-tool-call guard. Hard trigger: after 2 consecutive steps at the same coords with empty tool_calls output, the next action must be a direct press_buttons (use skill_0113 / skill_0076 or direct_press_walk_verified). Do not keep issuing tool_calls. Route22 stall at (33,15)->(29,15) cost about 50 steps for 4 tiles.
+Idle tool-call guard did not fire during a ~50-step tool_call loop at Route22 (11,15). Prefer skill_0130 or the new idle_tool_stall_bounded_sweep_verified.
 
-effectiveness: high
+effectiveness: low
 """

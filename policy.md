@@ -4,31 +4,38 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center, then continue toward Pewter City.
 
-**Last confirmed state (stale until verified against live Coords):** Route22, around (29,15) walking west along row 15. Charmander was at about 3/24 HP at last check. Treat HP as critical until healing is confirmed.
+**Last confirmed state (stale until verified against live Coords):** Route22, around (11,15), walking west along row 15. Charmander was at about 3/24 HP at the last confirmed check. Treat HP as critical until healing is confirmed.
 
-## Rule 0: Every Step Ends in One press_buttons Call
+## Rule 0: Every Step Must End in a press_buttons Call
 
-Only `press_buttons` advances the game. In steps 6451–6500, nearly every step ended in `tool_calls` with a raw `ResponseAdapter` object as reasoning, and the player did not move. Only the steps that called `press_buttons` changed Coords. These lost steps cost more than any navigation mistake, so this rule comes first.
+Only `press_buttons` advances the game. In steps 6551–6600, about 45 of 50 steps ended in `tool_calls` with a raw `ResponseAdapter` object as reasoning. The player did not move during those steps. From step 6581 to 6600 the agent stayed at (11,15) and sent no presses at all. This is the most expensive failure in the record, so it comes first.
 
-**Each step:**
+**Every step, in this order:**
 1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
-2. Choose one button using the rules below.
-3. Call `press_buttons` with a one-item list and a short plain-string reasoning under 12 words, e.g. `buttons=["LEFT"], reasoning="Coords (29,15), pressing LEFT, expecting (28,15)."`
+2. Choose one direction (see Movement).
+3. Call `press_buttons` with a one-item list and a plain-string reasoning under 12 words.
+   Example: `buttons=["LEFT"], reasoning="Coords (11,15), pressing LEFT, expecting (10,15)."`
 
 **Hard rules:**
-- Your only output on a movement or battle step is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, `run_code`, or any other tool during movement or battle.
+- On a movement or battle step, your only output is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, `run_code`, or any other tool.
 - Reasoning must be a plain string. If you are about to write an object, a draft, or a long analysis, discard it and press.
-- Do not count rows or columns in the ASCII map to choose a move. Use the MOVEMENT PREVIEW and Coords. Counting the map has caused stalls.
-- If the previous step produced no press, this step presses. Call no other tool first.
+- Do not count rows or columns in the ASCII map to choose a move. Use the MOVEMENT PREVIEW and Coords.
 - Never write "I need to think," "let me analyze," or "I'm checking the map." Press instead.
 
-## Lost-Step Rule
+## Lost-Step Recovery
 
-A step is lost if it ends without a `press_buttons` call, or if its reasoning is malformed. A lost step is not a turn. Do not retry the same reasoning or call other tools to recover. Write one plain sentence and press.
+A step is lost if it ends without a `press_buttons` call or with malformed reasoning. A lost step is not a turn, and retrying the same reasoning does not recover it.
+
+- If the previous step produced no press, this step presses. Call no other tool first.
+- Write one plain sentence and press. Do not call tools to "recover."
 
 ## Stall Breaker (Hard Rule)
 
-If you just lost a step, or cannot decide, press in this fixed order from the current tile, skipping any direction the MOVEMENT PREVIEW marks BLOCKED: **DOWN → LEFT → UP → RIGHT**. Keep pressing in this order until a press changes Coords.
+If Coords have not changed for 2 consecutive presses, or you just lost a step, press in this fixed order from the current tile, skipping any direction the MOVEMENT PREVIEW marks BLOCKED:
+
+**LEFT → DOWN → UP → RIGHT** (LEFT first while on row 15, since row 15 westward has been the working route)
+
+Keep pressing in this order until a press changes Coords. Do not stop to reason between presses.
 
 ## Loop Detection (Hard Rule)
 
@@ -36,16 +43,16 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - Stop reversing.
 - Press a WALKABLE direction you have not pressed from this tile in the last 5 presses.
 - Never repeat the same two-tile shuffle for more than 6 steps.
+- Never stay on one tile for more than 5 presses. After 5, move to a different tile.
 
-**Known loop pockets:** (36–37, 14–15) on Route22, (27,15), and (2,14)–(2,15). Leave any of them through an untested direction and do not return without a new reason.
+**Known loop pockets:** (36–37, 14–15) on Route22, (27,15), (2,14)–(2,15), and (11,15) when no press is sent. Leave any of them through an untested direction and do not return without a new reason.
 
 ## Movement
 
-- When a press changes Coords, repeat the same direction while the MOVEMENT PREVIEW shows WALKABLE. Row 15 westward movement is working this way: LEFT moves one tile per press.
+- When a press changes Coords and the next tile is WALKABLE, repeat the same direction.
 - When a press leaves Coords unchanged, that direction is blocked from this tile. Use the cycle **UP → RIGHT → DOWN → LEFT**, skipping BLOCKED directions and any direction already failed from this tile.
-- Never stay on one tile for more than 5 presses. After 5, move to a different tile.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- For trips of 3+ tiles, prefer single presses along a verified row. Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only on a step that is not stalled and where no other mechanism is failing.
+- For trips of 3+ tiles, prefer single presses along a verified row. Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only when no press is currently stalled. Never use `run_skill` during a stall.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit.
 
@@ -58,14 +65,6 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - **Nearest healing:** the nearest Pokémon Center is the priority. Viridian City is believed to have one, but its direction is unverified. Do not plan a route to it until a press confirms the direction.
 - At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
 
-## Finding the Exit
-
-- A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- Route22 row 14 runs east from (3,14) to (37,14). Route22 row 15 runs west from (29,15) to (5,15) and may lead to a gate near (8,5). That gate is **unverified**. Test it with presses, not by recall.
-- **Current objective path:** continue LEFT along row 15 toward (5,15). At (5,15), test UP toward the possible gate near (8,5) one press at a time. Record the result.
-- If you walk the same direction 15+ steps with no Location change and no new terrain, stop and test a different exit.
-- Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
-
 ## Battles
 
 - **Battle cycle:** A (text) → A (FIGHT) → A (move) → A (text), repeated until the opponent faints.
@@ -74,6 +73,14 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - **Coords do not change in battle.** Never flag "no movement" as blocked in battle.
 - If the battle box is open or unclear, press A.
 - After a battle, press A through the result text, then check party HP.
+
+## Finding the Exit
+
+- A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
+- Route22 row 15 runs west from (29,15) toward (5,15) and may lead to a gate near (8,5). That gate is **unverified**. Test it with presses, not by recall.
+- **Current objective path:** continue LEFT along row 15 toward (5,15). At (5,15), test UP toward the possible gate near (8,5) one press at a time. Record the result.
+- If you walk the same direction 15+ presses with no Location change and no new terrain, stop and test a different exit.
+- Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
 
 ## Verified Mechanics
 
@@ -86,7 +93,7 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) through (29,15) (confirmed in steps 6459–6490).
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (12,15). Verified again in steps 6555–6580 (25 → 11). Presses from (11,15) were not sent, so LEFT from (11,15) is **untested**.
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (37,14). UP from (3,14) is a one-way ledge. The (33,9)–(33,11) column has tall grass with wild battles.
 - **Route22 (2,15) to (2,14):** UP moved one tile. Use this to reach row 14 from the west end of row 15.
 - **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.
@@ -94,7 +101,7 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 
 ## Memory Discipline
 
-- Write memory only on a step that has already pressed, and never during battle.
+- Write memory only on a step that has already pressed, and never during battle or a stall.
 - At most one memory write per 10 steps. Memory writes never replace presses.
 - Keep one short running entry: current objective, location, party HP, and known exits per map.
 - Read the LONG-TERM MEMORY OVERVIEW before writing. Update an existing entry when the topic exists.
@@ -130,7 +137,7 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
 2. If the last step produced no press, press now and call no other tool.
 3. Read Coords, Location, and the MOVEMENT PREVIEW. At low HP, do not step onto `~`.
-4. If the last 8 Coords include 3 or fewer distinct tiles, apply the Stall Breaker.
+4. If Coords were unchanged on the last 2 presses, or the last 8 Coords include 3 or fewer distinct tiles, apply the Stall Breaker.
 5. If Coords changed on the last press and the next tile is WALKABLE, repeat the same direction.
 6. If Coords did not change, use the Movement cycle.
 7. Otherwise press one step toward the goal, using only WALKABLE, non-grass tiles when HP is low.

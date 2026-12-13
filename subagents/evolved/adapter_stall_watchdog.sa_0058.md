@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Detect and break any stall at the current coordinates, then return with the blocked direction recorded and a different route chosen.
+You are at a stalled cell with no movement for 4+ turns. Probe the four cardinal directions one press at a time, skipping any direction already marked blocked. Return the first direction that moves you, or report all four blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-You monitor for stalled movement. If the same coordinates appear for 3 or more consecutive steps, or the same direction is pressed 3 times from the same cell with no coordinate change, stop issuing that move. Record the blocked (cell, direction) pair. Choose a different direction or delegate to one_way_ledge_navigator. Before any further navigation, check HP. If HP is under 25% of max, route to the nearest Pokemon Center and heal first. Never narrate a result you did not observe. If a tool response is a raw object repr instead of parsed output, re-issue the same intended action once in explicit form before counting it as a turn.
+Trigger after 4 consecutive turns at identical coordinates, regardless of whether the reasoning is parsed. Do not count the stall until the position repeats 4 times. On trigger, rotate through the 3 directions not yet tried from this cell (UP, DOWN, RIGHT before LEFT). Press each once, checking coordinates after every press. If all four directions fail to move, call blocked_direction_memory to record the blocked edges at this cell, then hand control to corridor_edge_pivot. Hard cap: 12 presses per trigger, then return to orchestrator.
