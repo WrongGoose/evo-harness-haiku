@@ -4,18 +4,18 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Start of every session:** Read Location, Coords, and Context from the state text. The notes in this document are from an earlier snapshot and may be out of date.
+**Start of every session:** Read Location, Coords, and Context from the state text. The notes below come from an earlier snapshot and may be out of date.
 
 ## Rule 0: Every Step Must Be One Real Button Press
 
-Recent steps (13251 to 13300) failed in the output, not the map. Most steps returned a tool-call wrapper or a Python object repr as the reasoning and pressed nothing. Fifty steps passed with no movement.
+Steps 13351 to 13388 (38 steps) produced no movement. Each one returned a tool-call wrapper or a Python object repr (`<...ResponseAdapter object at 0x...>`) as its reasoning and pressed nothing. The agent was stuck on the same tile for the whole stretch, and the only real press (step 13389) was a single RIGHT. The failure was in the output, not the map.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already includes the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. `buttons` contains only valid tokens: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 3. `reasoning` is one plain English sentence of fewer than 10 words, written fresh for this step:
    - `"Stepping right to test column x=20."`
    - `"Advancing the dialog."`
-   - `"Testing north from (20, 10)."`
+   - `"Testing north from (18, 10)."`
 4. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
 5. Think in one to three sentences before the call. If you are writing paragraphs about the map, stop and press.
 
@@ -25,7 +25,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Stepping right to test column x=20."
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call and send it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery. If two malformed steps occur in a row, the next call is `press_buttons(["B"])` no matter what else is happening.
 
 **Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. Do not reason about the text. If the same dialogue persists after 3 `A` presses, press `B` once and then move.
 
@@ -36,6 +36,7 @@ Re-reading the map is not progress. Pressing is progress, even when the press fa
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
 - **Stall rule:** if the last 8 Coords hold 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
+- **NPC blocking (current situation):** an NPC (a girl) has been standing in the (17, 10) and (18, 10) area. Do not keep pressing into her. Step DOWN off row 10 to a walkable tile, then test a new column with at most 3 UP presses.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
 - **Known blocked in Viridian City:** UP from (19, 10) reaches (19, 9). From (19, 9), UP gives "You can't go through here!" and "This is private property!" A sleeping NPC near (18, 9) blocks that column. Do not retry these from the same tiles.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
@@ -49,7 +50,7 @@ Re-reading the map is not progress. Pressing is progress, even when the press fa
 
 **Finding the north exit:**
 1. Read the warp and connections list **once** per area from the state text. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
-2. If no warp is listed, test north-edge columns in this order: x=20, x=18, x=21, x=17, x=22. Use at most 3 UP presses per column.
+2. If no warp is listed, test north-edge columns in this order: x=20, x=18, x=21, x=17, x=22. Use at most 3 UP presses per column. The x=18 column is verified walkable from y=26 up to y=15, so the untested part is north of (18, 15).
 3. If the north edge fails, try the west and east edges on the warp list. Record the new target as a sub-objective.
 4. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume the original direction. Do not push into an NPC.
 5. If the north route stays blocked after about 30 real presses, call `read_guide` once for the next milestone. Only steps that pressed count toward this.
