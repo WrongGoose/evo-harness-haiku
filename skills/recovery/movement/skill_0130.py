@@ -1,6 +1,6 @@
 """bounded_sweep_until_position_changes
 
-bounded_sweep_until_position_changes. Bounded, but the sweep keeps returning to the blocked tile. Should exclude the blocked direction.
+Did not resolve the ViridianCity NPC-block loop (steps 21451-21500). Verify it actually issues presses and does not return unparsed output.
 
 effectiveness: low
 """

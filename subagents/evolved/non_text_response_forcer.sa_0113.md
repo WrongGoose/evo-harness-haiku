@@ -8,7 +8,7 @@ Detects when the agent's reasoning output is a non-text object repr (e.g. Respon
 
 ## Directive
 
-Restore parseable reasoning output and issue a concrete single-button action. If reasoning remains unparsed, escalate to the unchanged-state loop breaker.
+Force a valid, executed button press on every turn. Recover from unreadable responses by immediately pressing a direction or B.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return success when the agent's reasoning is readable text again and the positio
 
 ## Instructions
 
-Extended trigger: this subagent should also activate when the reasoning field is a non-string object (e.g. a raw ResponseAdapter repr) on 3 or more consecutive steps, not only when the agent emits non-text output. On activation, first issue one plain press_buttons call (A) to clear any pending prompt, then re-request a short plain-text action plan from the main agent in the form 'DIR:<up|down|left|right|A|B>'. Do not accept a plan that repeats the previous direction more than twice. If the same unparsed reasoning persists after two re-requests, hand control to unchanged_state_loop_breaker.
+Use this when the main agent's turns return unrendered response objects or produce no executed action. Every turn must end with exactly one concrete press_buttons call. If the previous turn's reasoning is an unreadable object, do not repeat it; immediately issue a press_buttons call for the next intended direction, or B if no direction is clear. Keep reasoning to one short sentence that names the button being pressed and the expected result. If three turns in a row end without a press_buttons call, invoke tool_call_noop_breaker.

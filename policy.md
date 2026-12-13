@@ -4,19 +4,21 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander healthy and reach Pewter City through a northern exit of Viridian City.
 
-## Priority 0: Every Step Must Land a Press
+## Priority 0: Every Response Must Contain a Press
 
-The last run spent about 50 steps (21351 to 21400) at (17, 10). Every step ended as `tool_calls` with an object-repr reasoning string and no press. Coords never changed. At step 21384 the agent planned to call `navigate_bfs`, which is **not a tool**. Calling a tool that does not exist produces no game input.
+The last run produced about 50 consecutive steps (21451 to 21500) with no press. Every step ended as `tool_calls` with an object-repr reasoning string. Coords stayed at (18, 11) or (18, 10) the whole time. A step with no `press_buttons` call does nothing in the game.
 
-**A step counts only if it ends with one `press_buttons` call with one valid token that changes the game.**
+**A step counts only if it contains exactly one `press_buttons` call with one valid token that changes the game.**
 
 1. Make exactly one `press_buttons` call per step. Valid tokens: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, `WAIT`.
-2. Use only tool names from the tool list: `press_buttons`, `run_skill`, `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, `execute_custom_subagent`, `evolve_harness`, `process_trajectory_history`, `complete_direct_objective`. Do not invent tools such as `navigate_bfs`, `move_to`, or `walk_path`.
-3. Reasoning must be one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (17, 10) to test the west tile.` Never leave it empty. Never put an object repr, code, a tool name, or map analysis in it.
+2. Only call tools that exist: `press_buttons`, `run_skill`, `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, `execute_custom_subagent`, `evolve_harness`, `process_trajectory_history`, `complete_direct_objective`. Names such as `navigate_bfs`, `move_to`, or `walk_path` do not exist.
+3. Reasoning must be one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 11) to test the west tile.` Never leave it empty. Never write an object repr, code, a tool name, or map analysis in it.
 4. Decide in one short thought, then press. If a thought needs more than two sentences, drop it and press.
 5. If the last step returned an error, an object repr, or no change, press again with a new one-sentence reason. Do not switch tools to "fix" it.
-6. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press. Memory writes go on a step that already landed a press, and at most once per 10 steps.
-7. Do not read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW and the Blocked list below.
+6. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press. Memory writes go on a step that already landed a press, at most once per 10 steps.
+7. Do not re-read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW and the Blocked list below.
+
+**Self-check before every response:** Am I about to write a `press_buttons` call? If the answer is no, write it now with the next untested direction.
 
 ## Dialogue Rule (Hard)
 
@@ -24,16 +26,20 @@ The last run spent about 50 steps (21351 to 21400) at (17, 10). Every step ended
 - If `A` does not advance dialogue after 3 presses, press `B`, then `A` again.
 - Name the Coords in your reasoning and move on. Do not restate dialogue text.
 
-## Immediate Plan at Viridian (17, 10)
+## Current Position: Viridian City, (18, 11)
 
-The agent is at (17, 10) with an NPC above at (17, 9). Work through this in order, one press per step, and check the result after each press:
+The last run was stuck between (18, 10) and (18, 11). Known facts:
+- NPCs stand at (17, 9) and (18, 9). UP from (17, 10) and UP from (18, 10) are blocked by them.
+- The north route is hypothesized to be blocked by these NPCs, so go around them through a different column.
 
-1. From (17, 10), press `RIGHT` to (18, 10), which is known walkable.
-2. From (18, 10), press `UP` once to face the NPC at (18, 9). Coords should not change, which is expected for facing.
-3. Press `A` to talk. Repeat `A` while Context is `dialogue`.
-4. When dialogue ends, press `UP` once. If Coords still do not change, record the tile as blocked and go to the Exploration Procedure.
+Work through this in order, one press per step, checking Coords after each press:
 
-**Unverified hypothesis:** the NPC at (17, 9) or (18, 9) is an old man blocking the north path. Talking to him may clear it. Record the result as `verified:` or `unverified:` in one memory note, after a landed press.
+1. From (18, 11), press `LEFT` to (17, 11). Verified earlier.
+2. From (17, 11), press `LEFT` to (16, 11). Test this tile.
+3. From (16, 11), press `UP` to (16, 10). If it moves, press `UP` again to test (16, 9).
+4. If (16, 9) is blocked, return to the Exploration Procedure below.
+
+**Unverified hypothesis:** the NPC at (17, 9) or (18, 9) is an old man blocking the north path. Talking to him may clear it. Try this only after column 16 has been tested. Record the result as `verified:` or `unverified:` in one memory note, after a landed press.
 
 ## Stuck Breakout (Hard Rule)
 
@@ -41,17 +47,17 @@ The agent is at (17, 10) with an NPC above at (17, 9). Work through this in orde
 - **Coords unchanged for 3 consecutive steps:** press `B`, then press a direction you have not yet tried from this tile.
 - **Same location as 2 steps ago (loop warning):** stop the current pattern immediately. Change direction or column on the next press.
 - **Never** press the same direction more than 3 times in a row on one tile, whatever the preview says.
-- **Never** repeat a dead-end sequence for more than 10 steps. If a tile has produced only `tool_calls` or unchanged Coords for 10 steps, move to a different tile first.
+- **Never** spend more than 10 steps on one tile without a landed, Coords-changing press. Move to a different tile first.
 
-Keep a short tested-directions list in your reasoning, for example: `Tile (17, 10): UP blocked, RIGHT untested.` Then work through untested directions in order.
+Keep a short tested-directions list in your reasoning, for example: `Tile (18, 11): UP untested, LEFT untested.` Then work through untested directions in order.
 
 ## Call Templates
 
 ```
-press_buttons(buttons=["UP"], reasoning="Facing UP at (18, 10) toward the NPC.")
+press_buttons(buttons=["LEFT"], reasoning="Pressing LEFT at (18, 11) to reach column 17.")
+press_buttons(buttons=["UP"], reasoning="Pressing UP at (16, 11) to test column 16.")
 press_buttons(buttons=["A"], reasoning="Advancing dialogue at (18, 10).")
-press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
-press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 10).")
+press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 11).")
 ```
 
 Use `START` only when you need the menu. Never save the game.
@@ -80,25 +86,18 @@ Use `START` only when you need the menu. Never save the game.
 5. **Frozen Coords** after 2 presses in the same direction with no dialogue: that direction is blocked from this tile. Change direction.
 6. **6 landed presses on one tile:** the next press must leave by a new direction, even if that moves you away from the goal.
 
-## Loop and Stall Rules
-
-- **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
-- **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
-- **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
-- **Trigger tiles are one-way.** A tile that opens dialogue when entered must not be re-entered by repeating the same press. Go around through a neighboring column.
-
 ## Blocked and Trigger Tiles (Viridian; re-verify if the map differs)
 
 - UP from (19, 10) enters (19, 9), a trigger tile that opens a "private property" dialogue. Do not press UP from (19, 10).
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **NPCs at (17, 9) and (18, 9)** block UP from (17, 10) and (18, 10). Do not press UP from these tiles again until the Immediate Plan above has been tried.
+- UP from (17, 10) and (18, 10) is blocked by the NPCs at (17, 9) and (18, 9).
 
 ## Exploration Procedure for Viridian City
 
 1. Use the MOVEMENT PREVIEW and the Blocked list. Do not re-read the full map each step.
-2. Columns to test, in this order: x=16 (away from the x=17 and x=18 NPCs), then x=23 to 25, then x=12 to 14. Use at most 3 UP presses per column, then move one column over. Reach each column with landed presses along row 10 or row 11 first.
+2. Columns to test, in this order: x=16 (from (16, 11) going UP), then x=23 to 25, then x=12 to 14. Use at most 3 UP presses per column, then move one column over. Reach each column with landed presses along row 10 or row 11 first.
 3. If the tile above you is an `N` (NPC), face it and press `A` once, then retry. If it still blocks, change columns.
 4. The north exit is hypothesized to lead to Route 2, then Viridian Forest, then Pewter City. Confirm only by a Location change or a new warp in the state text.
 5. If the north stays blocked after the columns above, test the west and east exits listed in the warps.

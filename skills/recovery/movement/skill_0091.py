@@ -1,6 +1,6 @@
 """stall_sweep_until_position_changes_auto
 
-stall_sweep_until_position_changes_auto did not resolve the Route22 [37,14] stall. Needs an escalation step (menu or B press) if the sweep fails.
+Stall sweep failed to break a ~50-step loop at ViridianCity (18,11) with NPC blockers; prefer npc_blocked_route_sidestep_verified for NPC-blocked tiles.
 
 effectiveness: low
 """

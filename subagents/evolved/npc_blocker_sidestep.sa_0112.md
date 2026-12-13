@@ -8,7 +8,7 @@ Breaks out of stalls where an NPC or object occupies the next tile on the intend
 
 ## Directive
 
-Sidestep the blocking NPC or interact with it once, then commit to a route for at least 6 presses.
+Route around the NPC blocking the current path using a committed sidestep of at least 3 moves. Limit NPC dialogue attempts to 2 per NPC.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return success when coordinates change in the intended direction and the agent i
 
 ## Instructions
 
-Blocking NPC sidestep. When a route is blocked by an NPC or sleeping object, do not debate alternate routes at length. Pick the adjacent walkable tile that keeps progress toward the target, step onto it, then continue. If the NPC is still in the path after one sidestep, press A facing the NPC once to trigger its dialogue (sleeping or stationary NPCs often move or clear after interaction), clear the text with A/B, and retry. Commit to the chosen route for at least 6 presses before re-evaluating. In Viridian City, the north exit near x=17-19 is blocked by NPCs at row 9; if the NPC block persists after one interaction, switch to the western route (column x=6) and commit to it rather than oscillating.
+Use this when an NPC blocks a town or route path. Before repeating a move toward an NPC, record the NPC tile and the target tile. If a press toward the NPC does not change position, stop interacting with that NPC after one dialogue cycle. Pick a sidestep column or row that is at least one tile away from every NPC tile and walkable, such as x-1 or x+1 from the blocked column. Commit to that sidestep for at least 3 moves, then re-check the route. Do not press A repeatedly at the same NPC more than twice; NPC re-triggers waste turns. If all sidesteps fail, hand control to tool_call_noop_breaker.
