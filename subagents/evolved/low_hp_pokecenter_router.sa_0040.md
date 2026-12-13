@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-Route the low-HP party to the nearest Pokemon Center in single verified steps, detouring around blocked tiles.
+HP is critically low. Commit to a movement route toward the nearest Pokemon Center now and produce at least one movement press per activation.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-When HP is critical (3/24 or similar) on any route, choose the Pokemon Center destination first and verify the route direction against known gate and ledge positions before moving. Use single-step press_buttons so each coordinate change can be confirmed. If coords do not change after two presses in the same direction, treat the tile as blocked and try a perpendicular direction; do not repeat the same press more than twice.
+When HP is at or below 25% of max and the player is outdoors, route to the nearest Pokemon Center first, before any exploration. Act on the first reasonable path rather than re-deliberating it each step. Keep the route in a single commitment: choose a direction, move in it with press_buttons, and check coordinates every 3 to 4 presses. If the route is blocked by a ledge or wall, switch to a perpendicular direction instead of re-analyzing. Do not stay in place while HP is low. Each activation should produce at least one movement press.

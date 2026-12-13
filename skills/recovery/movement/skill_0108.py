@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-Replaced with a code-level fallback. The original relied on the model producing a direct press, which did not happen when tool_calls returned no output.
+no_output_direct_press_fallback failed to restore movement during the no-output stall on Route22. Replace with the bounded, position-verified sweep.
 
 effectiveness: low
 """

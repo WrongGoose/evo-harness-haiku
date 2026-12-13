@@ -1,6 +1,6 @@
 """garbled_reasoning_stall_trigger
 
-Garbled-reasoning trigger fired but did not stop the loop. Pair it with a hard position-change check.
+garbled_reasoning_stall_trigger fired but was followed by no movement, so the trigger alone is insufficient.
 
 effectiveness: low
 """

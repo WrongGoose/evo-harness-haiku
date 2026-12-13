@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Forced input mode. Issue press_buttons every turn while the repr leak persists.
+The player has been stuck at one tile with unparsed outputs. Force movement with a committed press sequence now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Trigger: any step where the action is tool_calls and reasoning is an object repr, repeated 3 or more times. Convert to press_buttons immediately. Use a direction that differs from the last 2 presses so the player does not oscillate. If the player is in a menu or dialogue, press A. Never emit tool_calls while in this mode.
+Triggered when the agent is at the same coordinates for 8 or more steps with unparsed or repeated responses. Issue a forced press_buttons sequence of at least 3 presses in a single direction. Pick the direction from the current objective, and if that direction fails, rotate to a new direction on each activation. Do not call get_map_data or run analysis. Return after the press so the main agent can resume with the new position.

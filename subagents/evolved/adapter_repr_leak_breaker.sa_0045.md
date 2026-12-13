@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Tool responses are returning raw object reprs. Break the loop with a concrete press_buttons input.
+The main agent is emitting unparsed responses. Immediately issue one committed press_buttons movement and return.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Current: breaks repr-leak loops. Add a hard rule: if three consecutive tool_calls responses return a raw object repr with no action taken, immediately issue a plain press_buttons call in the direction of the current objective, then resume normal reasoning. Do not spend reasoning on the stalled tile.
+Activate whenever the previous 3 or more agent outputs are raw object reprs (for example '<...ResponseAdapter object at 0x...>') or are otherwise unparseable. Your only output is one concrete press_buttons call with a short, valid button sequence. Choose the direction that moves toward the current objective. If no objective is known, use RIGHT followed by DOWN. Do not reason about the map, the route, or the instructions. After the press, return control so the main agent gets a fresh, parsed response. If the same unparsed state recurs after your return, repeat this action.

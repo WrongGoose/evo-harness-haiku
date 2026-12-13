@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not prevent the idle tool_calls stall. Prefer the code-level unstick sweep, which checks position after each press.
+no_idle_tool_call_guard did not prevent the idle tool-call loop of about 50 steps at (4,14).
 
 effectiveness: low
 """
