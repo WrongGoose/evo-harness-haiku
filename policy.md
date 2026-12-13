@@ -6,21 +6,22 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-The last run lost about 90 steps. Roughly 75 of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them, and the agent stayed on (17,10) for about 35 steps. A step only counts if it is a `press_buttons` call. Long reasoning, memory writes, and skill calls produced no press and no progress.
+The last run lost about 90 steps. About 75 of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17,10) for about 35 steps. Step 20494 shows the failure mode: a multi-sentence analysis in the reasoning field, and the call still did not land.
 
-**Every step, without exception:**
-1. Make exactly one `press_buttons` call with one token: `["UP"]`, `["A"]`, `["B"]`, `["LEFT"]`, `["RIGHT"]`, `["DOWN"]`, or `["START"]`.
-2. Write `reasoning` as one plain English sentence of 5 to 12 words that includes the live Coords. Never leave it empty. Never paste an object repr, code, a tool name, a variable, or a line from this document.
-3. Write the sentence first, then the press. Do not analyze the map in the reasoning field.
-4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons` with a new literal sentence. Do not switch tools to "fix" it.
-5. **Hard rule:** do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, or `evolve_harness` on any step that has not landed a press. These calls have produced zero progress when made in place of a press.
+**The step counts only if it is a `press_buttons` call that changes the game.**
+
+1. Make exactly one `press_buttons` call with one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`.
+2. `reasoning` is **one plain sentence of 5 to 12 words** that includes the live Coords. Never empty. Never analysis. Never code, a tool name, a variable, or a line from this document.
+3. Do not analyze the map in the reasoning field. Decide the direction in one short thought, then press.
+4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons` with a new one-sentence reasoning. Do not switch tools to "fix" it.
+5. **Hard rule:** do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on any step that has not landed a press. These calls produced zero progress when made in place of a press.
 
 ## Call Templates
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Moving LEFT from (17, 10) to test column 16 northward.")
-press_buttons(buttons=["UP"], reasoning="Testing UP from (16, 10) toward the northern row.")
-press_buttons(buttons=["A"], reasoning="Advancing the dialog box at (19, 9).")
+press_buttons(buttons=["LEFT"], reasoning="Moving LEFT from (17, 10) to test column 16.")
+press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
+press_buttons(buttons=["A"], reasoning="Advancing the dialog at (18, 9).")
 press_buttons(buttons=["B"], reasoning="Cancelling to reset input from (21, 11).")
 ```
 
@@ -28,11 +29,11 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Per-Step Checklist
 
-1. Did the last press change anything (Coords, Context, or dialog text)? If not, apply the Lost-Step Protocol.
-2. Context is `dialogue`, or a text box is open? Press `A`. Do nothing else.
+1. Did the last press change Coords, Context, or dialog text? If not, apply the Lost-Step Protocol.
+2. Context is `dialogue` or a text box is open? Press `A`. Do nothing else.
 3. Read Location, Coords, party HP, and MOVEMENT PREVIEW. At low HP, avoid tall grass (`~`).
-4. Check the Blocked and Trigger Tiles list. Skip any direction already marked blocked from this tile.
-5. If the last press moved you and the next tile is walkable, continue in that direction (up to 3 presses on a clear line).
+4. Check the Blocked list below. Skip any direction already blocked from this tile.
+5. If the last press moved you and the next tile is walkable, continue that direction (up to 3 presses on a clear line).
 6. Otherwise press the next untested direction from the exploration procedure.
 
 ## Lost-Step Protocol
@@ -42,33 +43,32 @@ Use `START` only when you need the menu. Never save the game.
 3. **3 lost steps in a row:** alternate `B` and a press in a new direction until a step lands.
 4. **Dialogue that does not advance:** after 3 `A` presses with Context still `dialogue`, press `B`, then alternate `A` and `B` until Context is `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 presses in the same direction with no dialogue open, that direction is blocked from this tile. Change direction.
-6. **Stuck on one tile for 6 or more steps:** leave the tile by a direction you have not tried yet, even if it moves you away from the goal. Do not wait for a better plan.
+6. **On one tile for 4 or more landed presses:** leave by a direction you have not tried, even if it moves you away from the goal.
 
 ## Loop and Stall Rules
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
-- **Trigger tiles are one-way.** A tile that opens dialogue when entered (for example (19, 9)) must not be re-entered by repeating the same press. Once a trigger has fired, never press toward it again from the same tile. Go around through a neighboring column.
-- **Same tile for 4 landed presses:** dead end. Leave by a different route or action (talk, sign, door).
+- **Trigger tiles are one-way.** A tile that opens dialogue when entered (for example (19, 9)) must not be re-entered by repeating the same press. Go around through a neighboring column.
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
-- **Stall** (last 8 Coords cover 3 or fewer tiles): leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
 
 ## Blocked and Trigger Tiles (Viridian, from earlier runs, re-verify if the map differs)
 
-- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. (19, 9) is a trigger tile. Do not press UP from (19, 10) again to go north.
+- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. (19, 9) is a trigger tile. Do not press UP from (19, 10) to go north.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **UP from (17, 10) is blocked by an NPC at (17, 9).** NPCs at (17, 9) and (18, 9) are obstacles that may move. Do not spend more than 3 presses trying to get past a standing NPC. Move one column over and retry, or talk to the NPC once with `A` from an adjacent tile and then retry.
+- **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) may be the northern obstacle. Do not spend more than 3 presses trying to pass a standing NPC.
+  - Hypothesis (unverified): pressing `A` while facing a sleeping NPC from an adjacent tile may wake or move him. Try this once, from (18, 10) facing UP, before testing other columns.
 
 ## Exploration Procedure for Viridian City
 
-1. Read the ASCII map once, on a step right after a landed press. Write down the northern-most walkable row. Do not re-read the map every step.
-2. Viridian's northern exit is the candidate route. The north side of Viridian leads to Route 2, and Route 2 leads on toward Pewter City (hypothesis; confirm by a Location change). Confirm it only by a Location change or a new warp in the state text.
+1. Read the ASCII map once, on a step right after a landed press. Note the northern-most walkable row. Do not re-read the map every step.
+2. The north side of Viridian leads to Route 2, which leads toward Pewter City (hypothesis). Confirm only by a Location change or a new warp in the state text.
 3. Test columns away from the known blocked tiles, in this order: x=16, then x=23 to x=25, then x=12 to x=14. Use at most 3 UP presses per column, then move one column over.
-4. If the tile above you is an `N` (NPC), step sideways and try again from the adjacent column. Record each result as `verified:` or `unverified`.
+4. If the tile above you is an `N` (NPC), talk to it with `A` once from the adjacent tile, then retry. If it still blocks, move to another column.
 5. Test the west and east exits listed in the warp list.
-6. Do not spend more than about 30 landed presses in one area without calling `read_guide`. Call `read_guide` only after a landed press, never instead of one.
+6. After about 30 landed presses in one area with no progress, call `read_guide`. Call it only after a landed press, never instead of one.
 
 ## Navigation
 
@@ -78,7 +78,7 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Dialogue and Battle
 
-- **Dialogue:** press `A` while Context is `dialogue`. One short call per `A`. Do not write analysis during dialogue.
+- **Dialogue:** press `A` while Context is `dialogue`. One short call per `A`. No analysis during dialogue.
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints or flees.
 - **Low HP in a wild battle (lead below about 1/3):** `DOWN`, `RIGHT`, `A` to run. Verified: this ended a wild Rattata fight with "Got away safely!"
 - **Coords do not change in battle.** Do not flag "no movement" as blocked during battle.

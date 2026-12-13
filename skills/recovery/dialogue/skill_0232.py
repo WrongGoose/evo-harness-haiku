@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-Trigger condition should include unparseable reasoning (ResponseAdapter object repr) combined with an unchanged position for 5 or more steps.
+no_output_stall_trigger_direct_mode: did not break a 50-step no-output loop at ViridianCity (17,10). Add a position-change verification and a bounded attempt count before relying on it.
 
-effectiveness: medium
+effectiveness: low
 """
