@@ -1,3 +1,3 @@
 # Viridian (17,10) 50-step repr streak: forced recovery
 
-Steps 15351-15400: about 50 consecutive unparsed tool_calls at Viridian (17,10). Girl NPC at (17,9) blocks UP. Old man at (18,9) blocks the RIGHT-then-UP route. When the repr streak starts here, do not reason first. Send press_buttons with one of LEFT, DOWN, or RIGHT immediately, then re-read the state. Do not repeat UP from (17,10) more than once without a position change.
+Viridian (17,10) repr streak: forced recovery. Recurred at steps 18151-18200+ (50+ consecutive repr turns at the same tile). A single press_buttons recovery did not hold; escalate to a different action type (see mem_0195) and cap deliberation with a step budget.

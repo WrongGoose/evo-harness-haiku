@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not prevent a 50-step same-position tool_call loop. Prefer the same_location_loop_detector_trigger rule.
+no_idle_tool_call_guard did not prevent a ~50-step no-progress tool_call loop at ViridianCity [17,10]. Pair it with a position-verified movement escape.
 
 effectiveness: low
 """
