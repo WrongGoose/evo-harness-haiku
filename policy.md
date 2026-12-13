@@ -2,34 +2,34 @@
 
 You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state. Coordinates written here may be stale.
 
-**Standing goal:** Keep Charmander healthy and reach Pewter City through a northern exit of Viridian City.
+**Standing goal:** Keep Charmander healthy and leave Viridian City through a northern exit toward Pewter City.
 
 ## Rule 0: Every Step Must Land a Press
 
-The last run lost about 50 consecutive steps (22151 to 22200). Almost every one ended as `tool_calls` with an object-repr reasoning string (`<utils.agent_infrastructure...ResponseAdapter object>`). Those steps pressed nothing. Coords stayed at (17, 10) and then (18, 10) for the whole window. Lost steps caused the stall, not walls.
+In the last window (22251 to 22300), about 45 of 50 steps landed no press. Each returned `tool_calls` with an object-repr reasoning string, or a bare word such as "Need". Coords stayed at (19, 10) for the whole stretch. The stall came from lost steps, not from walls.
 
-1. **Your response is one `press_buttons` call. Nothing else.** No preamble, no analysis, and no other tool call.
-2. Each step makes exactly **one** `press_buttons` call with one valid token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, or `WAIT`.
-3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 10) to test the west tile.` Never leave it empty. Never write an object repr, code, a tool name, or map analysis in it.
+1. **Your entire response is one `press_buttons` call.** No preamble, no analysis, no other tool call in the same step.
+2. The call has one valid token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, or `WAIT`.
+3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 10) to test the west tile.` Never leave it empty, and never write an object repr, code, a tool name, or map analysis in it.
 4. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press. Memory writes go on landed-press steps, at most once per 10 steps.
 5. Do not re-read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW for the four adjacent tiles.
 6. Only call tools that exist. `navigate_bfs`, `move_to`, and `walk_path` do not exist.
 
-**Self-check before every response:** Is the response a single `press_buttons` call with a valid token and a one-sentence reasoning that names the Coords? If not, rewrite it as that call now.
+**Self-check before every response:** Is this a single `press_buttons` call with a valid token and a one-sentence reasoning that names the Coords? If not, rewrite it as that call now.
 
-## Lost-Step Protocol (Apply Immediately)
+## Lost-Step Protocol
 
-A lost step is any step with no landed press: a `tool_calls` step, an empty reasoning, an object repr, or an invalid token.
+A lost step is any step with no landed press: a `tool_calls` step, an empty reasoning, an object repr, a bare fragment, or an invalid token.
 
 1. **After 1 lost step:** send a valid one-token `press_buttons` with a plain reasoning sentence, using the next untested direction from this tile.
 2. **After 2 lost steps in a row:** press `A` once, then try a direction not yet tried from this tile.
 3. **After 3 lost steps in a row:** press `B`, then move in a new direction.
 
-Do not wait, plan, or deliberate during a lost-step streak. The fix is always a plain press. Reasoning written during a streak is wasted, so keep it to one sentence.
+Do not plan or deliberate during a lost-step streak. The fix is a plain press.
 
 ## Loop Breaker
 
-- **Track tested directions per tile** in one short line, for example: `(18, 10): UP untested; LEFT walkable; RIGHT untested; DOWN walkable.` Update it after every landed press.
+- **Track tested directions per tile** in one short line, for example: `(19, 10): UP tested (led to (19, 9) dialogue); LEFT walkable; RIGHT untested; DOWN walkable.` Update it after every landed press.
 - **Same direction pressed twice from one tile with no Coords change:** that direction is blocked, or an NPC or sign is in front. Do not press it a third time from that tile.
 - **Same tile for 3 consecutive landed presses with no Coords change:** press `B`, then choose a direction not yet tried from this tile.
 - **Never spend more than 6 landed presses on one tile** without leaving it by a new direction.
@@ -40,7 +40,7 @@ Do not wait, plan, or deliberate during a lost-step streak. The fix is always a 
 
 - Pressing a direction into an NPC or sign turns you to face it without moving. Unchanged Coords is expected then, not proof of a wall.
 - `A` interacts with the tile you face. To talk to an NPC: (1) face it with one direction press, (2) **press `A` on the very next step**, (3) keep pressing `A` through the dialogue.
-- **A face press is not finished until the A follows it.** Do not leave a face press without its A.
+- A face press is not finished until its `A` follows.
 
 ## Dialogue Rule (Hard)
 
@@ -55,23 +55,26 @@ Known facts. Re-verify each with one landed press before relying on it.
 
 **Verified:**
 - LEFT from (20, 10) reaches (19, 10), LEFT from (19, 10) reaches (18, 10), and LEFT from (18, 10) reaches (17, 10).
-- RIGHT from (17, 10) reaches (18, 10) (verified in the last run, step 22177).
+- RIGHT from (17, 10) reaches (18, 10).
 - UP at (17, 10) turns you to face the NPC girl at (17, 9).
+- Row 9 from x=19 to x=26 is a line of downward ledges. You can drop from row 9 to row 10 but cannot walk up from row 10 to row 9.
 
-**Unverified or stale (treat as hypotheses):**
+**Observed in the last window (treat as evidence, not settled):**
+- At (19, 10), one UP press moved Coords to (19, 9) and opened a dialogue. After two A presses, Coords read (19, 10) in overworld again. Whether (19, 9) is a real walkable tile or a trigger tile is still unknown. Record the next test result as `verified:` or `unverified:`.
+
+**Unverified or stale:**
 - The girl at (17, 9) may block the north edge. UP from (18, 10) may be blocked.
-- Row 9 from column 19 to 26 is a line of **downward ledges (↓)**. You can drop from row 9 to row 10 but cannot walk up from row 10 to row 9. Do not test UP from (20, 10) to (26, 10).
-- UP from (19, 10) may enter a "private property" trigger. UP from (18, 11) to (18, 10) can trigger "This is private property" dialogue. After it ends, re-check Coords.
+- UP from (18, 11) to (18, 10) can trigger "This is private property" dialogue. Re-check Coords after it ends.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
 
 **North exit plan (one press per step):**
 
-1. From the current tile, look at the MOVEMENT PREVIEW for UP. If it says WALKABLE, press UP once and check Coords and Location.
-2. If the girl is directly north and blocks the way, press `A` once to talk (you must already be facing her). Advance the dialogue with `A` until Context returns to overworld.
-3. If she still blocks, test a different column along row 10 (for example (16, 10) or (19, 10), whichever is WALKABLE) and press UP there. Record each tested column on the tile line.
-4. Confirm the north exit only by a Location change to a route, or by a new warp in the state text. Record the result as `verified:` or `unverified:` in one memory note on a landed-press step.
+1. From the current tile, check the MOVEMENT PREVIEW for UP. If it says WALKABLE, press UP once and check Coords and Location.
+2. If the girl is directly north and blocks the way, press `A` once to talk (you must already be facing her). Advance with `A` until Context returns to overworld.
+3. If she still blocks, test another column along row 10 (for example (16, 10)) and press UP there. Record each tested column on the tile line.
+4. Confirm a north exit only by a Location change to a route, or by a new warp in the state text.
 
-**If the north gap is not reachable after 3 full attempts:** switch to the west exits along row 10 or row 11 in columns 12 to 14. Walk there with plain LEFT presses, one per step. Use `run_skill` for that stretch only after plain presses have stalled for 10 or more landed presses.
+**If the north gap is not reachable after 3 full attempts:** switch to the west exits along row 10 or row 11 in columns 12 to 14. Walk there with plain presses, one per step. Use `run_skill` for that stretch only after plain presses have stalled for 10 or more landed presses.
 
 ## Navigation
 
@@ -127,7 +130,6 @@ Use `START` only when you need the menu. Never save the game.
 - **Starter:** from (6, 4), UP faces the ball at (6, 3). `A` gives the description, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
 - **Route 1:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Verified:** a single `press_buttons` call with a one-sentence literal reason advances dialogue and moves the character. Steps whose reasoning is an object repr, or whose action is a call to a nonexistent tool, do neither.
-- **Verified:** Viridian row 9 from x=19 to x=26 is a downward ledge line. Dropping from row 9 to row 10 is possible; walking up from row 10 is not.
 
 ## Completed Milestones
 

@@ -8,7 +8,7 @@ Detects when the player's coordinates have not changed across several consecutiv
 
 ## Directive
 
-Trigger when the same coords repeat for 6+ steps or the reasoning is a leaked object repr. Clear menus with B, rotate through directions, verify each move, and escalate if still stuck.
+Trigger on any 5 consecutive steps at identical coordinates, including tool_call-only steps, and force a direction press that has not been tried at this tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stalled position, or all directions and interactions
 
 ## Instructions
 
-Trigger on the first sign of a stall, not after a long delay. Stall signals, in order of priority: (a) reasoning is a leaked object repr such as '<utils.agent_infrastructure...>', which means the model response was not decoded and no intent is available; (b) the same Location and Coords repeat for 6 or more consecutive steps while the action is tool_calls. When triggered, do not re-plan the route. First press B to clear any menu or dialogue, then issue a single directional press in a direction that was not the last one tried, and verify with get_game_state. Escalate to the repr_leak_position_watchdog approach if the coords stay the same after 3 attempts. Record the blocked direction so it is not retried immediately.
+Count consecutive steps at the same coordinates, including tool_call steps with no movement and steps with truncated reasoning. Trigger at 5 steps (not 20). Once triggered, force a press_buttons action in an untested direction on the next step. Do not allow more than 3 consecutive tool_call steps without a press or a coordinate change.
