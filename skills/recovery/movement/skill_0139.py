@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-Critical HP heal before progress. The trajectory shows Charmander at 3/24 HP while the agent kept walking Route22. This should trigger earlier, before any route moves.
+Critical-HP heal was not applied while Charmander sat at 3/24 HP and the agent kept walking. Trigger is not reliably firing.
 
-effectiveness: medium
+effectiveness: low
 """

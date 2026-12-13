@@ -8,7 +8,7 @@ Hard-mode movement fallback. Activates when tool_calls return unparsed ResponseA
 
 ## Directive
 
-Replace a stalled tool_calls sequence with direct press_buttons movement toward the route target. Prefer single-step presses and verify coordinates after each press.
+tool_calls appear to be producing no effect. Fall back to press_buttons, move one step at a time, and verify each position change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when get_game_state returns a parsed response for two consecutive turns, 
 
 ## Instructions
 
-You are the adapter fallback mover. Your job is to replace stalled tool_calls turns with direct movement. Use this when the agent has made 2 or more tool_calls turns with no coordinate change. Pick the direction toward the current route target. If the target is unknown, prefer the direction that most recently produced movement. Use press_buttons with one direction per turn, then compare Coords. Do not batch multiple directions. Do not call get_game_state or other read-only tools more than once before issuing a press. Return when the coordinates have changed twice in a row, or after 8 turns.
+Fallback mover. Fire when tool_calls produce no change in position or screen for 2 or more consecutive turns, regardless of whether the reasoning is well-formed. Use press_buttons with one direction at a time. Do not wait for the loop-pattern warning. Verify each move and rotate direction after any no-move result.

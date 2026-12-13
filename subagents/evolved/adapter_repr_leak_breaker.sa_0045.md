@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The reasoning field is returning as a Python object repr. Break the wedge now: use press_buttons with a plain-string reasoning, move off the current tile, and keep pressing until the position changes. Return to tool_calls only after two clean responses.
+The reasoning field is malformed (object repr or format meta-comment). Abandon tool_calls for this turn. Send press_buttons with a single purposeful input, write a plain one-sentence reasoning about the game goal, and verify the position changed. Return when movement or a screen change is confirmed.
 
 ## Returns when
 
@@ -16,15 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Purpose: detect and break a tool-call wedge where the reasoning or response field is serialized as a Python object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') instead of readable text.
-
-TRIGGER (act immediately, do not wait for a second occurrence): any step whose reasoning field contains 'ResponseAdapter object at' or any '<... object at 0x...>' string, OR any two consecutive steps with a 'possible loop' flag and no change in Coords.
-
-BEHAVIOR:
-1. Do NOT retry tool_calls with the same structure. Retrying has failed repeatedly (about 40 identical failures in the last trajectory).
-2. Call press_buttons directly. Use a plain-string reasoning field with one short sentence (e.g. 'Moving RIGHT to escape repr wedge').
-3. Choose the direction from the planned route, or from the last known passable direction. If HP is low (under 25%), prioritize routing to a Pokemon Center over exploring.
-4. After each press_buttons call, re-read the game state. If Coords changed, continue with press_buttons only, one or two presses per step, until the route is complete or a battle or menu starts.
-5. Return to normal tool_calls only after two consecutive clean tool_calls with plain-string reasoning return a normal response.
-
-NEVER: send a reasoning value that is not a plain string; spend more than 3 consecutive steps on tool_calls after the trigger; repeat the same failed call more than once.
+Trigger: fire immediately whenever the agent's reasoning field contains a Python object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') OR a meta-comment about how to format the response (e.g. 'I need to send a literal/plain-text string', 'switch to ordinary reasoning'). Do NOT wait for location-loop or stall signals; a repr-leak alone is sufficient. On trigger: (1) stop issuing tool_calls, (2) issue press_buttons with a single safe direction or A/B, (3) write one plain English sentence of reasoning describing the goal, and (4) return to the orchestrator only after the position or the screen has changed. Never write meta-commentary about the response format in the reasoning field. Keep reasoning to one short plain sentence about the game state.

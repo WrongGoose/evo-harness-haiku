@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Detect tool_calls stall (unchanged Coords across 3+ turns with adapter repr output) and force press_buttons movement until progress resumes.
+Position [33,15] has been unchanged for many consecutive turns with repeated warnings. Escalate immediately: switch to press_buttons, try an untested direction, and confirm the position changes before handing control back.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Watchdog for adapter stalls. Count consecutive turns where the reasoning matches 'ResponseAdapter object' or the action is 'tool_calls' while Coords are unchanged. At a count of 3, hand control to a press_buttons-only mover (direction chosen to change Coords) and do not return to tool_calls until Coords have changed on at least 3 consecutive press_buttons turns. Log each handoff in the reasoning as 'stall-watchdog: coords X,Y, count N' with no adapter text.
+Stall watchdog for the case where the same [x,y] persists across many turns. In this trace the watchdog should have fired after roughly 3 unchanged turns, but the ~40-turn stall at [33,15] went unhandled. When the 'same location as 2 steps ago' warning appears more than 3 times in a row, treat it as a hard stall. Escalate in this order: (a) switch the input channel from tool_calls to press_buttons, (b) move in a direction not yet tried from this cell, (c) if still stalled after 3 inputs, call the low_hp or stuck recovery subagents. Log the counter so repeated stall episodes are visible to the orchestrator.

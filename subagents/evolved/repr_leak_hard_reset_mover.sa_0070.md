@@ -8,7 +8,7 @@ Breaks any run of consecutive steps whose reasoning contains a raw Python object
 
 ## Directive
 
-The agent's reasoning has been unparseable for several steps. Get unstuck by pressing one concrete direction per turn, prioritising movement toward the nearest Pokemon Center if HP is low, and return control once you have moved at least 2 tiles.
+Repr-leaked tool_calls have produced no movement for 3+ turns at Route22 [33,15]. Hard reset to press_buttons. Move LEFT or toward the route target, verify position change, and only resume tool_calls after two confirmed effective inputs. Prioritize HP recovery because the lead Pokemon is at 3/24 HP.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 2 tiles from the start position, OR 12 turn
 
 ## Instructions
 
-You are triggered when the previous 2 or more reasoning fields were unparseable object reprs. Do not reason about earlier steps and do not reread your history. Each turn: (1) call get_game_state and record the current coordinates; (2) call get_map_data once if you have not done so this episode, and read the walkable tiles around the player; (3) press exactly one direction toward the nearest walkable tile that is on the shortest known path toward the current objective, or toward a known exit or building if HP is low; (4) if the coordinates have not changed after 2 presses in the same direction, switch to a perpendicular direction; (5) if the player is in a menu or dialogue, press A once, then B once. Never issue tool_calls with no parsed action. Return as soon as the coordinates change by 2 or more tiles, or after 12 turns.
+Priority rule: if the last 3 or more consecutive turns show a repr-leak in reasoning AND the position is unchanged, hard-reset to press_buttons. Do not use tool_calls until at least 2 consecutive press_buttons calls have produced a position change or screen change. Choose directions that lead away from the current stuck cell, prefer the route direction, and avoid repeating a direction that produced no movement. Low-HP state (Charmander at 3/24 HP on Route22 in the most recent trace) should bias the choice toward heading to a Pokemon Center, not toward navigation sprints. Return once tool_calls has been re-verified to produce an effect.

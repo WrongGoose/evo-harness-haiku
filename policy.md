@@ -4,27 +4,28 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal it, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, (35,15), moving LEFT along row 15. Charmander at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, (31,15), moving LEFT along row 15. Charmander at 3/24 HP. Treat HP as critical until healing is confirmed.
 
-## Rule 0: Every Step Must Send One Valid Press
+## Rule 0: Every Step Must Press a Button With a Plain-Text Reasoning
 
-The game advances only when a call presses a button. From steps 9051 to 9100, almost every call returned `<ResponseAdapter object>` in `reasoning` instead of a sentence. Those calls pressed nothing, so the agent stayed at (37,14) and then (37,15) for dozens of steps. The map and the game did not cause this. The `reasoning` field did.
+The game advances only when a call presses a button. In steps 9151 to 9200, most calls returned `<ResponseAdapter object at ...>` as their `reasoning`. Those calls pressed nothing, so the character stayed at (33,15) for about 40 steps. Only the few calls with a typed sentence moved the character. The map and the game did not cause this. The `reasoning` field did.
 
-**Fixed call shape (copy the form, change only the button and the coordinates):**
+**Fixed call shape (copy the form, change only the buttons and the text):**
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="(35,15): LEFT, continuing row 15.")
+press_buttons(buttons=["LEFT"], reasoning="Row 15 left, one tile.")
 ```
 
 **Hard rules:**
-- `reasoning` is a plain sentence you type fresh in this call, under 12 words.
-- It is never an object, a list, a tool result, a previous response, or a variable. Never copy an earlier step's reasoning. If an earlier reasoning line contains `ResponseAdapter`, `object at`, or `<`, ignore it completely.
-- Write no prose before a movement or battle call. Make the call first.
+- `reasoning` is a sentence you type fresh in this call, under 12 words, with no code, no object, and no variable.
+- Never copy an earlier step's reasoning. If an earlier reasoning contains `ResponseAdapter`, `object at`, or `<`, ignore it completely.
+- Do not write prose or plan before a movement or battle call. Make the call first, then think.
 - On movement and battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
 - Do not analyze the ASCII map on movement steps. Use Verified Mechanics and MOVEMENT PREVIEW.
-- **If a call returns an object-valued reasoning or fails:** the next call is immediately `press_buttons(buttons=["DOWN"], reasoning="Retry: moving south.")`. Do not repeat the failed call and do not explain the failure.
-- **If two consecutive steps produce no press:** stop reasoning entirely. Send a one-line press on every following step until one registers.
+- **If a call produced no press (object reasoning, error, or no movement):** the next call is immediately `press_buttons(buttons=["LEFT"], reasoning="Retry: continuing left.")` or the next Movement Cycle direction. Do not repeat the failed call and do not explain the failure.
+- **If two consecutive steps produce no press:** stop reasoning entirely. Send one short `press_buttons` call per step until one registers.
 - **Pressing beats planning.** One tile moved is worth more than a perfect plan that is never sent.
+- **Multi-press test (hypothesis, unverified):** `buttons` is an array, so `["LEFT","LEFT","LEFT"]` may move three tiles in one call on a clear row. Test it once on a row already confirmed walkable. If it moves three tiles, record it as `verified:` and use it on confirmed corridors. Stop the batch at any BLOCKED tile or wild encounter.
 
 ## Escaping a Stuck Tile
 
@@ -38,7 +39,7 @@ Keep one short line per tile in memory, for example `(37,14): RIGHT blocked, UP 
 
 ## Movement Cycle
 
-Default order: **UP → RIGHT → DOWN → LEFT**. On Route22, prefer the directions that are confirmed walkable on the current row.
+Default order: **UP → RIGHT → DOWN → LEFT**. On Route22, prefer the directions confirmed walkable on the current row.
 
 - Skip any direction marked BLOCKED or already failed twice from this tile.
 - If a press changes Coords, repeat that direction while the next tile is walkable.
@@ -83,7 +84,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15), (35,15)→(36,15), (36,15)→(37,15), (37,15)→(36,15)→(35,15).
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (31,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15), (35,15)→(36,15), (36,15)→(37,15), (37,15)→(36,15)→(35,15), (33,15)→(32,15)→(31,15).
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (36,14). Confirmed (32,14)→(33,14)→(34,14)→(35,14)→(36,14).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN to (37,15) is walkable. Do not press RIGHT or UP here.
 - **Route22 (37,15):** UP returns to (37,14).
