@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Detected unparsed responses but failed to break a 50-step loop at ViridianCity (19,10). Use only together with a position-verified movement breaker.
+Did not fire during a 37-step unparsed tool_calls stall at ViridianCity (20,10). Should defer to skill unparsed_response_direct_move_verified after a small number of unparsed steps.
 
 effectiveness: low
 """

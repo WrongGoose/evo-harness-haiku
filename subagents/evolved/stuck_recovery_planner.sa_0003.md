@@ -8,7 +8,7 @@ Triggered when the main agent makes no positional or context progress for severa
 
 ## Directive
 
-Produce a recovery plan from the current stuck tile. Exclude every direction and action that already failed, and return the first untried option with its expected result.
+Recover from a stuck tile by committing to a single input in an untried direction first, then reassess only if the position did not change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Diagnosis and a single recommended action have been returned and recorded in mem
 
 ## Instructions
 
-Stuck recovery planner. Called when the loop breaker fires. First list every direction and action already tried from the current tile, with the result for each. Then pick an option not yet tried: interact with an adjacent object or NPC, exit to the previous map and re-enter, or route to a different known waypoint. Do not re-run the same navigation skill that stalled. Return a concrete next action plan with expected coordinates. Never call a skill that has not been confirmed to exist.
+When the stuck recovery planner is invoked for a repeated tile, its first action must be a press_buttons input in an untried direction. Plans, map reads, or memory lookups come after that first input, not before. Limit the planning phase to one get_map_data call and one sentence of reasoning. If the same tile has already been the subject of a recovery attempt in the last 20 steps, escalate to a different strategy (interaction with a nearby NPC or object, a different route, or a healing and reset cycle) rather than repeating the same local probe.

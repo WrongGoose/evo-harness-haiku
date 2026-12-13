@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard. Did not prevent repeated tool_calls with unparsed responses for 50 steps.
+No idle tool-call guard fired during repeated tool_calls with no press_buttons. Consider replacing with the direct-move verified executor.
 
 effectiveness: low
 """

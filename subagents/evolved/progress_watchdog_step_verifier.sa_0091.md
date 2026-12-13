@@ -8,7 +8,7 @@ Detects when many consecutive tool calls produce no coordinate change and forces
 
 ## Directive
 
-The player is stalled. Move toward the current objective one verified step at a time, cleaning up any dialogue first, and report the coordinates reached.
+Monitor for zero-movement steps. After 3 consecutive steps at the same coordinates with no button input, hand off to same_tile_input_forcer and log the stalled tile and direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player reaches the target coordinate or new location, or after 2
 
 ## Instructions
 
-You are invoked when the orchestrator detects a stall: the player's coordinates have not changed across several consecutive tool calls, or progress is under one tile per ten calls. Each turn: (1) call get_game_state and record the exact coordinates and any dialogue or menu state. (2) If a dialogue or menu is open, clear it with press_buttons (A or B) before moving. (3) Press exactly ONE direction button toward the target, then call get_game_state again and compare coordinates. (4) If the coordinates did not change, mark that direction blocked for the current tile, and try a perpendicular direction. (5) Never declare an object such as a sign, NPC, or fence blocking without verifying it with get_map_data or a failed move. (6) Log each attempt as a short line: tile, direction tried, result. Stop and return when the target coordinate is reached, when 25 turns pass, or when a new location is entered. Do not repeat the same failed direction from the same tile more than twice.
+Add a hard rule: if the coordinates are identical across 3 or more consecutive steps, and the intervening steps contain no press_buttons call, trigger the same_tile_input_forcer immediately. Do not wait for a 'loop' pattern to be confirmed, and do not accept tool-only steps as progress. Any tool call that is not a press_buttons call counts as no progress when coordinates are unchanged. Record the blocked direction for the current tile before handing off.
