@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-HP is critically low. Commit to a movement route toward the nearest Pokemon Center now and produce at least one movement press per activation.
+HP is critically low (3/24). Get to a Pokemon Center by moving one verified step at a time with press_buttons, and do not re-route from unverified map memory.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-When HP is at or below 25% of max and the player is outdoors, route to the nearest Pokemon Center first, before any exploration. Act on the first reasonable path rather than re-deliberating it each step. Keep the route in a single commitment: choose a direction, move in it with press_buttons, and check coordinates every 3 to 4 presses. If the route is blocked by a ledge or wall, switch to a perpendicular direction instead of re-analyzing. Do not stay in place while HP is low. Each activation should produce at least one movement press.
+Low-HP routing. Trigger when HP is at or below 25% of max (currently 3/24). Priority is reaching a Pokemon Center; do not explore or fight. Before any movement, check the current map and coordinates. Use press_buttons for each step toward the Pokemon Center or the nearest known exit. Do not plan multi-tile routes through ledge rows from memory; verify each tile's walkability by observed coordinate changes. If a tool_calls step returns a repr leak instead of a result, fall back immediately to press_buttons (see adapter_repr_leak_breaker). If the position is unchanged for 4 consecutive attempts, stop routing and call replan_objectives so the orchestrator can choose a different path or heal item usage.

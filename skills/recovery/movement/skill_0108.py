@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-Direct press_buttons fallback. Confirmed in trajectory: a direct press (7090) moved the player when tool_calls steps produced no action. Use it as soon as several consecutive steps show the same coordinates with empty reasoning.
+Direct press fallback did not produce movement during the Route22 stall. Use only when the press tool is confirmed to return a result, and verify position after each press.
 
-effectiveness: high
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

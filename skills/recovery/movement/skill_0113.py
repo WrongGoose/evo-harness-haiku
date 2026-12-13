@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Guard for idle tool responses did not fire during the 50-step loop at Route22 (6,14). Trigger it earlier, e.g. after 3 identical-position steps with unrendered reasoning, and call press_buttons directly instead of returning tool_calls.
+Did not break the Route22 loop (steps 7253-7300). Responses arrived as unparsed ResponseAdapter objects and no presses executed. Prefer skill_0151 or the new direct_press_sweep_until_moved_verified skill, which verify position after each press.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Hard unstick: the position has been frozen while the agent emitted repr-leaked reasoning. Press directions until the position changes, then return.
+Hard-break the repr-leak loop: press directly, alternate directions, and return once coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Trigger: the position is unchanged for 3 or more consecutive steps, or more than 3 consecutive reasoning entries are adapter reprs. Behavior: send press_buttons with a direction that has not been tried from the current cell during the last 10 steps. Record each tried direction. If all four directions have failed, press B, then A, then START and CANCEL to clear any hidden state, then retry. Call get_game_state after every input. Return as soon as the coordinates change, reporting the new coordinates and the direction that worked. Do not plan routes, do not call navigate_to, and do not analyze the map while this subagent is active. Its only job is to produce movement.
+Hard loop breaker for repr leaks. Activate when 5 or more consecutive steps show the same Coords with ResponseAdapter or repr text in Reasoning. Do not call tool_calls again until you have issued at least one press_buttons. Alternate directions (UP, RIGHT, DOWN, LEFT) across presses, starting with the direction that moves toward the current objective. After each press, record Coords. When Coords change, the loop is broken and control returns. If 10 presses in total produce no movement, call replan_objectives and report that the navigation layer is unresponsive. Do not guess ledge positions or gate locations while in this mode; act on observed coordinate changes only.

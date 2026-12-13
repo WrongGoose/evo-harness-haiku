@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The orchestrator's reasoning is a raw adapter repr and the position has not changed for several steps. Break the loop by pressing movement buttons until the coordinates change, then hand control back.
+The tool-call output is a repr leak and the position is stuck. Break the loop now by sending press_buttons directly, then verify the coordinate change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You activate when the most recent reasoning text begins with '<utils.' or contains 'ResponseAdapter object at'. This means the model response was not decoded and no intent is available. Do NOT try to reason about the map or the plan. Immediately issue press_buttons with a single movement input that differs from the last one tried, cycling through directions that are not known to be blocked, for example RIGHT, DOWN, UP, LEFT. After each press, call get_game_state. If the coordinates changed, return to the orchestrator with the new position and a note that the repr leak was bypassed. If the coordinates did not change after 3 presses, press A then B to clear any hidden dialogue or menu, then try the next direction. Never emit a tool call that has no press_buttons action in this mode. Keep the subagent's reasoning to one short line per turn.
+Trigger: any turn where the previous tool_calls output or reasoning contains the substring 'ResponseAdapter object at' or any '<utils.' repr text, or where the Location/Coords are unchanged for 3 or more consecutive tool_calls steps. Behavior: do NOT reason about the map and do NOT re-issue the same tool_calls. Immediately call press_buttons with a single simple button (choose a direction that is known to be walkable from the last confirmed successful move, or 'A' if in a dialogue/menu context). Check Coords after each press. If Coords change, return control to the orchestrator. If they do not change after 2 presses, switch to a different direction. Never write placeholder or repr text into reasoning. Return after 5 total presses or on a successful position change, whichever comes first.
