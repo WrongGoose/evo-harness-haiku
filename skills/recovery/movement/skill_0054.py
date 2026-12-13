@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not prevent a ~50-step no-progress tool_call loop at ViridianCity [17,10]. Pair it with a position-verified movement escape.
+No-idle-tool-call guard did not stop the repeated empty tool_calls responses in ViridianCity.
 
 effectiveness: low
 """

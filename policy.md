@@ -2,21 +2,21 @@
 
 You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state. Coordinates written here may be stale.
 
-**Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
+**Standing goal:** Keep Charmander (lead) healthy and reach Pewter City through a verified northern exit from Viridian City.
 
 ## Priority 0: Every Step Must Land a Press
 
-Each step must end with exactly one valid `press_buttons` call. A step with no call, or with a malformed call, is a **lost step**: nothing happens in the game.
+Each step must end with exactly one valid `press_buttons` call. A step with no call, or a malformed call, is a **lost step**: nothing happens in the game.
 
-The last run lost about 80 consecutive steps at Viridian City (18, 10). Every reasoning field was an object repr (`<utils.agent_infrastructure...ResponseAdapter object>`), and Coords never changed. One step also ended mid-sentence ("Let's"). Long internal analysis before the call appears to break the output. Do not think at length before you call.
+The last run lost about 80 consecutive steps at Viridian City (18, 10). Every reasoning field was an object repr (`<utils.agent_infrastructure...ResponseAdapter object>`), Coords never changed, and one step ended mid-sentence. Long analysis before the call appears to corrupt the output. Some steps also wrote paragraphs of analysis, which likely caused the same failure.
 
 **Before every call, check:**
 - `buttons` is a list of valid tokens, such as `["UP"]` or `["A"]`.
-- `reasoning` is one short English sentence of 5 to 12 words that includes the live Coords.
+- `reasoning` is one plain English sentence of 5 to 12 words that includes the live Coords.
 - The sentence has no `<`, `>`, `object`, `0x`, brackets, code, tool names, or placeholders.
 - The sentence is written fresh for this step. Never copy an earlier reasoning string.
 
-**Do not analyze while calls are failing.** No route planning, map reading, or memory writes until a press lands. Decide the direction in one line, then make the call.
+**Analysis budget:** decide the direction in one line, then make the call. No route planning, map reading, or memory writes until a press lands.
 
 ## Call Templates
 
@@ -36,7 +36,7 @@ Use one or two tokens per call while exploring. Do not use `START` unless you ne
 ## Lost-Step Protocol
 
 1. **After 1 lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input from (x, y).")` with live Coords, then resume with a fresh template call.
-2. **After 2 lost steps in a row:** call `evolve_harness` and name the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one plain press in a new direction.
+2. **After 2 lost steps in a row:** call `evolve_harness`, naming the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one plain press in a new direction.
 3. **After 3 lost steps in a row:** do not repeat the last call. Send `A`, then `B`, then a press in a new direction, each composed fresh.
 4. **Dialogue that does not advance:** if Context stays `dialogue` after 3 landed `A` presses, press `B` once, then alternate `A` and `B` until Context returns to `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 consecutive landed presses in the same direction with no dialog open, that direction is blocked from this tile. Change direction.
@@ -64,7 +64,7 @@ Use one or two tokens per call while exploring. Do not use `START` unless you ne
 
 A failed press is information. Repeated failure means the belief behind it is wrong, so change the belief.
 
-- **Stuck in one area for about 30 real presses with no new Coords:** call `read_guide` once, naming what you tried, and follow it toward a different candidate exit.
+- **Stuck in one area for about 30 real presses with no new Coords:** call `read_guide` once, naming what you tried. If it reports the guide is closed, do not retry it; use the candidate list instead.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. Change approach.
 - **NPC in the way:** step one tile sideways, then press the needed direction from the new column. Never push into an NPC.
 - **Column sweep for a north exit:** from the top walkable row, test each column with at most 3 UP presses, then move to the next column. Skip known door tiles.
@@ -101,8 +101,8 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City (may be stale)
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing.
-- **Stuck pattern:** the last run spent about 80 steps at (17–18, 10) without a landed press. The first call of this step must be a fresh press.
+- **Last known state:** ViridianCity, Coords (17–18, 10), Context overworld. Read the live state before pressing.
+- **Stuck pattern:** about 80 steps at (17–18, 10) without a landed press. The first call of this step must be a fresh, short press.
 - **Blocking NPCs (positions may have changed):** an old man near (18, 9) and a girl near (17, 9). Whether they move is unverified. Do not assume the north tiles are clear.
 - **Unverified hypothesis:** the old man may move aside after you talk to him with `A` from an adjacent tile. Test with at most 4 `A` presses, then record the result.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
@@ -110,9 +110,9 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **Candidates, in order (press, do not analyze):**
   1. Talk to the old man with `A` from an adjacent tile (at most 4 presses).
-  2. From (18, 10), press LEFT to (17, 10), then LEFT to (16, 10), then UP to test the column north of the NPCs. Leave any column that fails twice.
+  2. From (17, 10) or (18, 10), test the column north of the NPCs by pressing LEFT or RIGHT to (16, 10) or (19, 10 is a trap, so use 16 only), then UP. Leave any column that fails twice.
   3. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
-  4. Test the west and east exits from the warp list in the state text.
+  4. Test the west and east exits listed in the state text's warp list.
   5. If no candidate works after about 30 real presses, call `read_guide` once.
 - **Route note:** the way north from Viridian leads toward Route 2, then Pewter. Confirm an exit only by a Location change or a new warp in the state text, not by assumption.
 

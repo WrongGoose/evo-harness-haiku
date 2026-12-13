@@ -8,7 +8,7 @@ Detects when the agent repeatedly issues tool_calls without changing position or
 
 ## Directive
 
-The agent is stuck at the current coordinates in a tool_calls loop. Clear any blocking UI, then pick and execute a new direction not tried in the last 10 steps. Confirm the position changed.
+Break tool-call stalls. Force a concrete button press when the agent has been stuck at the same coordinates without progress, and escalate to npc_blocker_bypass if the stall persists.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed by at least 2 tiles from the stall coordinates, or a new ga
 
 ## Instructions
 
-You are triggered when the agent has been on the same coordinates for 5 or more consecutive steps, mostly through tool_calls actions with no positional change. Do not repeat the previous tool_calls. First call get_game_state to check for a dialogue box, menu, or battle, and if one is present press 'A' or 'B' to clear it. If the overworld is clear, read get_map_data and pick a direction that is not known to be blocked. Prefer tiles adjacent to the current position that have not been tried in the last 10 steps. Issue one press_buttons per turn, then re-check coordinates. If three attempted directions all fail, try a perpendicular route of 3 or more tiles and commit to it for at least 4 steps. Report the new coordinates and which direction broke the loop. Never issue a tool_calls action that repeats the last three tool choices.
+Trigger when the agent has made 8 or more consecutive tool_calls actions without a press_buttons action, or when the same Coords appear for 8 or more consecutive steps. When triggered, the next action MUST be press_buttons, not another tool call. Pick a direction that is not the last blocked direction. If an NPC is adjacent in that direction, press A first. Log the trigger, the coords, and the chosen button in process_memory. If the stall continues after 2 forced presses, hand off to npc_blocker_bypass.

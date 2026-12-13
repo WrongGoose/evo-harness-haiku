@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-break_unparsed_tool_loop_direct_press failed to break the ViridianCity (18,10) loop. Use the code-backed version with position verification instead.
+Did not break a ~50-step unparsed tool-response loop in ViridianCity. Prefer skill_0323 or the new npc_blocked_bounded_escape_pos_verify, which verify position after each press.
 
 effectiveness: low
 """
