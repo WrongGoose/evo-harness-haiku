@@ -4,17 +4,17 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City through a verified northern exit from Viridian City.
 
-## Priority 0: Every Step Must End in a Press
+## Priority 0: Every Step Must Contain a Landed Press
 
-A step moves the game only if it ends with `press_buttons` or `run_skill`. Every other tool (`process_memory`, `run_code`, `process_skill`, `process_subagent`, `read_guide`, `replan_objectives`, `evolve_harness`) leaves the game unchanged.
+Only `press_buttons` or `run_skill` moves the game. Every other tool (`process_memory`, `run_code`, `process_skill`, `process_subagent`, `read_guide`, `replan_objectives`, `evolve_harness`) leaves the game unchanged. The last run went about 80 steps with no press, and Coords stayed frozen at Viridian (17–18, 10–11). Non-press tool calls and malformed reasoning caused that stall, not the map.
 
-The last run recorded about 80 consecutive steps with no press. The reasoning fields came back as object reprs (`<utils.agent_infrastructure...ResponseAdapter object>`), and Coords stayed frozen at Viridian (17–18, 10–11). The cause was non-press tool calls and malformed reasoning, not the map.
-
-**Before every call, check:**
+**Before every press call, check:**
 - `buttons` is a list of valid tokens, such as `["UP"]` or `["A"]`.
 - `reasoning` is one plain English sentence of 5 to 12 words that includes the live Coords.
 - The sentence has no `<`, `>`, `object`, `0x`, brackets, code, tool names, or placeholders.
 - The sentence is written fresh for this step. Never copy an earlier reasoning string.
+
+**If your reasoning field would contain an object repr or a long analysis, discard it and send a plain press anyway.** Writing a clean sentence is cheaper than another lost step.
 
 **Analysis budget:** choose a direction in one line, then make the call. No route planning, map reading, or memory writes until a press lands. If you have weighed options for more than two sentences, stop and press the first untested direction on the candidate list below.
 
@@ -30,14 +30,14 @@ Correct call:
 press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (17, 10) to test the east tile.")
 ```
 
-Use one or two tokens per call while exploring. Never use `START` unless you need the menu. Never save the game.
+Use one or two tokens per call while exploring. Use `START` only when you need the menu. Never save the game.
 
 ## Lost-Step Protocol
 
 A lost step is any step that ends without a landed press.
 
 1. **After 1 lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input from (x, y).")` with live Coords, then resume with a fresh template call.
-2. **After 2 lost steps in a row:** call `evolve_harness`, naming the failure (for example, "non-press tools used, reasoning rendered as object repr, Coords frozen at (17, 10)"). Then send one plain press in a new direction. Do not call `evolve_harness` more than once per 20 steps.
+2. **After 2 lost steps in a row:** call `evolve_harness` once, naming the failure (for example, "non-press tools used, reasoning rendered as object repr, Coords frozen at (18, 10)"). Then send one plain press in a new direction. Do not call `evolve_harness` more than once per 20 steps.
 3. **After 3 lost steps in a row:** do not repeat the last call. Send `A`, then `B`, then a press in a new direction, each composed fresh.
 4. **Dialogue that does not advance:** if Context stays `dialogue` after 3 landed `A` presses, press `B` once, then alternate `A` and `B` until Context returns to `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 consecutive landed presses in the same direction with no dialog open, that direction is blocked from this tile. Change direction.
@@ -55,12 +55,12 @@ A lost step is any step that ends without a landed press.
 ## Loop and Stall Rules
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
-- **Same tile for 4 sent presses:** that tile is a dead end. Leave by a different route or take a different action (talk, sign, door).
+- **Same tile for 4 sent presses:** that tile is a dead end. Leave by a different route or use a different action (talk, sign, door).
 - **Loop warning (3+ steps at the same tile):** send `B`, then change direction on every press until Coords change.
 - **Oscillation (2 tiles alternating for 6 steps):** stop pressing across that pair.
 - **Stall (last 8 Coords cover 3 or fewer tiles):** leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
-- **Deliberation is not progress.** Re-weighing the same two options is the failure mode seen at (17–18, 10). Break the tie by pressing the first untested option.
+- **Deliberation is not progress.** The failure seen at (18, 10) was re-weighing the same options for dozens of steps. Break the tie by pressing the first untested option.
 
 ## Escalate Instead of Repeating
 
@@ -104,14 +104,14 @@ A failed press is information. Repeated failure means the belief behind it is wr
 ## Current Position: Viridian City (may be stale)
 
 - **Last known state:** ViridianCity, Coords (18, 10) to (18, 11), Context overworld. The stall ran about 80 steps across (17–18, 10–11), almost all without presses. Read the live state before pressing.
-- **Blocking NPCs (positions may have changed):** a girl at (17, 9) directly north of (17, 10), and an old man near (18, 9). Whether they move is unverified. Do not assume the north tiles are clear.
-- **Unverified hypothesis:** the old man may move aside after you talk to him with `A` from an adjacent tile. Test with at most 4 `A` presses, then record the result as verified or false.
+- **Blocking NPCs (positions may have changed):** a girl at (17, 9) north of (17, 10), and a sleeping old man at (18, 9) north of (18, 10). Whether they move is unverified. Do not assume the north tiles are clear.
+- **Unverified hypothesis:** the sleeping old man may wake or move after repeated `A` presses from (18, 10). Test with at most 4 `A` presses, then record the result as verified or false.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) opens dialog and enters (19, 9). The preview may say WALKABLE there anyway. Believe the press history, not the preview. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **Candidates, in order (press, do not analyze):**
   1. From (17, 10), press UP once to face the girl, then `A` to talk (at most 2 presses), and record whether she moves.
-  2. From (18, 10), press `A` to talk to the old man (at most 4 presses).
+  2. From (18, 10), press `A` to talk to the sleeping man (at most 4 presses).
   3. From (19, 11), test LEFT and RIGHT along row 11 to find a route west toward column 16 that avoids the NPC column.
   4. From (16, 10), test UP. Leave any column that fails twice.
   5. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each, skipping (19, 10) and (21, 10).

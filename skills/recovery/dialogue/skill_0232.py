@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-no_output_stall_trigger_direct_mode: did not break the ResponseAdapter loop at ViridianCity [17,10] over 50 steps. Use a verified bounded press escape instead.
+No-output stall trigger did not resolve the ViridianCity (18,10) loop over ~80 steps. Pair with a position-verified bounded action instead of re-reading the map.
 
 effectiveness: low
 """
