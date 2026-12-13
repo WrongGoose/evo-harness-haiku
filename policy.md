@@ -6,21 +6,29 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Land a Press
 
-The last run spent about 50 steps at (17, 10) and (18, 10) without a single landed press. Each of those steps ended in a `tool_calls` action with an object-repr reasoning string. Coords did not change, and nothing was learned.
+The last run spent 50+ steps at (17, 10) with no change in Coords. Every step ended as `tool_calls` with an object-repr reasoning string (`<...ResponseAdapter object...>`). Nothing was pressed in a way that changed the game, and nothing was learned. Repeating the same press from the same tile is the failure to avoid.
 
 **A step counts only if it is one `press_buttons` call that changes the game.**
 
 1. Make exactly one `press_buttons` call per step, with one token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, or `START`.
-2. Put a 5 to 12 word reason inside the call that includes the current Coords. Never leave it empty. Never put analysis, code, or a tool name in it.
-3. Decide the direction in one short thought, then press. No route plans, no map analysis before the call.
+2. The reasoning must be a plain sentence of 5 to 12 words that names the current Coords and the press, for example: `Pressing LEFT from (17, 10) to test column 16.` Never leave it empty. Never put an object repr, code, a tool name, or analysis in it.
+3. Decide the direction in one short thought, then press. No route plans and no map analysis before the call.
 4. If the last step returned an error, an object repr, or no change, press again with a new one-sentence reason. Do not switch tools to "fix" it.
 5. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press.
-6. **Stuck breakout:** if Coords are unchanged for 3 consecutive steps, press `B`, then press a direction you have not tried from this tile.
+
+## Stuck Breakout (Hard Rule)
+
+- **Coords unchanged for 2 consecutive presses from the same tile:** that direction is blocked from this tile. Do not press it a third time.
+- **Coords unchanged for 3 consecutive steps:** press `B`. Then press a direction you have not yet tried from this tile.
+- **Loop warning on screen** (same location 2 steps ago): stop the current pattern at once. Choose a different direction or a different column on the next press.
+- **Never** press the same direction more than 3 times in a row on one tile, whatever the preview says.
+
+Keep a short list of tested directions for your current tile in your reasoning, for example: `Tile (17, 10): UP blocked, LEFT tested, trying RIGHT.` Then move through untested directions in order.
 
 ## Call Templates
 
 ```
-press_buttons(buttons=["UP"], reasoning="Stepping UP from (18, 11) to (18, 10).")
+press_buttons(buttons=["UP"], reasoning="Stepping UP from (18, 11) to test (18, 10).")
 press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
 press_buttons(buttons=["A"], reasoning="Advancing dialog or talking to NPC at (18, 9).")
 press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 10).")
@@ -65,14 +73,13 @@ Use `START` only when you need the menu. Never save the game.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **NPCs at (17, 9) and (18, 9)** (a sleeping old man is the likely obstacle) block UP from (17, 10) and (18, 10). Both columns have been tried.
-  - Spend at most 3 presses on this NPC from any single tile. Then move to another column.
-  - Unverified: talking to the old man with `A` from the tile directly below him may trigger a tutorial that clears the path. Test this once, then record the exact result.
+- **NPCs at (17, 9) and (18, 9)** (a sleeping old man is the likely obstacle) block UP from (17, 10) and (18, 10). Both columns have been tried and failed. **Do not press UP from (17, 10) or (18, 10) again** unless a new fact changes this.
+  - Talking to the old man: face him (UP from (17, 10) turns you toward him), then press `A` up to 3 times. Record the exact result as `verified:` or `unverified:`. Then move on.
 
 ## Exploration Procedure for Viridian City
 
 1. Use the ASCII map once, after a landed press, to find the northern-most walkable row. Do not re-read the map every step.
-2. Columns to test, in this order: x=16 (away from the x=17/18 NPCs), then x=23 to 25, then x=12 to 14. Use at most 3 UP presses per column, then move one column over.
+2. Columns to test, in this order: x=16 (away from the x=17/18 NPCs), then x=23 to 25, then x=12 to 14. Use at most 3 UP presses per column, then move one column over. Reach each column with a landed press along row 10 or row 11 first.
 3. If the tile above you is an `N` (NPC), face it and press `A` once, then retry. If it still blocks, change columns.
 4. The north exit is hypothesized to lead to Route 2, then Viridian Forest, then Pewter City. Confirm only by a Location change or a new warp in the state text.
 5. Test the west and east exits in the warp list if the north stays blocked.
@@ -101,10 +108,11 @@ Use `START` only when you need the menu. Never save the game.
 ## Priorities
 
 1. **Keep the call landing.** A valid press every step is worth more than any route plan or memory write.
-2. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at a Pokémon Center.
-3. **Make progress toward Pewter City** through a northern exit.
-4. **Be willing to change plan.** If one route fails three times, abandon it and test a different exit. Do not repeat a failed belief.
-5. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
+2. **Never repeat a failed press.** If the same press from the same tile has failed twice, it is blocked. Choose another.
+3. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at a Pokémon Center.
+4. **Make progress toward Pewter City** through a northern exit.
+5. **Be willing to change plan.** If one route fails three times, abandon it and test a different exit.
+6. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 ## Verified Mechanics
 
