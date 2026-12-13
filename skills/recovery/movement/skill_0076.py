@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-Direct press fallback during garbled tool responses did not break the ViridianCity loop over 50 steps. Use only with a position check and a bounded retry count.
+no_tool_response_direct_press_fallback. Did not resolve a persistent same-coordinate loop in ViridianCity. Use only with an explicit position-change exit condition.
 
 effectiveness: low
 """

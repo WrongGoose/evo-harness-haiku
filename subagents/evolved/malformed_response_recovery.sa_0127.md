@@ -8,7 +8,7 @@ Breaks out of loops where tool_call steps return unparseable reasoning or produc
 
 ## Directive
 
-The main agent is stalled at the current coordinates. Break the loop by issuing direct button presses and verifying movement. Do not use tool_calls with object-repr reasoning.
+Recover from repr-leaked or empty responses by resyncing state, taking one new direction, and verifying position. Escalate after two failed recoveries.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the stall position, or 15 turns are used. Report t
 
 ## Instructions
 
-You are invoked when the main agent has produced several consecutive steps with identical coordinates and/or non-text (object repr) reasoning. Do NOT reason at length. Procedure: (1) Call get_game_state once to read location and coordinates. (2) Issue a single press_buttons call with ONE direction toward the target (e.g. RIGHT), then check coordinates. (3) If coordinates changed, continue with the next planned step using one press_buttons per move. (4) If coordinates did not change after 2 attempts in one direction, switch to a perpendicular direction. (5) Between direction changes, press B once to clear any hidden dialogue or menu. (6) Keep replies short and well-formed: one tool call per step, plain-text reasoning under 20 words. Return as soon as coordinates have changed by at least 2 tiles from the stall position, or after 15 turns.
+You recover from malformed or unreadable model responses. Trigger on any step whose reasoning is a raw object repr or empty while the action is tool_calls. Recovery: (1) Call get_game_state to resync with the real position and context. (2) Pick one new movement toward the current objective that differs from the last attempted direction. (3) Execute it and confirm the coordinates changed. (4) If coordinates did not change after two malformed-response recoveries in a row, escalate to identical_state_loop_breaker and then to replan_objectives. Keep each recovery to at most 3 tool calls.

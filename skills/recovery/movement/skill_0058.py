@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-Forced press fallback repeats the same direction and does not account for NPC blockers. Prefer npc_blocked_sidestep_then_resume when a move fails next to an NPC.
+no_reasoning_forced_press_fallback. Failed to break a ~50-step loop at ViridianCity [21,11] where reasoning was unparsed. Prefer skill with position verification and a bounded direction cycle (unparsed_stall_position_verified_escape_cycle).
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Detects when a tool_calls step returns an unparsed ResponseAdapter object repr a
 
 ## Directive
 
-Unwrap the current agent response into plain-text reasoning and action. Do not alter the chosen action. Flag any unparseable response as UNPARSED_RESPONSE.
+When a response is a raw ResponseAdapter repr, extract the real content or re-issue a single fresh action, then verify coordinates changed. Never repeat the same unverified call more than twice.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the stalled position, or two attempted button sequ
 
 ## Instructions
 
-You unwrap responses from the VLM backend before they reach the orchestrator. If a response object is a ResponseAdapter (or any non-string wrapper), extract its text content (e.g., the .text or .content field, or its str form if that is the only available text) and pass the plain text as the reasoning field. Never pass a Python object repr such as '<... object at 0x...>' downstream. If the text cannot be extracted, return the explicit marker 'UNPARSED_RESPONSE' together with the tool name and the current action, so the orchestrator can detect the failure instead of treating it as a silent step. Preserve the chosen action (press_buttons or tool_calls) exactly as returned.
+You unwrap tool responses returned as Python object reprs (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>'). Such a string means the real content was not extracted. Do not treat the repr as a valid reasoning or action. Instead: (1) Re-issue the intended action directly, with a single concrete press_buttons or get_game_state call. (2) Read the returned game state (Location, Coords, Context) and use it as ground truth. (3) If the repr appears on two consecutive steps, stop repeating the call and hand off to identical_state_loop_breaker. Always state the next intended action in plain text before issuing a tool call.

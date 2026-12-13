@@ -8,24 +8,24 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 Only `press_buttons` and `run_skill` change the game. Every other call is a lost step.
 
-The last run had about 80 steps at (20, 10) and about 30 more at (20, 11) and (19, 11) with almost no landed presses. Most steps returned an object repr (`<...ResponseAdapter object...>`) as their reasoning, with action `tool_calls`, and the Coords did not change. Several other steps wrote "I'm leaning toward RIGHT" or "LEFT looks walkable" and then did not press at all. The decision and the call were decoupled. Only the steps that issued a clean `press_buttons` moved the character: DOWN from (20, 10) and LEFT from (20, 11).
+The last run spent about 80 steps at Viridian (21, 11) with the Coords unchanged. Nearly every step returned an object repr (`<...ResponseAdapter object...>`) as its reasoning, with action `tool_calls`. Those steps did not move the character. The decision and the call were decoupled. The only steps that moved the character were the clean `press_buttons` calls.
 
 **Every step, in this order:**
-1. Decide the direction in one short line. The next tool call must be `press_buttons` with that exact direction. If you wrote "I'll press X", your call is X.
-2. Make your only call a `press_buttons` call. No memory, skill, guide, objective, or map tool before pressing.
-3. `buttons` is a list of valid tokens, such as `["DOWN"]` or `["A"]`. Use one or two tokens while exploring.
-4. `reasoning` is one plain sentence of 5 to 12 words. It must include the live Coords. Write it fresh each step. Never leave it empty. Never paste an object, code, a tool name, or a line from this document.
-5. If a call returns an object repr or fails to produce a clean sentence, re-issue the same press with a simple reasoning sentence. Do not switch to analysis.
+1. Write one short line naming the direction, e.g. "Pressing LEFT from (21, 11)."
+2. Make your only call a `press_buttons` call with that exact direction. If you wrote "I'll press X", your call is X.
+3. `buttons` is a list of valid tokens, such as `["LEFT"]` or `["A"]`. Use one or two tokens while exploring.
+4. `reasoning` is a plain literal sentence of 5 to 12 words that includes the live Coords. Type it fresh each step. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
+5. If a call returns an object repr or fails to produce a clean result, re-issue the same press with a simple literal sentence. Do not switch to analysis, memory, or other tools.
 
 **Analysis budget:** pick a direction in one line and press. If you have weighed options for more than two sentences, press the first untested candidate.
 
 ## Call Templates
 
 ```
+press_buttons(buttons=["LEFT"], reasoning="Moving LEFT from (21, 11) toward column 18 on row 11.")
 press_buttons(buttons=["DOWN"], reasoning="Pressing DOWN from (20, 10) to leave the blocked north column.")
-press_buttons(buttons=["LEFT"], reasoning="Moving LEFT along row 11 from (20, 11) toward column 16.")
 press_buttons(buttons=["A"], reasoning="Advancing the dialog at (17, 10).")
-press_buttons(buttons=["B"], reasoning="Cancelling to reset input from (20, 10).")
+press_buttons(buttons=["B"], reasoning="Cancelling to reset input from (21, 11).")
 ```
 
 Use `START` only when you need the menu. Never save the game.
@@ -97,17 +97,17 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City (may be stale)
 
-- **Last known state:** ViridianCity, Coords (19, 11), Context overworld. Earlier, DOWN from (20, 10) reached (20, 11) and LEFT from (20, 11) reached (19, 11). Read the live state before pressing.
+- **Last known state:** ViridianCity, Coords (21, 11), Context overworld, for roughly 80 steps with no landed press. The position was unchanged across those steps. Read the live state before pressing.
 - **Blocking NPCs (positions may have changed):** a girl at (17, 9) and a sleeping old man at (18, 9). Whether they move is unverified.
-- **Old man, hypothesis (unverified):** the sleeping old man may block the road north. Test this once: face him and press `A` to see whether dialogue starts a scripted sequence that clears the path. Advance any dialogue with `A` until Context is `overworld`, then check whether the north tile is open.
+- **Old man, hypothesis (unverified):** the sleeping old man may block the road north. Test this once: stand adjacent to him, face him, and press `A`. Advance any dialogue with `A` until Context is `overworld`, then check whether the north tile is open. Record the result as `verified:` or `unverified` either way.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) opens dialogue and enters (19, 9). Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
-- **Verified in earlier runs:** from (18, 10), DOWN reached (18, 11). From (17, 10), RIGHT reached (18, 10).
+- **Verified in earlier runs:** from (18, 10), DOWN reached (18, 11). From (17, 10), RIGHT reached (18, 10). From (20, 11), LEFT reached (19, 11).
 - **Candidates, in order (press, do not analyze):**
-  1. From (19, 11), press `RIGHT` toward column 24 along row 11, one press at a time, checking Coords each time.
-  2. From (17, 11) or (18, 11), press `UP` only if the tile above is untested. Use the same two-strike rule.
-  3. From (16, 10), press `UP`. Leave the column if it fails twice.
+  1. From (21, 11), press `LEFT` to (20, 11), then `LEFT` to (19, 11), checking Coords after each press.
+  2. From (19, 11), press `LEFT` to (18, 11), then `LEFT` to (17, 11). From (17, 11) or (18, 11), press `UP` only if the tile above is untested. Use the same two-strike rule.
+  3. From (18, 10) or (17, 10), test `UP` only on untested tiles. Leave the column if it fails twice.
   4. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, with at most 3 UP presses each, skipping (19, 10) and (21, 10).
   5. Test the west and east exits listed in the state text's warp list.
   6. If no candidate works after about 30 landed presses, call `read_guide` once.
@@ -119,8 +119,8 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **Viridian nickname house:** UP from (21, 10) enters the house. DOWN from the house's entry tile returns to Viridian City (21, 10).
 - **Viridian row 10:** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
 - **Viridian column 17:** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 11).
-- **Viridian (20, 10) to (20, 11):** DOWN from (20, 10) moved one tile to (20, 11). Verified this session.
-- **Viridian (20, 11) to (19, 11):** LEFT from (20, 11) moved one tile to (19, 11). Verified this session.
+- **Viridian (20, 10) to (20, 11):** DOWN from (20, 10) moved one tile to (20, 11).
+- **Viridian (20, 11) to (19, 11):** LEFT from (20, 11) moved one tile to (19, 11).
 - **Viridian (19, 10) to (19, 11):** DOWN from (19, 10) moves one tile to (19, 11).
 - **Viridian (18, 10) to (17, 10):** LEFT from (18, 10) moves one tile to (17, 10).
 - **Viridian (17, 10) to (18, 10):** RIGHT from (17, 10) moves one tile to (18, 10).
@@ -131,7 +131,7 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **Pallet Town north exit:** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter:** from (6, 4), UP faces the ball at (6, 3). `A` gives the description, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
 - **Route 1:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
-- **Verified:** a plain `press_buttons` call with a one-sentence reasoning advances dialogue and moves the character. Steps whose reasoning is an object repr, or whose action is a non-press tool call, do neither.
+- **Verified:** a plain `press_buttons` call with a one-sentence literal reasoning advances dialogue and moves the character. Steps whose reasoning is an object repr, or whose action is a non-press tool call, do neither.
 
 ## Completed Milestones
 

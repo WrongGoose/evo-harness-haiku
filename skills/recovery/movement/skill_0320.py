@@ -1,6 +1,6 @@
 """same_position_loop_bounded_escape_verified
 
-same_position_loop_bounded_escape_verified: did not break a ~50-step same-tile loop at ViridianCity [17,10]. Prefer skill_0234/skill_0139 for HP-related stalls and the new same_position_loop_breaker_bounded_verified skill for overworld loops.
+same_position_loop_bounded_escape_verified. Did not break the ViridianCity [21,11] loop over ~50 steps. Likely needs a fallback that does not rely on the model's reasoning output.
 
 effectiveness: low
 """
