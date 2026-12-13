@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Guard against no-output tool calls did not stop repeated no-output steps. Pair it with a bounded direct press that checks position.
+Demoted. no_idle_tool_call_guard did not prevent the 25-step no-output loop at (35,14).
 
 effectiveness: low
 """

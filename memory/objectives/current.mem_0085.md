@@ -1,3 +1,3 @@
 # Heal Charmander before any further exploration
 
-Charmander has been at 3/24 HP for thousands of steps while the agent kept exploring Route22. Priority: walk west to Viridian Center (route via row 14 west to x=4, then south per mem_0058) and heal before any battle or exploration. If an unparsed turn occurs, send press_buttons right away (mem_0051).
+Charmander was still 3/24 HP at step 8253 while exploring east on row 14 (x=33-37). No heal has occurred. Priority: reach a Pokemon Center before any further exploration, or stop advancing until HP is restored.

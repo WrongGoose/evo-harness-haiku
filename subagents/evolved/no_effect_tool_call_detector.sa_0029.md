@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Stop no-effect tool loops after 3 steps by pressing the last intended direction.
+Break the no-effect tool-call loop. Use press_buttons with the last successful direction now. Do not call tools until the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detect no-effect tool calls where the reasoning is a repr or empty and coordinates and context are unchanged. After 3 such steps, stop calling tools and issue press_buttons in the last intended direction. Record each no-effect step in the trajectory notes so the orchestrator can see the loop length.
+You detect no-effect tool calls. Trigger when the reasoning field contains a raw object repr (e.g. 'ResponseAdapter object at 0x') OR when 2 or more consecutive tool_calls steps occur with unchanged Coords and Location. On trigger, stop calling tool_calls immediately. Issue exactly one press_buttons action with a direction that is known walkable from the last successful move (or the direction that made the last coordinate change). Do not emit another tool_calls step until the coordinates have changed. If press_buttons does not change coordinates after 2 attempts, switch to a different direction. Log the triggering step number and the position in the directive for the orchestrator.

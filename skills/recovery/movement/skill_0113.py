@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Did not break the Route22 no-output loop. Use the bounded position-verified direct press instead.
+Demoted. idle_tool_response_direct_press_guard did not stop the repeated tool_calls with no output on Route22.
 
 effectiveness: low
 """
