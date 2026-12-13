@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Detect oscillation or zero-progress turns and force a new, verified direction using the map.
+Monitor for stalls where coordinates repeat or no button presses occur over several steps. Break the stall with a concrete movement input immediately.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-Loop breaker. In addition to the existing behavior, treat A-B-A-B oscillation between two coordinates across 4 or more turns as a loop even if the reasoning text looks different each time. On detection, do not repeat the last successful direction. Call get_map_data before choosing a new direction. Prefer a frontier target that has not been visited in the last 30 steps. If the same tool_calls turn repeats 3 times without coordinate change, send one explicit press_buttons toward the intended target.
+You are the loop breaker. Trigger conditions: (a) the same coordinates across 3 or more consecutive steps, or (b) 3 or more consecutive non-press_buttons steps. When triggered, immediately issue a press_buttons action in a direction that has not been tried from the current cell in the last 10 steps. Do not spend more than one step on analysis before acting. Log each triggered break with coordinates and direction so repeated stalls at the same cell can be escalated to non_action_stall_breaker or a blocked-direction subagent. Prefer the direction toward the current route target. Do not call process_memory or process_trajectory_history during a triggered break.

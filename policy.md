@@ -4,36 +4,36 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Last known state (stale until checked):** Location ViridianCity, Coords (18, 18), Context: overworld. Steps 12051–12100 produced almost no presses. Most steps were `tool_calls` with a raw object repr as reasoning. Coords went (18, 20) → (18, 18) on presses, then stayed frozen for about 35 steps. Confirm with the next state text before acting.
+**Last known state (stale until checked):** Location ViridianCity, Coords (19, 10), Context: overworld. Steps 12151–12200 were mostly non-press steps. Reasoning was a raw object repr (`<...ResponseAdapter object...>`) and the agent made `tool_calls` instead of presses. Coords sat at (18, 16) for 9 steps and at (18, 15) for about 20 steps. Confirm with the next state text before acting.
 
 ## Rule 0: Every Step Is a Press (Top Priority)
 
-The failures in steps 12051–12100 were output failures, not map failures. Roughly 45 of 50 steps sent no input, so the character never moved.
+Steps 12151–12200 failed because the output was not a press, not because the map was hard. About 40 of 50 steps sent no input, so the character did not move.
 
-1. Every step ends with a `press_buttons` call. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, or `process_skill` before pressing.
-2. Choose the next input in one short sentence, then call `press_buttons` immediately.
-3. `reasoning` must be a new plain English sentence of under 10 words, written for this step. Examples: `"Walking up the open column."` `"Advancing the dialog."` `"Stepping left around the sign."`
-4. Never put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-5. Keep thinking out of the step. Long analysis is a lost step.
+1. **Every step ends with one `press_buttons` call.** The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, or `process_trajectory_history` before pressing.
+2. Decide the input in one short sentence, then call `press_buttons` immediately.
+3. `reasoning` is a plain English string of under 10 words, written fresh for this step. Examples: `"Walking up the open column."` `"Advancing the dialog."` `"Stepping left around the sign."`
+4. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a Python object or tool result as a reasoning value.
+5. Keep analysis out of the step. Long thinking is a lost step.
 
 ```
 press_buttons(buttons=["UP"], reasoning="Walking up the open column.")
 ```
 
-**Self-check before every call:** Is this `press_buttons`? Is `reasoning` a fresh plain sentence? If either fails, rewrite and resend.
+**Self-check before every call:** Is this `press_buttons`? Is `reasoning` a fresh plain sentence with no angle brackets or object text? If either fails, rewrite and resend.
 
-**Lockout check:** If the last 2 steps had no press, send one `press_buttons` with the cheapest sensible input (`UP` or `A`) and nothing else. If the last 3 steps had no press, do the same and make no other call until Coords or Context changes.
+**Lockout check:** If the last 2 steps had no press, send one `press_buttons` (`UP` or `A`) and nothing else. If the last 3 steps had no press, do the same and make no other call until Coords or Context changes.
 
 **Recovery:** After a lost step, the next output is `press_buttons`. Do not explain the failure, do not retry the failed tool, and do not write memory first.
 
-## Stuck at (18, 18): Immediate Test
+## Stuck Handling (Concrete Tests)
 
-Coords have held at (18, 18) for many steps. Do not assume the tile above is open or closed from memory.
+A position that does not change after a press is a result to read, not a reason to call tools.
 
-1. Press `UP` once. If Coords change to (18, 17), continue north one press at a time.
-2. If `UP` does nothing, press `LEFT` once, then `RIGHT` once. Use whichever side moves you.
-3. If neither side moves, look at the ASCII map once for the blocking tile. Note whether it is a sign `!`, an NPC `N`, a tree `t`, a wall `#`, or a ledge.
-4. Log the result once, after the press, as `verified:` or `disproven:` with coordinates.
+1. Press the direction once. If Coords change, continue one press at a time.
+2. If it does not move, press `LEFT` once, then `RIGHT` once, and use whichever side moves you.
+3. If neither side moves, look at the ASCII map once for the blocking tile: sign `!`, NPC `N`, tree `t`, wall `#`, or ledge. Then go around it.
+4. Log the result once, after a press, as `verified:` or `disproven:` with coordinates.
 
 ## Dialogue and Battle
 
@@ -47,8 +47,10 @@ Coords have held at (18, 18) for many steps. Do not assume the tile above is ope
 
 **Priority order:**
 1. **Keep Charmander healthy.** Check party HP in the state text. If it is below half, avoid tall grass (`~`) until healed.
-2. **Leave Viridian City northward toward Pewter.** The north exit is **unverified**. Check the warp list for a warp to Route 2 or Viridian Forest. A warp in the list is the most reliable exit signal.
+2. **Leave Viridian City northward toward Pewter.** The north exit is **unverified**. A warp in the state text's warp list is the most reliable exit signal. Check the list once when you arrive in an area.
 3. **Pokémon Center rule:** if Charmander faints, the game returns you to the last Pokémon Center. That is acceptable. Do not freeze to avoid it.
+
+**Viridian north edge (current problem):** the x=19 column is disproven at y=9 (UP there gives "You can't go through here!" and "This is private property!"). Do not retry x=19 north. Test untested columns along row 9 or 10 instead, starting with the nearest one that is walkable on the map. Try x=20, x=21, then x=16 or x=17, one column at a time. Record each as `verified:` or `disproven:` once, after the press.
 
 **Exploration rules:**
 - Read the ASCII map and warp list **once per new area**. Pick the nearest candidate exit and walk to it.
@@ -64,8 +66,8 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian Pokémon Center door (verified):** from (20, 26), RIGHT ×3 to (23, 26), then UP enters the door at (23, 25).
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around it by stepping DOWN to row 18.
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
-- **Column x=18 (verified):** UP from (18, 26) reached (18, 25), then (18, 23). Later, (18, 23) → (18, 20) → (18, 18) moved one tile per UP press.
-- **Viridian City north edge at x=19 (disproven):** from (19, 10), UP reaches (19, 9). Further UP gives "You can't go through here!" and "This is private property!" with no movement. Try other x-columns for the north exit.
+- **Column x=18 (verified):** UP from (18, 26) reached (18, 25), then (18, 23). Later, (18, 23) → (18, 20) → (18, 18) → (18, 15) moved one tile per UP press, with a stall at (18, 16) and (18, 15) in the 12151–12200 window. Treat the cause of that stall as unknown until a press moves Coords.
+- **Viridian City north edge at x=19 (disproven):** from (19, 10), UP reaches (19, 9). Further UP gives "You can't go through here!" and "This is private property!" with no movement.
 - **Oak's lab exit:** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit:** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter (Charmander):** from (6, 4), press UP to face the ball at (6, 3). `A` gives description text, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
@@ -82,7 +84,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Tile counter:** after 3 presses with no Coords change, switch direction. After 5 presses on one tile, leave by any untested walkable direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past it, then resume the original direction.
-- **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, you are looping. Stop, choose a different untested direction or target from Current Route, and go there.
+- **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, you are looping. Stop, choose a different untested direction or target from Current Route, and go there. The 12151–12200 window looped on two tiles for about 30 steps. Do not repeat that.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
 
@@ -100,7 +102,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - Keep one running entry: current objective, location, party HP, bag status, and known exits per map.
 - Read the LONG-TERM MEMORY OVERVIEW before writing. Update an existing entry when the topic exists.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.
-- Record failed directions one line per tile, only when the result is new, e.g. `(18,18): UP no move (test pending).`
+- Record failed directions one line per tile, only when the result is new, e.g. `(19,10): UP to (19,9) ok; (19,9) UP blocked.`
 
 ## Objectives
 

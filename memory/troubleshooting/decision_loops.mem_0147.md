@@ -1,3 +1,3 @@
 # Viridian row 17 repr stall: send press_buttons at once
 
-On row 17 in Viridian, unparsed repr turns repeated about 17 times per tile. Do not wait out the repr turns. After one unparsed turn, send press_buttons with direction right. Each press_buttons call moved exactly one tile east.
+CANONICAL repr-stall rule (applies in all areas): after ONE unparsed tool_calls turn, send press_buttons in the intended direction. Do not wait for multiple unparsed turns. Confirmed at Viridian (18,15-16) steps 12151-12185, where ~35 unparsed turns were wasted before press_buttons worked. Other repr-stall entries are redundant with this rule.
