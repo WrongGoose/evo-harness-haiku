@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-no_op_tool_loop_guard. Failed to stop repeated tool_calls with no output during the Pokemon Center stall. Needs a hard step cap that forces a direct press_buttons action.
+no_op_tool_loop_guard did not break a 50-step loop at ViridianCity (23,26) with unparsed reasoning. Prefer position-verified breakers such as unparsed_reasoning_position_stall_breaker.
 
 effectiveness: low
 """

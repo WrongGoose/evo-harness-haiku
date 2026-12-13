@@ -1,6 +1,6 @@
 """stall_position_check_sweep_bounded
 
-Stall position check sweep, bounded. Useful but slow when reasoning is garbled; prefer the position-verified walk for known targets.
+stall_position_check_sweep_bounded did not produce movement in this trajectory. Add a hard attempt cap and a direction cycle so it cannot spin indefinitely.
 
-effectiveness: medium
+effectiveness: low
 """
