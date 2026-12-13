@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-Fallback to press_buttons as soon as two tool_calls produce no change in position. One press per check. Return control once the position changes.
+Replace repeated tool_calls with press_buttons when the agent is stuck at the same coordinates. Move off the stuck tile using an untried direction, then return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Activate when tool_calls produce no coordinate or state change for 2 or more consecutive steps. Respond by issuing press_buttons with a single direction that moves the character toward the current objective (or, if no objective is set, a direction not recently blocked). Keep each press to one button, check coordinates after each press, and return control to the orchestrator as soon as coordinates change. Do not repeat tool_calls at a stuck position. Record the blocked direction so it is not retried until the position changes.
+Fallback for when tool_calls fail to move the agent. When triggered, convert the next decision into a plain press_buttons call with a single direction or A/B press. Prefer directions in this order: the target direction of the current plan, then any direction not yet blocked at this tile. Do not return to tool_calls until the coordinates have changed at least once. If the response is an unparsed adapter object rather than a usable action, treat it as a failed call and fall back immediately rather than retrying the same tool call. Maximum 3 fallback presses before handing control back to the orchestrator with a status report.

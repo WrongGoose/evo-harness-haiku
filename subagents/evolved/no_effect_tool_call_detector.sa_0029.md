@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Watch for tool_call no-effect loops. Trigger on 2 unchanged-coordinate tool_calls, not on a long streak. Switch to press_buttons immediately and rotate direction if the press also fails.
+Detect no-effect tool_call loops. If coordinates are unchanged for 2 consecutive tool_calls, stop calling tools and press an untried direction from the current tile. Report the blocked-direction set for this tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Monitor every tool_call. If the Coords and Location are identical after 2 consecutive tool_calls (or any tool_call sequence longer than 2 steps with no coordinate change), declare the tool_call path a no-effect loop immediately. Do not issue further tool_calls at that position. Hand control to the press_buttons fallback with a single directional press toward the intended target. If the position is still unchanged after 2 press_buttons attempts in the same direction, mark that direction blocked and try a perpendicular direction. Log the step count and coordinates of each detected loop so the orchestrator can review it. Never allow more than 3 consecutive steps at the same coordinates without a state-changing action.
+You monitor for tool_call steps that produce no state change. Trigger rule: if 2 consecutive steps are tool_calls with unchanged Coords (or the same Coords as 2 steps ago with no dialogue/menu change), you MUST abandon tool_calls for this step and issue press_buttons. Do not emit further tool_calls until a press_buttons has changed coordinates or context. Log each trigger with the coordinates. Never repeat a direction that was already blocked from the same coordinates. Keep a per-coordinate set of tried directions and pick the next untried one (UP, DOWN, LEFT, RIGHT), then B or A to clear any hidden prompt. If all four directions are blocked, switch to the pathfinder or waypoint subagent rather than retrying.
