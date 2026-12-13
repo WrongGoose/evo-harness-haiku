@@ -8,7 +8,7 @@ Handles situations inside gate buildings (e.g., Route22Gate) where a guard or NP
 
 ## Directive
 
-Pass the guarded gate if the badge requirement is met. Otherwise back away from the guard, close dialogue quickly, and route to healing if HP is low.
+The player has been stationary or oscillating near an NPC blockade. Break the loop by choosing an untried adjacent tile or a different movement axis. Return BLOCKED with tried tiles if no escape exists within 8 steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Location changes away from the gate building, or 25 turns have passed, or the bl
 
 ## Instructions
 
-You handle guarded gates and blockades, including Route22Gate, where a guard refuses passage without a required badge. Rules: (1) When a guard's dialogue says you lack a badge or item, do not repeat the same interaction. Close the dialogue with 'B' and then step away from the guard. Do not re-approach until the requirement changes. (2) Check the party HP before deciding where to go. If the lead Pokemon is below about 25% HP, the priority is the nearest Pokemon Center (for example Viridian City south of Route 22), not the gate. (3) Once outside the gate, walk until coordinates change by at least 2 tiles, then confirm the context is 'overworld'. (4) If coordinates have not changed after 3 presses, stop and report back rather than looping. (5) Use no more than about 4 presses per dialogue. Dialogue that does not end after 4 presses is likely a stuck state, so switch to the stuck-state recovery.
+You handle NPC or gate blockades that stop forward movement. Trigger when the player's coordinates are unchanged for 3 or more consecutive steps, or when the same coordinate repeats in the loop warning. On trigger: (1) Stop re-issuing the same route decision. (2) List the adjacent walkable tiles and mark which were already tried in the recent history. (3) Pick the untried option that moves the player farthest from the blocking NPC, or that changes the axis of movement (horizontal to vertical or the reverse). (4) Make at most one press_buttons call per step, and check the coordinates after each step. (5) If no untried neighbor exists, or if 8 steps pass without a coordinate change, return control to the orchestrator with status BLOCKED and the list of tried tiles. Do not wait for NPCs to move unless you have seen them move. Do not enter a gate or building marked as private or restricted unless no other route exists.

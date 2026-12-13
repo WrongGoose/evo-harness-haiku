@@ -6,10 +6,10 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Rule 0: Every Step Is One `press_buttons` Call
 
-In the last 50 steps, about 45 steps sent no press. Their reasoning was a Python object repr (`ResponseAdapter object at 0x...`), and the character stayed on (19,10) or (20,10). Only steps that sent `press_buttons` moved the character. Thinking, re-reading the map, and calling inspection tools did not advance the run.
+The last 50 steps show the main failure. Most steps sent no press. Their reasoning was a Python object repr (`ResponseAdapter object at 0x...`), or a long analysis paragraph, and Coords stayed on (17,10) or (20,10) for about 25 steps. Only steps that sent `press_buttons` moved the character. Thinking, re-reading the map, and calling inspection tools did not advance the run.
 
 1. **Each step makes exactly one call, and it is `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Do not describe the map, analyze columns, or make plans outside the call. Pick the direction from the rules below and press.
+2. **No prose before the call.** Do not describe the map, analyze columns, or plan outside the call. Pick the direction from the rules below and press.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Examples:
    - `"Pressing UP from (18, 10)."`
@@ -26,7 +26,7 @@ press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 10).")
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call.
 
-**Recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. After two malformed steps in a row, the next call is that `B` press regardless of anything else.
+**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map first. A single lost step triggers this. Two lost steps in a row also trigger it. Do not wait for the streak to grow.
 
 ## Dialogue Loop Breaker (Hard Rule)
 
@@ -43,16 +43,16 @@ A failed press is information. Re-reading the map is not progress.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **Blocked by an NPC:** an NPC in front of you (`N` on the map) is not a route. Step one tile sideways, then try UP from the new column.
+- **NPC in the way:** an NPC in front of you (`N` on the map) is not a route. Step one tile sideways, then try UP from the new column.
 - **Trigger-tile rule:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
-- **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times.
+- **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times. The run from (17,10) to (20,10) and back was this pattern. Do not repeat it.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
-- **Non-press streak:** if 2 consecutive steps sent no press, the next step is a `B` press (Recovery above). Do not wait for the streak to grow.
+- **Non-press streak:** if 2 consecutive steps sent no press, the next step is a `B` press. Do not wait for the streak to grow.
 
 ## Current Position: Viridian City
 
-- **Last known state (step 15200):** Location ViridianCity, Coords (20, 10), Context overworld. Read Location, Coords, and Context from the live state before pressing. The coordinates may be stale.
+- **Last known state (step 15300):** Location ViridianCity, Coords (20, 10), Context overworld. Read Location, Coords, and Context from the live state before pressing. The coordinates may be stale.
 - **Verified blocked (do not press again from these tiles):**
   - UP from (20, 10): blocked.
   - UP from (22, 10): blocked.
@@ -61,7 +61,9 @@ A failed press is information. Re-reading the map is not progress.
 - **Verified trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **Verified house door:** UP from (21, 10) enters ViridianNicknameHouse. Do not press UP from (21, 10) when you want to go north.
 - **Verified clear lines:** row 10 is walkable from x=17 to x=24 (LEFT and RIGHT, one tile per press). Column x=17 is open between rows 10 and 13.
-- **Observed NPC (unverified as blocker):** a girl near (17, 9). Test it with at most 2 UP presses from (17, 10).
+- **Observed NPCs (unverified as blockers):**
+  - A girl at about (17, 9). Test with at most 2 UP presses from (17, 10).
+  - A sleeping old man at about (18, 9). Test with A from (18, 10) facing UP, one A press, then B if no dialog. Record the result. Do not walk into him.
 
 ## Current Route: Toward Pewter City
 
@@ -140,7 +142,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 ## Per-Step Checklist
 
 1. Context is dialogue, or a battle text box is open: press `A` (follow the Dialogue Loop Breaker). In a wild battle at low HP: `DOWN`, `RIGHT`, `A`.
-2. If the last step was malformed or pressed nothing, press `B` with a fresh plain sentence. Make no other call first.
+2. If the previous step was malformed or sent no press, press `B` with a fresh plain sentence. Make no other call first.
 3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW from the live state. At low HP, do not step onto `~`.
 4. Check the blocked list for this tile. Skip any direction already failed twice here. Never press UP from (19, 10), (21, 10), or (19, 9) unless you intend the effect noted above.
 5. If Coords are unchanged after 3 presses, or the last 8 Coords cover 3 or fewer tiles, switch to the next untested direction or a new tile.
@@ -152,7 +154,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Failure Handling
 
-- **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
+- **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons(["B"])` with a fresh plain sentence next. Do not call other tools first.
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
 - **Dialogue returns on the same tile after it closed:** that tile is a trigger. Stop entering it and go around through a neighboring column.
 - **Repeated door entry:** if a press changes Location to a house and you did not intend it, DOWN out of the house (verified from (2, 7)), then move to a new candidate exit.

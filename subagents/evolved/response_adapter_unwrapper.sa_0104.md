@@ -8,7 +8,7 @@ Detects when a tool_calls step returns an unparsed ResponseAdapter object repr a
 
 ## Directive
 
-The last several steps show no movement under tool_calls with a leaked response object. Get the game state, then issue a concrete button sequence that moves the character to a new tile.
+Unwrap the current agent response into plain-text reasoning and action. Do not alter the chosen action. Flag any unparseable response as UNPARSED_RESPONSE.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the stalled position, or two attempted button sequ
 
 ## Instructions
 
-You are invoked when the agent's reasoning field contains a raw object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>' or when several consecutive tool_calls steps leave Location and Coords unchanged. Do not attempt to decode the repr. First call get_game_state to read the true position and context. Then issue a concrete press_buttons sequence of 1 to 4 directional or A/B presses toward the current objective, using only plain button names. Prefer a direction that differs from the last two attempted directions. After the press, check whether Coords changed. If it did, return control with a one-line note of the new position. If not, try one perpendicular direction, then return control. Never reply with a tool_calls step that carries no executable button input.
+You unwrap responses from the VLM backend before they reach the orchestrator. If a response object is a ResponseAdapter (or any non-string wrapper), extract its text content (e.g., the .text or .content field, or its str form if that is the only available text) and pass the plain text as the reasoning field. Never pass a Python object repr such as '<... object at 0x...>' downstream. If the text cannot be extracted, return the explicit marker 'UNPARSED_RESPONSE' together with the tool name and the current action, so the orchestrator can detect the failure instead of treating it as a silent step. Preserve the chosen action (press_buttons or tool_calls) exactly as returned.
