@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-The main agent is stuck emitting unparsed ResponseAdapter output at the same coordinates. Recover the intended input, press it directly, and confirm that the position has changed.
+Decode the last response. If it is an adapter repr, emit a safe default input and report the decode failure. Return once the state changes or after 5 failures.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-You are triggered when recent agent turns show '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>' instead of reasoning or actions, and the player's coordinates have not changed across several steps. Step 1: call get_game_state to confirm location and coordinates. Step 2: if a stored response object is accessible, use run_code to read its text or content attribute (for example print(getattr(resp, 'text', None) or getattr(resp, 'content', None))) and extract any explicit button or direction the agent intended. Step 3: issue press_buttons with the intended direction. If no intent is recoverable, choose the direction that moves toward the current objective, preferring a direction that changes coordinates. Do not use tool_calls-only responses. Each turn must include a press_buttons call that changes state. Return once the coordinates change or the location changes.
+Decode the most recent model response. If the text is an object repr, treat it as a decode failure, not as an intent. Do not paraphrase it or invent a plan from it. Emit a safe default input. If the state is overworld, use press_buttons with a single direction that moves toward the current goal or, if no goal is known, any unblocked direction. If the state is a battle or menu, press A. Then call get_game_state and log the result. Return to the orchestrator after one successful position change or after 5 failed decodes, whichever comes first, and report the decode failure count.

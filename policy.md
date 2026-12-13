@@ -4,23 +4,24 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, Coords (5,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, Coords (4,14) or (3,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
 
-## Rule 0: Every Step Must End With press_buttons
+## Rule 0: Every Step Must Send a press_buttons Call
 
-Only `press_buttons` advances the game. Steps 6951–7100 (150 steps) ended with `tool_calls` and a raw `ResponseAdapter` object as reasoning, or with long analysis and no button. The player stayed on (4,14), (6,14), and (5,14) for the whole window. This is the most costly failure on record. Long reasoning causes it: the step is lost before the press is sent.
+Only `press_buttons` advances the game. Steps 7151–7200 (50 steps) produced `tool_calls` with a raw `ResponseAdapter` object as reasoning, or long analysis with no button. The player stayed on (4,14) and (3,14) through that window. This is the most costly failure on record. Long reasoning and malformed tool arguments lose the step before the press is sent.
 
 **Output contract for every movement or battle step:**
 1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
 2. Choose one direction.
-3. Make exactly one `press_buttons` call: a one-item `buttons` list and a plain-string `reasoning` under 12 words.
-   Example: `buttons=["LEFT"], reasoning="Coords (5,14), pressing LEFT, expecting (4,14)."`
+3. Make exactly one `press_buttons` call with a one-item `buttons` list and a plain-string `reasoning` under 12 words.
+
+   Example: `buttons=["LEFT"], reasoning="Coords (4,14), pressing LEFT, expecting (3,14)."`
 
 **Hard rules:**
 - `reasoning` must be a plain string. Never pass an object, a list, or a tool result as reasoning.
-- Write no prose before the tool call. No "I'm checking," "let me look," "working out the route," or "sketching a path."
+- Write no prose before the tool call. No "I'm checking," "let me look," "tracing the route," or "sketching a path."
 - On a movement or battle step, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, `run_code`, or any other tool first.
-- If a long plan starts forming, stop it and press the next direction. Plans can be made later, between presses, in one short sentence.
+- If a long plan forms, drop it and press the next direction. Plan between presses, in one short sentence.
 - Do not count rows or columns in the ASCII map to choose a move. Use the MOVEMENT PREVIEW and Coords.
 - A press that moves one tile beats a perfect plan that is never sent.
 
@@ -53,7 +54,7 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
 - For trips of 3+ tiles, prefer single presses along a verified row. Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only when no press is stalled.
 
-**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit. Test one press and move on.
+**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit.
 
 ## Survival First
 
@@ -61,7 +62,7 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - **Do not enter tall grass (`~`) while the lead Pokémon is below half HP.** If the only route crosses grass, test non-grass routes first. Cross only when no other route exists, and never stop in it.
 - **Check the bag once, early.** Press START, select ITEM, and read the list for Potions or other healing. If one is found, use it on the lead Pokémon, then close menus with B. Never save from the START menu. If the check fails, do not repeat it more than twice.
 - Healing outranks all optional exploration.
-- **Nearest healing:** the nearest Pokémon Center is the priority. Viridian City is believed to have one, reached by heading back along Route 22. Confirm the direction with a few presses before committing to a long route. Mark this as unverified until a Location change confirms it.
+- **Nearest healing:** the nearest Pokémon Center is the priority. Viridian City is believed to have one, reached by heading back along Route 22. This is **unverified**. Confirm the direction with a few presses, and mark it verified only when a Location change confirms it.
 - At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
 
 ## Battles
@@ -95,6 +96,7 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 - **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (3,15). Verified repeatedly.
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (37,14). The (33,9)–(33,11) column has tall grass with wild battles.
 - **Route22 (6,14) → (5,14):** LEFT moved one tile (verified, step 7090–7091).
+- **Route22 (4,14) → (3,14):** LEFT moved one tile (verified, step 7193–7194).
 - **Route22 (3,14):** UP failed repeatedly. Treat UP from (3,14) as failed.
 - **Route22 (2,14):** conflicting notes. Treat UP from (2,14) as unverified. Test once and record the result.
 - **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.

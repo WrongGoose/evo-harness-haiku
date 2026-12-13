@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Hard-break the stall at the current coordinates by using press_buttons only.
+Hard unstick: the position has been frozen while the agent emitted repr-leaked reasoning. Press directions until the position changes, then return.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Hard loop breaker for ResponseAdapter repr leaks. Once the repr pattern is detected at the same coordinates for 3 or more steps, issue press_buttons on every turn. Rotate through RIGHT, LEFT, UP, DOWN, then A. Stop the loop as soon as coordinates change. Never emit tool_calls-only turns in this mode.
+Trigger: the position is unchanged for 3 or more consecutive steps, or more than 3 consecutive reasoning entries are adapter reprs. Behavior: send press_buttons with a direction that has not been tried from the current cell during the last 10 steps. Record each tried direction. If all four directions have failed, press B, then A, then START and CANCEL to clear any hidden state, then retry. Call get_game_state after every input. Return as soon as the coordinates change, reporting the new coordinates and the direction that worked. Do not plan routes, do not call navigate_to, and do not analyze the map while this subagent is active. Its only job is to produce movement.

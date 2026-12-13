@@ -1,6 +1,6 @@
 """low_hp_retreat_to_pokecenter_before_progress
 
-low_hp_retreat_to_pokecenter_before_progress was referenced but never executed; the agent stayed at (4,14) for about 50 steps.
+low_hp_retreat_to_pokecenter_before_progress: the retreat plan was stated but never executed because the agent stalled on tool-call responses with no output.
 
 effectiveness: low
 """

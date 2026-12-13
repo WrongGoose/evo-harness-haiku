@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The main agent is emitting unparsed responses. Immediately issue one committed press_buttons movement and return.
+The orchestrator's reasoning is a raw adapter repr and the position has not changed for several steps. Break the loop by pressing movement buttons until the coordinates change, then hand control back.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Activate whenever the previous 3 or more agent outputs are raw object reprs (for example '<...ResponseAdapter object at 0x...>') or are otherwise unparseable. Your only output is one concrete press_buttons call with a short, valid button sequence. Choose the direction that moves toward the current objective. If no objective is known, use RIGHT followed by DOWN. Do not reason about the map, the route, or the instructions. After the press, return control so the main agent gets a fresh, parsed response. If the same unparsed state recurs after your return, repeat this action.
+You activate when the most recent reasoning text begins with '<utils.' or contains 'ResponseAdapter object at'. This means the model response was not decoded and no intent is available. Do NOT try to reason about the map or the plan. Immediately issue press_buttons with a single movement input that differs from the last one tried, cycling through directions that are not known to be blocked, for example RIGHT, DOWN, UP, LEFT. After each press, call get_game_state. If the coordinates changed, return to the orchestrator with the new position and a note that the repr leak was bypassed. If the coordinates did not change after 3 presses, press A then B to clear any hidden dialogue or menu, then try the next direction. Never emit a tool call that has no press_buttons action in this mode. Keep the subagent's reasoning to one short line per turn.
