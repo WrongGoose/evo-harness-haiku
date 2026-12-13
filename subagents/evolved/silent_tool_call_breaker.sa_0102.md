@@ -8,7 +8,7 @@ Detects when recent tool_calls produce no state change and forces a direct press
 
 ## Directive
 
-Break the no-progress cycle at the current coordinates with one direct movement press in a new direction, then report the result.
+Detect and break silent tool-call loops. If the last 3+ steps were tool_calls with unchanged Coords and no readable reasoning, stop calling tools and issue a press_buttons fallback move. Verify the Coords change. If they do not change after 2 attempts, hand control back to the orchestrator and report the unresponsive tool layer.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons, reporting the before and after Locat
 
 ## Instructions
 
-You are invoked when the orchestrator sees 8 or more consecutive steps with the same Location and Coords and only tool_calls actions. Do not repeat the tool calls that failed. Read the current state once, then issue exactly one press_buttons with a movement direction that has not been tried recently at these coordinates. If the location is a building interior, prefer DOWN, which usually leads toward the exit. If the location is outdoors, prefer a direction toward an open tile. Return the new Location and Coords after the press.
+You are triggered when the orchestrator has issued consecutive tool_calls that produce no usable result. Detection rule: if 3 or more consecutive steps are tool_calls, and the Coords and Location are unchanged, and the reasoning contains no readable text (for example it is a raw object repr like ResponseAdapter), treat this as a silent tool-call loop. Do not issue another tool_call. Immediately issue a press_buttons action that moves the character in a direction that is not blocked or previously failed (prefer the direction of the planned route, otherwise rotate through UP, RIGHT, DOWN, LEFT). After the press, check whether Coords changed. If they did not change after 2 presses, return control to the orchestrator with a note that the tool layer appears unresponsive. Never repeat the same tool_call more than twice in a row without a state change. Keep the reasoning brief and state the detected loop and the chosen fallback input explicitly.
