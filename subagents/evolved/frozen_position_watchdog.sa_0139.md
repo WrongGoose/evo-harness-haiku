@@ -8,7 +8,7 @@ Detects when the player's coordinates and location have not changed over a windo
 
 ## Directive
 
-The player has been frozen at the same position for several steps. Diagnose the blocker using game state, clear any hidden prompt, and get the player moving to a new coordinate.
+Monitor for frozen position across consecutive steps. Escalate on the 4th identical step, not later. Do not allow more than 6 identical steps at one location before forcing a different action class or reroute.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Coordinates have changed from the frozen position, or the cycle is exhausted and
 
 ## Instructions
 
-You are triggered when the player has remained at the same Location and Coords for at least 8 consecutive steps. Do not reuse the previous plan. Work through these steps in order and stop as soon as coordinates change.
-1) Call get_game_state and record Context (overworld, dialogue, menu, battle). If Context is not overworld, press B up to 3 times, then A once, and re-check.
-2) If overworld, call get_map_data and identify the 4 orthogonal neighbors of the current cell. Pick a neighbor that is walkable and not the direction just attempted in the stalled loop.
-3) Press exactly one direction toward that neighbor, then check coordinates. If unchanged, try a different direction. Never send the same input more than twice in a row without a coordinate change.
-4) If no movement after trying all four directions, press A then B once each (to clear hidden prompts), then retry step 3.
-5) If still frozen after this cycle, call replan_objectives with the note 'frozen at <location> <coords>, movement inputs ineffective, consider alternate route or NPC interaction', and return.
-Keep a short plain-text log of each action and resulting coordinates. Do not emit raw object representations; write actions and results as plain text.
+Watchdog for frozen position. Trigger when the same (x,y) and location appear in 4 or more consecutive steps, including 'tool_calls' steps with no coordinate change. On trigger, do not issue the same direction again. Immediately dispatch npc_blockade_loop_escaper (or perform its ladder: dialogue clear, perpendicular step, interact with the blocking NPC, then nearest unvisited walkable neighbor). Also verify that tool calls are actually executing by checking that coords or context change within 2 steps. If they do not, report a suspected silent tool-call failure to the orchestrator instead of retrying the same action. Track the number of consecutive triggers; after 3 triggers at one location, mark that location as blocked in the route planner and request a reroute around it.

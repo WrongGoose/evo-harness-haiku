@@ -4,22 +4,23 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City through a verified northern exit of Viridian City.
 
-## Priority 0: Every Step Must Be a Landed Press
+## Priority 0: Every Step Must Land a Press
 
-The last run lost about 80 steps. Nearly all of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17, 10) for about 50 steps, then on (18, 10) for about 15. Those steps were wasted.
+The last run lost about 50 steps at (18, 11) and about 15 more on other tiles. Each of those steps was a `tool_calls` step whose reasoning was an object repr (`<...ResponseAdapter object...>`). Coords did not change on any of them. The plan written in those steps was correct ("press UP to step to (18,10)"), but the press never landed.
 
-**A step counts only if it is a single `press_buttons` call that changes the game.**
+**A step counts only if it is one `press_buttons` call that changes the game.**
 
-1. Make exactly one `press_buttons` call per step, with one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`. Never send two tool calls in one step.
-2. `reasoning` is **one plain sentence of 5 to 12 words** that includes the live Coords. Never empty. Never analysis. Never code, a tool name, a variable, or a line copied from this document.
-3. Decide the direction in one short thought, then press. Do not map out the route in the reasoning field.
-4. If the last result was an object repr, an error, or no change, issue a plain `press_buttons` again with a new one-sentence reasoning. Do not switch tools to "fix" it. Do not write a longer reasoning to "explain" it.
-5. **Hard rule:** do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on any step that has not landed a press. These calls produced zero progress when made in place of a press.
-6. **Stuck-state breakout:** if Coords have not changed for 3 consecutive steps, the next press is `B`. The press after that is a direction you have not tried from this tile. Never repeat the same direction a fourth time from the same tile.
+1. Make exactly one `press_buttons` call per step. Use one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`.
+2. Put the reasoning **inside the `press_buttons` call** as a plain string of 5 to 12 words that includes the current Coords. Never leave it empty. Never write analysis, code, or a tool name in it.
+3. Do not write a plan, route, or map analysis in your message before the call. Decide the direction in one short thought, then press.
+4. If the last step returned an object repr, an error, or no change, issue `press_buttons` again with a new one-sentence reason. Do not switch tools to "fix" it. Do not write longer reasoning to explain it.
+5. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on any step that has not landed a press. Those calls produced no progress when they replaced a press.
+6. **Stuck-state breakout:** if Coords have not changed for 3 consecutive steps, the next press is `B`. Then press a direction you have not tried from this tile. Never press the same direction a fourth time from the same tile.
 
 ## Call Templates
 
 ```
+press_buttons(buttons=["UP"], reasoning="Stepping UP from (18, 11) to (18, 10).")
 press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
 press_buttons(buttons=["DOWN"], reasoning="Moving DOWN from (18, 10) to (18, 11).")
 press_buttons(buttons=["A"], reasoning="Advancing the dialog at (18, 9).")
@@ -28,10 +29,17 @@ press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 10).")
 
 Use `START` only when you need the menu. Never save the game.
 
+## Immediate Next Action (from the last run)
+
+The agent is at **(18, 11), Context overworld**, with the goal of getting north.
+- Press `UP` once to reach (18, 10). This step is a single press; it is not a route plan.
+- From (18, 10), check whether the sleeping NPC at (17, 9) or (18, 9) blocks the next UP. If UP does nothing and the preview says BLOCKED, believe it.
+- Do not press `UP` from (18, 10) more than 3 times. Then move to another column.
+
 ## Per-Step Checklist
 
 1. Did the last press change Coords, Context, or dialog text? If not, apply the Lost-Step Protocol.
-2. Context is `dialogue` or a text box is open? Press `A`. Do nothing else.
+2. Is Context `dialogue`, or is a text box open? Press `A`. Do nothing else.
 3. Read Location, Coords, party HP, and MOVEMENT PREVIEW. At low HP, avoid tall grass (`~`).
 4. Check the Blocked list below. Skip any direction already blocked from this tile.
 5. If the last press moved you and the next tile is walkable, continue that direction (up to 3 presses on a clear line).
@@ -52,7 +60,7 @@ Use `START` only when you need the menu. Never save the game.
 - **Trigger tiles are one-way.** A tile that opens dialogue when entered (for example (19, 9)) must not be re-entered by repeating the same press. Go around through a neighboring column.
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
-- **Same-tile cap:** the last run spent about 65 steps on two tiles. If you have landed 6 presses on one tile without leaving it, you must leave by a new direction on the next press.
+- **Same-tile cap:** if you have landed 6 presses on one tile without leaving it, your next press must leave by a new direction.
 
 ## Blocked and Trigger Tiles (Viridian, from earlier runs; re-verify if the map differs)
 
@@ -61,7 +69,7 @@ Use `START` only when you need the menu. Never save the game.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
 - **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) is the likely northern obstacle.
-  - Last run's test: from (18, 10), UP turned the character toward the sleeping NPC and the next `A` opened a dialogue with no movement. Result: unresolved. Record the exact dialogue text if it changes.
+  - Last run: from (18, 10), UP turned the character toward the sleeping NPC, and the next `A` opened a dialogue with no movement. Result: unresolved. Record the exact dialogue text if it changes.
   - Do not spend more than 3 presses on the sleeping NPC from any single tile. Move to another column after that.
 
 ## Exploration Procedure for Viridian City
@@ -107,7 +115,7 @@ Use `START` only when you need the menu. Never save the game.
 - **Viridian nickname house:** UP from (21, 10) enters the house. DOWN from the house's entry tile returns to Viridian City (21, 10).
 - **Viridian row 10:** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
 - **Viridian column 17:** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 11).
-- **Viridian single steps:** (20, 10)→(20, 11) by DOWN; (20, 11)→(19, 11) by LEFT; (19, 10)→(19, 11) by DOWN; (18, 10)→(17, 10) by LEFT; (17, 10)→(18, 10) by RIGHT; (18, 10)→(18, 11) by DOWN.
+- **Viridian single steps:** (20, 10)→(20, 11) by DOWN; (20, 11)→(19, 11) by LEFT; (19, 10)→(19, 11) by DOWN; (18, 10)→(17, 10) by LEFT; (17, 10)→(18, 10) by RIGHT; (18, 10)→(18, 11) by DOWN; (18, 11)→(18, 10) by UP (expected, re-verify).
 - **Viridian row 17:** RIGHT moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Oak's Lab exit:** from (5, 6), DOWN ×5 reaches the door at (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit:** the north edge at (10, 0) leads UP onto Route 1.
