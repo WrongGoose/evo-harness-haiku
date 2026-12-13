@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Unparsed response tool loop detector did not terminate a 50-step same-coordinate loop. Requires a position-verified movement action, not only detection.
+Detects unparsed response tool loops but did not break the ~50-step stall in the ViridianNicknameHouse and ViridianCity loops. Prefer bounded_unstick_sweep_pos_verify.
 
 effectiveness: low
 """
