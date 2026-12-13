@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last response leaked a raw adapter object or produced no movement. Stop using tool_calls, move with press_buttons toward the current objective, and confirm the position changes.
+Replace the repr-leak loop with explicit directional button presses, and move the character off the current tile within 3 steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: the previous turn's reasoning contains a raw object repr (e.g. 'ResponseAdapter object at 0x'), OR the previous tool_calls turn did not change coordinates. Do NOT call tool_calls again while this trigger is active. Immediately issue press_buttons with the direction that moves toward the current objective (use the last known good direction; if none, continue the most recent successful direction). Keep the reasoning short and plain text (e.g. 'Moving right, row 14'). Exit only after coordinates change on two consecutive press_buttons turns, then hand control back to the orchestrator. Never emit repr text as reasoning.
+Improved trigger: activate when the reasoning field matches a Python object repr (for example 'ResponseAdapter object at 0x') OR when the same coords repeat for 3+ consecutive steps. Once active, the subagent must emit a real press_buttons action every turn with a one-sentence plain-language intent that names a direction. It must never return the repr string as reasoning. If the same coords persist for 6 steps after the first intervention, it hands control to repr_leak_ledge_detour_forcer.

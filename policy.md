@@ -4,28 +4,35 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, near Coords (2–3, 14), at the west end of row 14. Charmander was at about 3 of 24 HP. Treat HP as critical until healing is confirmed. Over the last 50 steps, most steps produced no press and the agent stalled at (2,14) and (3,14). A door (`D`) was noted near the west end. It is unexamined.
+**Last known state (stale until checked):** Route22, Coords (8, 14). Charmander is at about 3 of 24 HP. Treat HP as critical until healing is confirmed. The last 50 steps produced almost no game movement: about 40 steps ended with a Python object repr as reasoning and no press. The agent has been stalled at (8,14) for roughly 50 steps.
 
 ## Rule 0: Every Step Must Send a Real Press (highest priority)
 
-In the last 50 steps, about 40 steps ended with `Action: tool_calls` and a reasoning field holding a Python object repr (`<...ResponseAdapter object...>`). Those steps did nothing in the game. Only steps that sent `press_buttons` with a plain sentence moved the character. **Only `press_buttons` advances the game.** A step with no press is a lost step.
+The most recent failure is not a map problem. Steps with no press were lost, and so were steps where the agent wrote long analysis paragraphs before a press. Those paragraphs cost steps too.
 
 **Every step:**
-1. Your output is one `press_buttons` call. Do not call any other tool first. That includes `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, and `process_skill`.
-2. `reasoning` is one new plain English sentence, under 10 words, written fresh for this step.
-3. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
+1. Your output is one `press_buttons` call. Do not call any other tool first. This includes `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, and `process_skill`.
+2. Do not write analysis, route planning, or multi-sentence reasoning before the call. Decide the direction in one short thought, then call.
+3. `reasoning` is one new plain English sentence, under 10 words, written fresh for this step.
+4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Moving left along row fourteen.")
+press_buttons(buttons=["RIGHT"], reasoning="Testing rightward movement along row fourteen.")
 ```
 
-**Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure. Do not retry the failed tool. Do not write memory first.
+**Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure, do not retry the failed tool, and do not write memory first.
 
-**Lockout check:** If the last 3 steps had no press, stop reasoning. Send one `press_buttons` with the cheapest untested walkable direction.
+**Lockout check:** If the last 3 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction.
 
 **Pattern warnings are not a reason to stop.** A "possible loop" warning on a row where Coords change is normal progress. Only a repeated Coords value across presses is a stall.
 
 **Multi-press:** On a row already verified as walkable (see Verified Mechanics), send up to 4 identical directions in one call. Check Coords after. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or near NPCs.
+
+## Immediate Action from (8,14)
+
+- UP from (8,14) has already failed and the tile is listed as a ledge. Do not press UP here again.
+- Next press: **RIGHT**. Row 14 is verified walkable between x=2 and x=36. Check Coords after the press.
+- Do not plan the route to the door at (8,5) in text. Reach the door by moving along an open row first, then check the map by pressing, not by thinking.
 
 ## Survival First
 
@@ -59,11 +66,11 @@ press_buttons(buttons=["LEFT"], reasoning="Moving left along row fourteen.")
 ## Finding the Exit
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- **Immediate test:** the door `D` near the west end of Route22 (around (2,14)) has not been entered. Walk onto it or face it and press A once. Record the result as `verified:` or `disproven:`.
+- **Door test:** the door `D` near Route22 (8,5) has not been entered. Once a press moves you within reach of it, face it and press A once. Record the result as `verified:` or `disproven:`.
 - **If the door does nothing:** pick one target for the trip (for example, "find a north or south exit on Route22 between x=10 and x=20"). Keep to that target.
 - Do not reverse along the same row unless a Location change or a blocked tile forces it.
 - If you press the same direction 15+ times with no Location change and no new terrain, stop and test a different exit.
-- **Route direction is a hypothesis.** The earlier plan assumed Viridian lies east. The east end near x=37 looked closed on rows 14 and 15. Test one unexplored exit before committing to a long run in either direction.
+- **Route direction is a hypothesis.** The east end near x=37 looked closed on rows 14 and 15. Test one unexplored exit before committing to a long run in either direction.
 - **Pewter City** is beyond Viridian, unverified. Record each exit result as `verified:` or `disproven:`.
 
 ## Verified Mechanics
@@ -76,7 +83,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Disproven:** A on the Charmander ball from (5,3) facing right did not open the starter choice. From (6,4) facing UP, it did.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT moves one tile per press from (29,14) to (18,14). Ledge tiles at (8,14), (13,14), (17,14) are jump-down only.
+- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT moves one tile per press from (29,14) to (18,14). Ledge tiles at (8,14), (13,14), (17,14) are jump-down only. Note: the agent is standing on (8,14), so the ledge marking there is suspect. Test it with one RIGHT press and record the result.
 - **Route22 row 15:** LEFT moves one tile per press from (37,15) to (9,15). RIGHT moves one tile per press from (2,15) to (9,15), and from (34,15) to (37,15).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice in earlier attempts. DOWN to (37,15) is walkable.
 - **Route22 (37,15):** UP to (37,14) worked once. RIGHT is untested from here.
@@ -104,6 +111,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 ## Failure Handling
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
+- **Long analysis before a press:** that is also a lost step in effect. Decide the direction in one sentence, then press.
 - **Same tile for 3+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords change.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
