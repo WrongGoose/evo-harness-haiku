@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-Direct press fallback did not break the no-output loop at ViridianCity (19,9)/(20,10). Use only with a position or state-change check and a press cap.
+no_output_direct_press_fallback. Did not engage during the 40-step no-output stall at ViridianCity (17,10).
 
 effectiveness: low
 """
