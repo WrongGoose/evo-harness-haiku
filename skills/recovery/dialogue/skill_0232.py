@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-no_output_stall_trigger_direct_mode was not triggered during the ViridianCity stall. Trigger condition should be position-based (same coordinates, no press_buttons issued) rather than output-based.
+no_output_stall_trigger_direct_mode did not break the repeated tool_calls stall at (20,10)/(21,10). Switch to a position-verified direction cycle after 2 to 3 non-moving steps.
 
 effectiveness: low
 """

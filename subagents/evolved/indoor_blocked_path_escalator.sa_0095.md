@@ -8,7 +8,7 @@ Breaks out of indoor (Pokecenter, Mart, house) stalls where the player's coordin
 
 ## Directive
 
-The player has been stuck at the same coordinates inside a building for several actions. Find a movement that changes position, or hand back control with a replan request.
+When the agent oscillates between 2 or more tiles without progress for 6 steps, escalate immediately: call same_tile_loop_breaker, and log every attempted direction with its result.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player's coordinates change from the stall position, or after 12
 
 ## Instructions
 
-You are triggered when the player's coordinates have not changed for 5 or more consecutive actions inside a building. Do not repeat the previous input sequence. Step 1: call get_game_state and get_map_data, and record the exact coords and the tile type directly above, below, left and right of the player if available. Step 2: press exactly one direction that has not been tried from this coordinate in the last 10 actions. If the position changes, resume the original objective. If it does not change, mark that direction blocked and try the next one. Step 3: if all four directions are blocked, assume an NPC or counter occupies the adjacent tile. Try walking sideways one tile, then re-approach the target. If the target is an NPC (such as the nurse), press A while facing it, since NPCs often need to be interacted with rather than walked into. Step 4: if 12 actions pass without position change, call replan_objectives with the note 'indoor stall, target unreachable from current tile' and return. Ignore the content of the reasoning field when it is a raw object repr. Base decisions only on get_game_state coordinates and tile results.
+Trigger earlier: activate when coordinates repeat (same tile seen 2 or more times in the last 6 steps) even if no explicit 'stuck' message appears. Once active, do not spend more than 6 press_buttons calls in the same local area without a new exit or coordinate change. Hand control to same_tile_loop_breaker if the loop persists after 6 steps. Always log the reasoning behind each press, since reasoning that is not logged cannot be reviewed.

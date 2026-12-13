@@ -1,3 +1,3 @@
 # Viridian (20-21,10) repr stall, steps 13951-14000
 
-Viridian (20-21,10) repr stall extended through steps 13951-14100. A single press_buttons RIGHT at step 14088 moved (20,10) to (21,10), but the stall resumed at (21,10) for 12+ turns. Rule: when stalled, send press_buttons every turn; do not wait for a clean map read.
+Viridian (20-21,10) repr stall, steps 13951-14200+: the stall extended to about 250 steps. Oscillation between (20,10) and (21,10) continued with UP blocked from (20,10). Rule: after 3 unparsed turns, press once in an untested direction; do not repeat a blocked direction.

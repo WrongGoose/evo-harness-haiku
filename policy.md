@@ -4,16 +4,16 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: Every Step Must Be One Plain Button Press
+## Rule 0: One Plain Button Press Per Step
 
-Steps 14051–14087 were lost. Thirty-seven consecutive steps had a Python object repr (`<...ResponseAdapter object at 0x...>`) as their reasoning, and none pressed a button. Step 14088 pressed RIGHT, and the same loop then resumed. Lost steps come from malformed output, not from the map.
+The largest source of lost progress so far is malformed output. In steps 14151–14163, 14165–14190, and 14192–14198, the `reasoning` field was a Python object repr, and most of those steps made no press. Progress came only from the steps that pressed a button.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Decide in one short sentence inside `reasoning`, then call.
+2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is one plain English sentence, under 10 words, with the coordinates written as literal numbers.** Fill in the blanks yourself:
+4. **`reasoning` is one plain English sentence, under 10 words, with literal coordinates.** Examples:
    - `"Stepping right from (21, 10)."`
-   - `"Testing DOWN from (21, 10)."`
+   - `"Testing DOWN from (20, 10)."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
@@ -22,9 +22,9 @@ Steps 14051–14087 were lost. Thirty-seven consecutive steps had a Python objec
 press_buttons(buttons=["RIGHT"], reasoning="Stepping right from (21, 10).")
 ```
 
-**Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers and no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
+**Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. If two malformed steps happen in a row, the next call is `press_buttons(["B"])` no matter what else is happening. A run of malformed steps is the largest single cause of lost progress so far.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. If two malformed steps occur in a row, the next call is `press_buttons(["B"])` regardless of anything else.
 
 **Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. If the same dialogue persists after 3 `A` presses, press `B` once, then move.
 
@@ -34,29 +34,30 @@ Re-reading the map is not progress. A failed press is progress, because it tells
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
+- **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
 - **Loop warning:** if the "possible loop" marker appears for more than 2 steps, the cause is a non-press output. Fix the output (Rule 0), then press.
 
 ## Current Position and Known Blocks: Viridian City
 
-- **Last known state:** Coords (21, 10), Context overworld. The last verified press was RIGHT from (20, 10) to (21, 10) at step 14088.
-- UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
-- **Do not press UP from (19, 10) or (19, 9) again.** Both have exceeded the two-strike limit.
-- A sleeping NPC (old man) was seen at (18, 9). **Unverified:** a sleeping NPC near an exit can block the path until spoken to. Test this only by standing adjacent and pressing `A` toward him, once, and reading the result. Do not route through (18, 9).
+- **Last known state:** Coords (21, 10), Context overworld. Last verified press: RIGHT from (20, 10) to (21, 10).
+- **Verified:** UP from (20, 10) does not move you (step 14191). Treat (20, 9) as blocked.
+- **Verified:** UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
+- **Two-strike limit reached:** do not press UP from (19, 10), (19, 9), or (20, 10) again until a different route has been tried.
+- A sleeping NPC (old man) was seen at (18, 9). **Unverified:** a sleeping NPC near an exit may block the path until spoken to. Test only by standing adjacent and pressing `A` toward him once, then reading the result. Do not route through (18, 9).
 - Do not re-enter ViridianNicknameHouse unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
 1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
-2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text.
+2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text. Pewter City is reached through the northern route, so the exit to find is the north one.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
-**Finding the north exit (next presses, in order):**
+**Finding the north exit (presses, in order):**
 1. From (21, 10), test UP at most 3 times. If blocked, test RIGHT and DOWN from (21, 10), one press each.
-2. From (20, 10), test UP at most 3 times (not yet exhausted from this tile after the position change).
-3. If all are blocked, step LEFT to (17, 10) if walkable, then test UP at most 3 times.
+2. Test columns x=22 and x=23 on row 10 and row 9 in the same way (at most 3 UP presses per column).
+3. If all are blocked, return to (17, 10) if walkable, then test UP at most 3 times there.
 4. If still blocked, route to (18, 15) via column x=18 and test (18, 14).
 5. Read the warp and connections list **once** per area. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
 6. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume. Do not push into an NPC.
@@ -85,6 +86,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian City (19, 9) (verified):** UP from (19, 10) reaches (19, 9). Further UP is blocked with a private-property message.
 - **Viridian City (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
 - **Viridian City row 10 (verified):** LEFT and RIGHT move one tile per press between (21, 10), (20, 10), and (19, 10).
+- **Viridian City (20, 10) UP (verified):** UP is blocked; Coords stay at (20, 10).
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter (Charmander, verified):** from (6, 4), press UP to face the ball at (6, 3). `A` gives description text, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
