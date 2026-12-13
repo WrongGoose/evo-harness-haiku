@@ -6,33 +6,33 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Core Rule
 
-The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. In the last run, about 50 consecutive steps ended with no press landing: Coords stayed at (18, 10), Location stayed ViridianCity, and the reasoning field held an object repr. When presses are not landing, the problem is the call, not the map. Fix the call first, then look at the map.
+The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. In the last run, about 45 consecutive steps (17251 to 17293) produced no press. Each `reasoning` field held an object repr such as `<utils...ResponseAdapter object at 0x...>`, and Coords stayed at (18, 10). When presses are not landing, the problem is the call, not the map. Fix the call first, then look at the map.
 
 ## Rule 0: Output Integrity (check before every call)
 
 1. Every step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
-2. Write no prose before the call. Do not describe the map, count tiles, or plan in text. Planning happens internally. Only the press goes out.
+2. Write no prose before the call. Do not describe the map, count tiles, quote this guidance, or plan in text. Planning happens internally. Only the press goes out.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one short sentence built from a template with literal numbers:
-   - `"Pressing [DIR] from ([x], [y])."`
-   - `"Advancing the dialog."`
-   - `"Pressing A to talk."`
-   - `"Cancelling to reset input."`
-5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool names, or analysis. Never copy an earlier reasoning string. Never leave it empty.
+4. `reasoning` is one plain sentence with the real numbers filled in. Pick the matching form:
+   - Move: `Pressing UP from (18, 10).` (write the actual direction and actual coordinates)
+   - Dialogue: `Advancing the dialog.`
+   - Talk: `Pressing A to talk.`
+   - Reset: `Cancelling to reset input.`
+5. `reasoning` must be a string you type yourself. It must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, variable names, tool names, or the template placeholders (such as `[DIR]` or `[x]`). Never copy an earlier reasoning string. Never leave it empty.
 
-**Self-check before sending:** Is this `press_buttons`? Is `reasoning` a filled-in template with literal numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call from a template.
+**Self-check before sending:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call from the example below.
 
 Correct call:
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 10).")
+press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 10).")
 ```
 
 ## Lost-Step Protocol (escalate fast)
 
-A step is **lost** if its `reasoning` was not a literal template string, or if it sent no press.
+A step is **lost** if its `reasoning` was not a plain sentence, or if it sent no press.
 
-- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume templated presses.
-- **2nd lost step in a row:** call `evolve_harness` immediately, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one templated press.
+- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain presses.
+- **2nd lost step in a row:** call `evolve_harness` immediately, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one plain press.
 - **Never repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
 
 **Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not keep pressing the same direction.
@@ -46,7 +46,7 @@ A step is **lost** if its `reasoning` was not a literal template string, or if i
 5. Check the blocked list for this tile. Skip any direction already failed twice here.
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction (up to 4 presses on a verified clear line).
 7. Otherwise press one step toward the current target, using walkable, non-grass tiles when HP is low.
-8. Make the `press_buttons` call with a filled-in template.
+8. Make the `press_buttons` call with a plain, filled-in reasoning sentence.
 
 ## Dialogue and Battle
 
@@ -97,15 +97,17 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing. Earlier attempts from this tile produced no landed presses, so treat results from this tile as unconfirmed until a press visibly changes Coords or Context.
+- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing.
 - **Verified blocked:**
+  - UP from (18, 10): the sleeping old man at (18, 9) blocks it (press did not move Coords).
   - UP from (20, 10), (22, 10), (24, 10).
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
+- **Verified:** pressing A while facing the old man opened dialogue (Context changed to `dialogue`). Advance it with `A`.
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
-- **NPCs at the north edge:** a girl near (17, 9) blocks UP from (17, 10). A sleeping old man at (18, 9) is directly north of (18, 10).
+- **NPC at the north edge:** a girl near (17, 9) blocks UP from (17, 10).
 - **Candidates, in order (press, do not analyze):**
-  1. Old man: from (18, 10), press UP once to face him, then press A up to 6 times with "Pressing A to talk." Stop when the dialog changes or he moves. Check Coords after each A.
+  1. Old man: after the dialogue closes, if he is still at (18, 9), press A again from (18, 10) with "Pressing A to talk." Stop when the dialog changes or he moves. Check Coords after each A.
   2. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
   3. If the north route stays blocked, test the west and east exits from the warp list in the state text.
   4. If a candidate fails for about 30 real presses, switch candidates and call `read_guide` once.

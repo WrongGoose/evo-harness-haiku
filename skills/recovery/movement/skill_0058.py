@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-no_reasoning_forced_press_fallback did not resolve the repeated no-op loop at ViridianCity (17,10).
+Forced press fallback without reasoning did not execute during the stall. The agent kept issuing tool_calls, so this fallback was never reached.
 
 effectiveness: low
 """

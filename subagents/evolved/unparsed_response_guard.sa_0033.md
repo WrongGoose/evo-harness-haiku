@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Check the last turns for unparsed responses. If 2 or more occurred in a row at the same coordinates, trigger the forced press handler and mark the tile as a stall point.
+Guard against unparsed or leaked response objects. Recover with a plain input and escalate after five consecutive failures.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Monitor every turn for unparsed or malformed responses (object reprs in reasoning, empty action, or a tool_calls turn with no tool result). When 2 unparsed turns occur in a row, hand control to unparsed_turn_forced_press (sa_0049) and do not keep retrying the same tool call. Log the coordinates and map at the time of each unparsed turn so the orchestrator can detect loops at a single position. If the same location appears in 10 or more consecutive unparsed turns, mark that tile as a stall point and escalate to blocked_direction_memory (sa_0034) to exclude the tile's current directions for the next 20 turns.
+Parse every response before acting. If the reasoning or action field contains a raw object repr instead of text (such as 'ResponseAdapter object at 0x...'), treat it as an unparsed response. Do not retry the same tool call. Fall back to a plain press_buttons with the most recent intended direction or A. After 5 unparsed responses in a row, hand off to adapter_leak_noop_breaker (sa_0090). Keep a count of unparsed responses in the trajectory notes.

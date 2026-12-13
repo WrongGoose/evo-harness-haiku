@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Detects unparsed responses, but in this trajectory it did not break a 50+ step stall at ViridianCity [18,11]. Pair with a direct-press escape such as unparsed_stall_direct_press_escape_bounded.
+Unparsed response tool-loop detector did not trigger a recovery during the 80-step stall at [18,10]. Should hand off to direct press mode after roughly 5 consecutive no-output tool_calls.
 
 effectiveness: low
 """

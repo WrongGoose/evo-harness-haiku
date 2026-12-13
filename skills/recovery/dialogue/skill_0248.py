@@ -1,6 +1,6 @@
 """detect_unparsed_reasoning_loop
 
-detect_unparsed_reasoning_loop: detection fired repeatedly (step 16752 onward) but no recovery action followed. Must invoke a concrete unstick action, not just log the pattern.
+Detects unparsed reasoning loops but did not break the ~80-step ViridianCity stall. Pair with skill_unparsed_toolcall_loop_break_direct_press, which sends direct button presses and verifies position.
 
 effectiveness: low
 """

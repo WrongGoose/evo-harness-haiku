@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-no_output_stall_trigger_direct_mode: direct mode did not change the outcome over 50 steps. Pair with bounded direct press skills that verify position change.
+No-output stall trigger for direct mode did not engage during the long stall. Lower the threshold, or chain it to the direct press break skill.
 
 effectiveness: low
 """
