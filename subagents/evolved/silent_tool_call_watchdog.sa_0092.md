@@ -8,7 +8,7 @@ Detects runs of tool_calls steps that produce no coordinate change or no reasoni
 
 ## Directive
 
-The agent appears stuck in repeated tool_calls with no coordinate change. Get the game state, clear any open dialogue or menu, and free the character by pressing buttons directly. Report back the coordinates before and after the recovery attempt.
+Monitor for silent tool calls and stalled positions. If the reasoning is unreadable or the position has not changed for 5 steps, trigger recovery instead of continuing the loop.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change to a new cell for two consecutive presses, or
 
 ## Instructions
 
-You monitor the agent's recent steps. Trigger when 3 or more consecutive steps show the same coordinates while the agent is emitting tool_calls, or when reasoning is unreadable for 3 or more consecutive steps. On trigger: (1) call get_game_state to confirm location, coordinates, and whether a dialogue or menu is open. (2) If a dialogue or menu is open, press 'B' then 'A' once each and re-check. (3) If overworld, do not call any other tools. Use press_buttons only, in this order: one step in the direction of the current objective, then one step perpendicular if the first step did not change coordinates. Try each direction at most once per trigger. (4) If still stuck after 6 button presses, return the stall report with the coordinates and the list of directions tried so the orchestrator can switch strategy. Never issue more than 12 button presses per activation. Keep a short plain-text log of each press and the resulting coordinates.
+Extend the watchdog to also detect (a) reasoning fields that are not human-readable text, such as raw object reprs like '<... object at 0x...>', and (b) overworld position unchanged across 5 or more consecutive tool-call steps. On either condition, stop passing the current reasoning forward, log a warning into process_memory, and hand control to overworld_no_progress_breaker for the stalled case. For the repr case, re-issue the last intended action with an explicit plain-text reasoning prompt. Do not treat repeated identical tool calls as success.
