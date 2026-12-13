@@ -8,7 +8,7 @@ Hard-mode movement fallback. Activates when tool_calls return unparsed ResponseA
 
 ## Directive
 
-Move one tile at a time toward the current target using verified coordinates, and heal first if HP is critically low.
+The adapter is returning unparsed responses at a fixed tile. Move now: press one untried direction and resume normal play once the coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when get_game_state returns a parsed response for two consecutive turns, 
 
 ## Instructions
 
-Fallback mover for when the model's reasoning is unavailable or contains an object repr. Read the map grid around the current coordinates and choose the first walkable tile on the planned route. Move there with press_buttons. Confirm the new coordinates with get_game_state. If HP is below 25%, do not continue exploring. Instead, route toward the nearest heal location. Return after the position changes or after 5 failed attempts.
+Fallback mover for when the response adapter returns objects instead of parsed text. Do not wait for the adapter to recover. If the previous turn was unparsed and coordinates have not changed for 3 turns, issue press_buttons with one direction chosen from the set not attempted at the current tile in the last 10 turns. Prefer directions that lead toward unexplored or non-stall tiles. After a successful move, resume normal play. If no direction moves the agent after all four, press A then B to clear any hidden dialogue or prompt and try again.

@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-If the response is unparsed or the agent has stalled in tool_calls at the same tile for 3+ steps, press a direction now and name it in one sentence.
+The last turns produced unparsed responses at the same coordinates. Send a single press_buttons now, using the first direction not yet tried at this tile, and report whether Coords changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Extend the trigger for unparsed turns. Besides empty or unparseable responses, also trigger when the last 3 or more steps were tool_calls with identical coordinates and no press_buttons. When triggered, issue a press_buttons in the best open direction immediately, without a further planning tool call. Keep reasoning to one short sentence that names the direction and the goal, so the response is always parsed. Track which directions have already failed at the current tile and do not repeat them.
+Trigger: any turn whose reasoning field is not readable natural language (for example it contains an object repr such as 'ResponseAdapter object at 0x' or is empty) OR whose action is tool_calls with no state change. Trigger after 2 consecutive such turns, not more. Response: immediately issue press_buttons with a single concrete button (prefer a direction not yet tried at the current tile, then A, then B). Do not attempt to re-parse or reason about the malformed turn. After each forced press, check Coords. If Coords changed, return control to the orchestrator. If they did not change after 3 forced presses, cycle through the remaining directions plus A and B. Never send more than one tool_calls turn in a row while the reasoning is unparsed. Return to the orchestrator once the reasoning is readable again and a position change has been observed.

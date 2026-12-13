@@ -4,20 +4,20 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Start of every session:** Read Location, Coords, and Context from the state text. The notes below come from an earlier snapshot and may be out of date.
+**Start of every session:** Read Location, Coords, and Context from the state text. The notes below are from earlier snapshots and may be out of date.
 
 ## Rule 0: Every Step Must Be One Real Button Press
 
-Steps 13351 to 13388 (38 steps) produced no movement. Each one returned a tool-call wrapper or a Python object repr (`<...ResponseAdapter object at 0x...>`) as its reasoning and pressed nothing. The agent was stuck on the same tile for the whole stretch, and the only real press (step 13389) was a single RIGHT. The failure was in the output, not the map.
+Between steps 13351 and 13388, and again from 13451 to 13489, most steps returned a tool-call wrapper or a Python object repr (`<...ResponseAdapter object at 0x...>`) as reasoning and pressed nothing. The agent stayed on one or two tiles for about 80 steps. Only the steps with a plain one-sentence reasoning and a `press_buttons` call moved the game. The failure was in the output format, not the map.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already includes the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. `buttons` contains only valid tokens: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-3. `reasoning` is one plain English sentence of fewer than 10 words, written fresh for this step:
+2. **No prose before the call.** Long analysis written before a tool call has been lost (step 13468). Decide in one sentence, then make the call.
+3. `buttons` contains only valid tokens: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
+4. `reasoning` is one plain English sentence of fewer than 10 words, written fresh for this step:
    - `"Stepping right to test column x=20."`
    - `"Advancing the dialog."`
-   - `"Testing north from (18, 10)."`
-4. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
-5. Think in one to three sentences before the call. If you are writing paragraphs about the map, stop and press.
+   - `"Testing north from (19, 10)."`
+5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
 
 ```
 press_buttons(buttons=["RIGHT"], reasoning="Stepping right to test column x=20.")
@@ -25,7 +25,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Stepping right to test column x=20."
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call and send it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery. If two malformed steps occur in a row, the next call is `press_buttons(["B"])` no matter what else is happening.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery. If two malformed steps occur in a row, the next call is `press_buttons(["B"])` regardless of anything else.
 
 **Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. Do not reason about the text. If the same dialogue persists after 3 `A` presses, press `B` once and then move.
 
@@ -36,9 +36,9 @@ Re-reading the map is not progress. Pressing is progress, even when the press fa
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
 - **Stall rule:** if the last 8 Coords hold 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
-- **NPC blocking (current situation):** an NPC (a girl) has been standing in the (17, 10) and (18, 10) area. Do not keep pressing into her. Step DOWN off row 10 to a walkable tile, then test a new column with at most 3 UP presses.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
-- **Known blocked in Viridian City:** UP from (19, 10) reaches (19, 9). From (19, 9), UP gives "You can't go through here!" and "This is private property!" A sleeping NPC near (18, 9) blocks that column. Do not retry these from the same tiles.
+- **Known blocked in Viridian City:** UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!" Do not retry these from the same tiles.
+- **NPCs:** a girl and a sleeping man were near (17–18, 9–10) earlier. Their positions may have changed. Read the `N` markers on the current map instead of assuming they are still there.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
@@ -50,7 +50,7 @@ Re-reading the map is not progress. Pressing is progress, even when the press fa
 
 **Finding the north exit:**
 1. Read the warp and connections list **once** per area from the state text. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
-2. If no warp is listed, test north-edge columns in this order: x=20, x=18, x=21, x=17, x=22. Use at most 3 UP presses per column. The x=18 column is verified walkable from y=26 up to y=15, so the untested part is north of (18, 15).
+2. If no warp is listed, sweep north-edge columns with at most 3 UP presses each. Candidate order: x=20, x=21, x=17, x=22, x=16. The x=18 column is verified walkable from y=26 up to y=15, so the untested part is north of (18, 15).
 3. If the north edge fails, try the west and east edges on the warp list. Record the new target as a sub-objective.
 4. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume the original direction. Do not push into an NPC.
 5. If the north route stays blocked after about 30 real presses, call `read_guide` once for the next milestone. Only steps that pressed count toward this.
@@ -75,6 +75,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
 - **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
 - **Viridian City (19, 9) (verified):** UP from (19, 10) reaches (19, 9). Further UP is blocked with a private-property message.
+- **Viridian City (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter (Charmander, verified):** from (6, 4), press UP to face the ball at (6, 3). `A` gives description text, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).

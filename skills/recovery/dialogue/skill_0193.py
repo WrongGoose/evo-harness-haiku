@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-no_op_tool_loop_guard did not break a 20+ step unparsed tool_calls loop in dialogue context at Viridian City. It should require an explicit press_buttons call after N consecutive no-output steps.
+no_op_tool_loop_guard did not trigger during a ~39-step no-press tool_call stall at ViridianCity (18,11). Trigger threshold should be lowered to about 3 repeated non-press steps at identical coordinates.
 
 effectiveness: low
 """

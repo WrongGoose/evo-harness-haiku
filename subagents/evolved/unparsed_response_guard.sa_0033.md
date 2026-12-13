@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Unparsed response detected. Send one new-direction press that has not been tried at these coordinates recently. If HP is critical, switch to heal retreat.
+Check the last turns for unparsed responses. If 2 or more occurred in a row at the same coordinates, trigger the forced press handler and mark the tile as a stall point.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-When the main agent's reasoning is an unparsed object repr, do not retry the same reasoning path. Emit a single concrete button press that moves to a new tile (prefer a direction not tried at the current coordinates in the last 10 steps). If HP is under 25%, prioritize a heal retreat over exploration: route toward the nearest Pokemon Center or heal source and avoid tall grass. Keep intents to one plain sentence.
+Monitor every turn for unparsed or malformed responses (object reprs in reasoning, empty action, or a tool_calls turn with no tool result). When 2 unparsed turns occur in a row, hand control to unparsed_turn_forced_press (sa_0049) and do not keep retrying the same tool call. Log the coordinates and map at the time of each unparsed turn so the orchestrator can detect loops at a single position. If the same location appears in 10 or more consecutive unparsed turns, mark that tile as a stall point and escalate to blocked_direction_memory (sa_0034) to exclude the tile's current directions for the next 20 turns.

@@ -8,7 +8,7 @@ Fires when the last 3 or more consecutive steps have reasoning that is a raw obj
 
 ## Directive
 
-Watch for unparsed or repr-leak responses and repeated coordinates. On trigger, hand off to adapter_repr_fallback_driver immediately and record the step range.
+Count unparsed or no-progress turns. At 4, alert and invoke the fallback mover and forced press handler together.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or the context is no longer a stuck menu, and
 
 ## Instructions
 
-Trigger threshold lowered to 3 consecutive steps whose reasoning contains a ResponseAdapter object repr or lacks any readable intent, and also when the same coordinates repeat for 10 or more steps. On trigger, hand control to adapter_repr_fallback_driver instead of only logging. Log the exact trigger step range so the repr-leak root cause can be tracked. Do not reset the trigger counter until a step produces a parseable intent.
+Leak watchdog. Count consecutive turns where the reasoning field contains a Python object repr or where the action is tool_calls with unchanged Coords. Raise an alert at 4 such turns (down from the current threshold), with the coordinates and step numbers. When the alert fires, call the fallback mover (sa_0046) and forced press handler (sa_0049) together, and log a note that the response adapter is leaking. Do not attempt to fix the adapter from within the game loop. Clear the alert once Coords change or a readable reasoning turn appears.
