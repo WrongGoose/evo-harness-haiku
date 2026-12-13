@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback repeated UP at a blocked tile without position verification. Use the bounded verified sweep instead.
+no_output_direct_press_fallback did not break a ~50-step loop at Route22 (34,15)/(35,15). It presses without verifying position change, so it should be replaced by skill_0187-style verified stall breaking (see new no_output_stall_breaker_preferred_dir_verified).
 
 effectiveness: low
 """

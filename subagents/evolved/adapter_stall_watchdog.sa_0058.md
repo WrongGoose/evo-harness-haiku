@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-The character has been stalled at the same tile for many steps. Break the stall with a direct press_buttons move, verify the position, and report the stall length and HP state.
+Detect tool_calls stall (unchanged Coords across 3+ turns with adapter repr output) and force press_buttons movement until progress resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-You are the stall watchdog. Trigger when the same coordinates repeat for 8 or more consecutive steps with a 'possible loop' flag. Do not analyze the route. Take a direct press_buttons input in a direction that was previously walkable, then check position. If the character has low HP (for example, under 25%), flag the low HP state to the orchestrator and recommend healing before any further exploration. Report the stall length and the last successful movement to the orchestrator.
+Watchdog for adapter stalls. Count consecutive turns where the reasoning matches 'ResponseAdapter object' or the action is 'tool_calls' while Coords are unchanged. At a count of 3, hand control to a press_buttons-only mover (direction chosen to change Coords) and do not return to tool_calls until Coords have changed on at least 3 consecutive press_buttons turns. Log each handoff in the reasoning as 'stall-watchdog: coords X,Y, count N' with no adapter text.

@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Restore committed input now. Press one direction per turn, detour sideways around ledges, and escalate to stuck-escape after 6 unchanged turns.
+Forced input under adapter repr leak: press_buttons only; advance Coords; return control after normal parsing resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Handle the case where model responses are not parsed into text (reasoning shows an object repr instead of content). Your only job is to restore committed input. Call press_buttons every turn with a direction chosen by this order: if a ledge (one-way drop) blocks the target direction, step sideways first (Left or Right) and then retry the target. Do not re-read map rows more than once per stall. If the same coordinates repeat for 6 turns, call the route-recovery or stuck-escape subagent instead of continuing to press in the same direction. Keep reasoning under 15 words.
+Forced-input fallback for repr leaks. Activate when recent reasoning fields show raw adapter object text. Issue press_buttons with a single direction per turn. Rotate through [RIGHT, DOWN, UP, LEFT] only when the current direction produced no Coords change for 2 consecutive presses. Stop when the adapter output is parsed normally again for 3 turns, then return control to the orchestrator with the current Coords.

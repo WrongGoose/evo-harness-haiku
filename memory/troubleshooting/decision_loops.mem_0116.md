@@ -1,3 +1,3 @@
 # Steps 8451-8500: ~15-turn repr stall at (36,15)/(35,15)
 
-Steps 8451-8500 had repr-output tool_calls on almost every turn at (36,15) and (35,15), with only two press_buttons (8467 RIGHT, 8473 LEFT) in the first 15 turns. The 3-unparsed-turn rule was not applied. When reasoning is a repr object, send press_buttons immediately in the direction of the planned route (row 15 westward toward the gate). Do not wait for a parsed reply.
+Repr stalls at (36,15)/(35,15) in steps 8451-8500 and again at (34,15)/(35,15) in steps 8651-8700 (~30 turns). Verified: press_buttons RIGHT at (34,15) moved the agent to (35,15). After 3 unparsed turns, send press_buttons immediately rather than waiting.

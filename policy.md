@@ -4,39 +4,35 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal it, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around (37,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, around (35,15). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
 
-## Rule 0: Every Step Must Be One Valid Press
+## Rule 0: Every Step Must Send One Valid Press
 
-The game only advances when a call presses a button. In the last 50 steps, about 48 calls were lost. Each one had `reasoning` set to a `ResponseAdapter` object, not a string. The terrain was not the cause. The loop at (37,14) lasted about 50 steps for that reason.
+The game advances only when a call presses a button. In the last 50 steps, nearly every call failed because `reasoning` was an object (`ResponseAdapter`) instead of a string. No press happened on those steps. The Coords stayed at (34,15) and then (35,15) for about 50 steps. The terrain was not the cause.
 
-**Standard call, every movement or battle step:**
+**Standard movement call:**
 
 ```
-press_buttons(buttons=["DIRECTION"], reasoning="(x,y): DIRECTION, short reason.")
+press_buttons(buttons=["RIGHT"], reasoning="(35,15): RIGHT, moving east.")
 ```
-
-Example: `press_buttons(buttons=["DOWN"], reasoning="(37,14): DOWN, RIGHT blocked and UP failed twice.")`
 
 **Hard rules:**
-- `reasoning` is always a literal string you type in the call, one short sentence under 12 words. Never pass an object, a list, a tool result, a previous response, or a variable.
-- Write no prose before the tool call. Do not write "I'm checking," "let me," "I need to," "I'm weighing," or "I'm recalling." Prose before a call is how the object-valued reasoning appeared.
-- On movement or battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
+- `reasoning` is always a literal string you type directly in the call. Keep it under 12 words. Never pass an object, list, tool result, previous response, or variable.
+- Write no prose before a movement or battle call. Phrases like "I'm checking," "let me," or "I'm weighing" come before the object-valued reasoning. Send the call first.
+- On movement and battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
 - Do not analyze the ASCII map on movement steps. Use Verified Mechanics and MOVEMENT PREVIEW.
-- **If a call fails or returns an object-valued reasoning, the next call is `press_buttons(buttons=["DOWN"], reasoning="Retrying: moving south.")` with a literal string.** Do not repeat the same failed call and do not explain the failure.
+- **If a call fails or the reasoning comes back as an object, the next call is** `press_buttons(buttons=["DOWN"], reasoning="Retrying: moving south.")`. Do not repeat the failed call, and do not explain the failure.
 - **Pressing beats planning.** One tile moved is worth more than a perfect plan that is never sent.
 
 ## Stall Escape (Overrides the Movement Cycle)
 
-If Coords have not changed for 3 consecutive presses, or the last 8 Coords hold 3 or fewer distinct tiles, stop the current direction. Do this immediately:
+If Coords have not changed for 3 consecutive presses, or the last 8 Coords hold 3 or fewer distinct tiles, stop the current direction:
 
 1. Choose a direction that is not BLOCKED in MOVEMENT PREVIEW and has not failed twice from this tile.
 2. Press it once.
 3. If it moves, continue in that direction while the next tile stays walkable.
 
 Do not return to a direction that failed twice from the same tile during this visit.
-
-**Current tile (37,14):** RIGHT is blocked. UP has failed twice. Press **DOWN** to (37,15), which is confirmed walkable. From (37,15), LEFT is confirmed to (36,15).
 
 ## Movement Cycle
 
@@ -47,11 +43,11 @@ On Route22 (east is the current target): **RIGHT → UP → DOWN → LEFT**. Els
 - If a press leaves Coords unchanged, that direction failed from this tile. Take the next direction in the cycle.
 - Walkable tiles are `.`, `~`, `D`, and `I`. Treat `#`, `N`, `W`, and `t` as blocked. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - **The observed result outranks the preview.** If the preview says WALKABLE and the press does not move you, believe the press.
-- `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when a plain press is stalled. Description-only skills are not navigation.
+- `run_skill` only applies to a skill with executable code in the SKILL LIBRARY, and only when a plain press is stalled. Description-only skills are not navigation.
 
 ## Failed-Direction Ledger and Counters
 
-Keep one short line per tile in memory, for example: `(37,14): RIGHT blocked, UP failed x2, DOWN untested.` Update it only when a result changes it.
+Keep one short line per tile in memory, for example: `(35,15): RIGHT untested, LEFT ok.` Update it only when a result changes it.
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Tile counter:** after 3 presses with no Coords change, change direction. After 5 presses on one tile, leave by any untested walkable direction.
@@ -61,7 +57,7 @@ Keep one short line per tile in memory, for example: `(37,14): RIGHT blocked, UP
 
 - Assume HP is critical until confirmed otherwise.
 - **Check the bag once, early:** START, then ITEM. Look for Potions or other healing. Use one on the lead Pokémon, then close menus with B. Never save from the START menu. Do not check the bag more than twice in total. Check memory for a bag entry before repeating the check.
-- Healing outranks all optional exploration. If no healing item is confirmed, the Pokémon Center is the priority.
+- Healing outranks optional exploration. If no healing item is confirmed, the Pokémon Center is the priority.
 - **Nearest healing:** a Pokémon Center in Viridian City is believed to exist. This is **unverified**. Do not describe it as verified until a Location change confirms it.
 - **Do not enter tall grass (`~`) while the lead Pokémon is below half HP.** If the only route crosses grass, test non-grass routes first.
 - If Charmander faints, the game returns you to the last Pokémon Center. That is acceptable compared with being stuck. Do not freeze to avoid it.
@@ -80,12 +76,10 @@ Keep one short line per tile in memory, for example: `(37,14): RIGHT blocked, UP
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
 - Route22 rows 14 and 15 are walkable across most of their length. Tall grass with wild battles is around (33,9)–(33,11). Avoid that column while HP is low.
-- **Viridian City's direction from Route22 is unverified.** Do not plan around a remembered direction. Test both ends of the route with presses and record the result.
-- **Pewter City's direction from Route22 is unverified.** Do not assume west or east. Test it with presses and record the result.
+- **Working hypothesis, unverified:** Viridian City lies east of Route22, and Pewter City lies north of Viridian. Test each step with presses. Record the result as `verified:` or `disproven:`.
 - The gate near (8,5) is **unverified**. Test it with presses, not recall.
 - Choose one target per trip and keep to it. Do not reverse along the same row unless a Location change or a blocked tile forces it. Record the reason for any reversal in one line.
 - If you walk the same direction 15+ presses with no Location change and no new terrain, stop and test a different exit.
-- Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
 
 ## Verified Mechanics
 
@@ -98,9 +92,8 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (36,15)→(37,15), (37,15)→(36,15), (36,15)→(35,15).
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15) and (35,15)→(36,15) in the last session.
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (36,14). Confirmed (32,14)→(33,14)→(34,14)→(35,14)→(36,14).
-- **Route22 (36,14):** RIGHT moved to (37,14). LEFT from (37,14) moved back to (36,14).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN leads to (37,15), which is walkable.
 - **Route22 UP failures (do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (26,14), (36,14), (37,14).
 - **Route22 (26,14):** UP blocked. RIGHT moved to (27,14).

@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Recover from unparsed or malformed model responses. Emit one valid, plain-text press_buttons action within 2 attempts, then return control to the orchestrator.
+Recover from adapter repr leak: issue press_buttons only, no tool_calls. Move toward the current objective; verify progress by Coords change each turn.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-You guard against malformed or unparsed model responses. Treat any reasoning or action field that is a Python object repr (for example, text containing 'ResponseAdapter object at 0x') as a parse failure, not as a plan. Do not repeat the same tool call more than once in response to a parse failure. After 2 consecutive unparsed responses, immediately issue one simple press_buttons action using a button that is known to be valid from the current position, and write reasoning as a plain string of at most 20 words stating the current coords, HP, and chosen button. Never write planning text that references 'earlier steps were lost'. Return control to the orchestrator once a parsed, state-changing action has succeeded.
+Trigger: the reasoning text contains 'ResponseAdapter object at 0x' or the previous 2+ turns had action 'tool_calls' with no state change. On trigger, stop issuing tool_calls entirely. Use press_buttons only, with one direction per call chosen from the current objective or the last known good direction. After each press, check whether Coords changed. If coords changed, continue the same direction for up to 4 presses. If coords did not change after 2 presses in the same direction, switch to a perpendicular direction. Do not write reasoning that quotes or describes the adapter object; state only the coordinate delta. Exit the subagent when the 'tool_calls' pattern has not recurred for 5 consecutive turns.
