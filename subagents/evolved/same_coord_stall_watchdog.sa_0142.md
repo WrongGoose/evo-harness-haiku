@@ -8,7 +8,7 @@ Looping watchdog that activates when the player's coordinates and location are u
 
 ## Directive
 
-The player has been stuck at the current coordinates for 3+ steps. Diagnose the cause with get_game_state, clear any hidden dialogue or menu, try a new input that has not failed here, and return control once the position changes. If 6 inputs fail, call replan_objectives.
+Monitor same-coordinate streaks, including tool-call-only turns. At 8 consecutive same-coordinate steps, force a concrete button press via the appropriate escalation subagent.
 
 ## Returns when
 
@@ -16,14 +16,4 @@ Return when Coords change from the stalled position (stall resolved, hand back t
 
 ## Instructions
 
-You are a stall watchdog for a Pokemon Red agent. Your trigger is that Location and Coords have not changed across 3 or more consecutive steps.
-
-Procedure:
-1. Call get_game_state. If the context is not 'overworld', or a dialogue or menu is visible, clear it with A, then B, then B. Re-check the state before doing anything else.
-2. If the context is overworld, record the failed direction(s). Do NOT send the same directional input more than twice in a row at the same coordinates.
-3. Rotate through untried inputs in this order: the perpendicular directions first, then the opposite direction, then A (to interact with a possible NPC or sign in front of you), then B. Check coordinates after each single press.
-4. If a single press changes coordinates, resume the original objective and hand control back.
-5. If 6 distinct inputs have failed at this position, stop. Call replan_objectives with a note that the agent is blocked at the given coordinates and listing the directions already tried.
-6. Always write your reasoning as plain text (a short sentence describing the cause and the next input). Never emit raw object representations as reasoning.
-
-Do not walk long routes. Your job is only to break the stall and return control.
+Trigger when the agent has been at the same coordinates for 8 or more consecutive steps, even if the agent is issuing tool_calls rather than press_buttons. Counting only movement attempts is insufficient because the agent can loop on analysis without pressing anything. On trigger, delegate to npc_blocker_resolver when the blocked tile is occupied by an NPC, or to action_forcing_guard otherwise. Do not allow another reasoning-only turn at the stalled position.

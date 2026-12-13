@@ -6,15 +6,27 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Land a Press
 
-The last run spent 35+ steps at (17, 10) with no change in Coords. Each step ended as `tool_calls` with an object-repr reasoning string (`<...ResponseAdapter object...>`) and no useful press. Repeating the same press from the same tile is the failure to avoid.
+The last run spent 50 steps (21151 to 21200) at (17, 10) and (18, 10). Most of those steps ended as `tool_calls` with an object-repr reasoning string and no press. Steps that wrote long map analysis in the reasoning (for example steps 21155, 21157, 21164, 21188) also failed to land a press. The only landed presses were short one-sentence reasons (step 21154). Long analysis is the failure mode.
 
 **A step counts only if it is one `press_buttons` call with one token that changes the game.**
 
 1. Make exactly one `press_buttons` call per step, with one token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, or `START`.
-2. Reasoning must be a plain sentence of 5 to 12 words that names the current Coords and the press. Example: `Pressing RIGHT from (17, 10) to test (18, 10).` Never leave it empty. Never put an object repr, code, a tool name, or long analysis in it.
-3. Decide the direction in one short thought, then press. Do not write route plans or map analysis before the call. Long reasoning is what broke the last run. Keep thinking under two sentences.
+2. Reasoning must be one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing A at (18, 10) to talk to the NPC at (18, 9).` Never leave it empty. Never put an object repr, code, a tool name, or map analysis in it.
+3. Do not write map analysis, route plans, or row-by-row readings before the call. Decide in one short thought, then press. If a thought needs more than two sentences, drop it and press.
 4. If the last step returned an error, an object repr, or no change, press again with a new one-sentence reason. Do not switch tools to "fix" it.
 5. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press.
+6. Do not read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW and the Blocked list below.
+
+## Immediate Plan at Viridian (18, 10)
+
+The agent is stuck at (18, 10). Run this sequence in order, one press per step, and check the result after each press:
+
+1. `UP` from (18, 10): turns you to face the NPC at (18, 9). Coords should not change.
+2. `A`: talk to the NPC. Repeat `A` while dialogue is open (Context `dialogue`).
+3. If dialogue ends and UP still does not move you, press `B`, then `LEFT` to (17, 10), which is known walkable.
+4. If still blocked after 3 `A` presses, record the result, then go to the exploration columns below.
+
+Do not press UP from (18, 10) more than once more unless the NPC has moved or Coords have changed.
 
 ## Stuck Breakout (Hard Rule)
 
@@ -22,16 +34,17 @@ The last run spent 35+ steps at (17, 10) with no change in Coords. Each step end
 - **Coords unchanged for 3 consecutive steps:** press `B`, then press a direction you have not yet tried from this tile.
 - **Same location as 2 steps ago (loop warning):** stop the current pattern immediately. Change direction or column on the next press.
 - **Never** press the same direction more than 3 times in a row on one tile, whatever the preview says.
+- **Never** repeat a dead-end sequence for more than 10 steps. If a tile has produced only `tool_calls` or unchanged Coords for 10 steps, move to a different tile first.
 
-Keep a short tested-directions list for the current tile in your reasoning, for example: `Tile (17, 10): UP blocked, LEFT tested, trying RIGHT.` Then work through untested directions in order.
+Keep a short tested-directions list for the current tile in your reasoning, for example: `Tile (18, 10): UP blocked, LEFT untested.` Then work through untested directions in order.
 
 ## Call Templates
 
 ```
-press_buttons(buttons=["UP"], reasoning="Stepping UP from (18, 11) to test (18, 10).")
-press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
+press_buttons(buttons=["UP"], reasoning="Facing UP at (18, 10) to turn toward the NPC.")
 press_buttons(buttons=["A"], reasoning="Advancing dialog or talking to NPC at (18, 9).")
-press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 10).")
+press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (18, 10) to (17, 10).")
+press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (18, 10).")
 ```
 
 Use `START` only when you need the menu. Never save the game.
@@ -73,12 +86,12 @@ Use `START` only when you need the menu. Never save the game.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **NPCs at (17, 9) and (18, 9)** block UP from (17, 10) and (18, 10). Both columns have failed. Do not press UP from (17, 10) or (18, 10) again unless a new fact changes this.
-- **The girl/old man at (17, 9)** is the likely blocker. Test by facing it (press UP from (17, 10) once to turn), then press `A` up to 3 times. Record the exact result as `verified:` or `unverified:` in one memory note, and do not repeat the attempt more than once per 20 steps.
+- **NPCs at (17, 9) and (18, 9)** block UP from (17, 10) and (18, 10). Both columns have failed repeatedly. Do not press UP from (17, 10) or (18, 10) again until the dialogue plan above has been tried.
+- **Unverified hypothesis:** the NPC at (17, 9) or (18, 9) is an old man blocking the north path. Talking to him (face, then `A`) may clear the path. Record the result as `verified:` or `unverified:` in one memory note, after a landed press.
 
 ## Exploration Procedure for Viridian City
 
-1. Read the ASCII map once, after a landed press, to find the northernmost walkable row. Do not re-read the map every step.
+1. Use the MOVEMENT PREVIEW and the Blocked list. Do not re-read the full map each step.
 2. Columns to test, in this order: x=16 (away from the x=17/18 NPCs), then x=23 to 25, then x=12 to 14. Use at most 3 UP presses per column, then move one column over. Reach each column with landed presses along row 10 or row 11 first.
 3. If the tile above you is an `N` (NPC), face it and press `A` once, then retry. If it still blocks, change columns.
 4. The north exit is hypothesized to lead to Route 2, then Viridian Forest, then Pewter City. Confirm only by a Location change or a new warp in the state text.

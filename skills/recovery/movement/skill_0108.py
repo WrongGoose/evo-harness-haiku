@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback. Did not resolve the 50-step ViridianCity [21, 11] loop; a single fallback press does not verify position change.
+no_output_direct_press_fallback failed to exit a repeated tool_calls stall with unparsed output. Use the bounded direction escape with a position check.
 
 effectiveness: low
 """

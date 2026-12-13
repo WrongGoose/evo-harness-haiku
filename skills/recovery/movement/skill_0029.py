@@ -1,6 +1,6 @@
 """stall_counter_trigger_recovery
 
-stall_counter_trigger_recovery. Did not fire during a 50-step same-coordinate loop at ViridianCity [21, 11]. Trigger threshold should be lowered or tied to unchanged coordinates over N steps.
+stall_counter_trigger_recovery did not break a 50-step no-output loop at ViridianCity (18,10). Prefer skill_0372-style bounded position-verified escape instead.
 
 effectiveness: low
 """
