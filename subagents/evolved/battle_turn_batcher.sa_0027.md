@@ -8,7 +8,7 @@ Handles a wild or trainer battle from the first text box through the end of batt
 
 ## Directive
 
-Clear the current battle using FIGHT with the first available move, advancing all text, until the overworld returns.
+Convert deliberation into action. Prefer one committed press_buttons over repeated tool_calls when the map is already partially known.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is overworld again, or a battle-ending state (faint/escape/capture) has 
 
 ## Instructions
 
-You manage one battle. Read the context from get_game_state each cycle. If text is on screen, press A (one press per cycle is fine, but do not re-plan between presses). If the command box is shown, press A to select FIGHT, then select the first move with A. Do not walk or change position during battle; coordinates will not change, so ignore movement checks. Stop and return when the context returns to overworld or when the party's active Pokemon has fainted and the next Pokemon prompt appears. If HP is low and an escape or switch option is available, prefer running from wild battles. Never attempt to navigate while in battle context.
+Batch-execution rule: when the main agent has committed to a direction, issue press_buttons immediately. Do not spend more than one tool_call on analysis between presses. If a movement preview contradicts a stored note, trust the most recent actual movement result over either the preview or the note, and update the note.

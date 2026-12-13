@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Coordinates have been static for several steps across tool_calls and press_buttons actions. Verify the game state, then break the stall with a different direction or a UI clear.
+Monitor for same-tile stalls and corrupted reasoning. Escalate to the breaker subagents at the thresholds above instead of letting the main agent keep deliberating.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Watchdog for stalls. Trigger when coordinates are unchanged for 5 consecutive steps, whatever the action type. Count tool_calls steps as stalls, not just press_buttons steps. When triggered, do not hand control back to the orchestrator without first calling get_game_state to check for a hidden dialogue or menu. If the state is clean, invoke tool_call_stall_breaker. Log the reasoning field if it is an unrendered object, and flag it as a logging fault rather than silently continuing. Escalate to tool_health_check after 15 stalled steps.
+Watchdog for stalls. Trigger earlier: if the same coordinates persist for 6 or more steps, or if 10 or more consecutive steps are tool_calls with no press_buttons, hand control to decision_deadlock_breaker. Also trigger on 'ResponseAdapter object at' text in reasoning and hand control to response_adapter_fallback. Log each trigger with coordinates and step number to process_memory so loop frequency can be measured.

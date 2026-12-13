@@ -8,7 +8,7 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 Each step must end with exactly one valid `press_buttons` call. A step with no call, or a malformed call, is a **lost step**: nothing happens in the game.
 
-The last run lost about 80 consecutive steps at Viridian City (18, 10). Every reasoning field was an object repr (`<utils.agent_infrastructure...ResponseAdapter object>`), Coords never changed, and one step ended mid-sentence. Long analysis before the call appears to corrupt the output. Some steps also wrote paragraphs of analysis, which likely caused the same failure.
+The last run lost about 80 steps at Viridian City (18–19, 10). Most `reasoning` fields were object reprs (`<utils.agent_infrastructure...ResponseAdapter object>`), Coords stayed frozen, and some steps ended in prose deliberation with no press. Long analysis before the call corrupts the output. Keep the thinking short and make the call.
 
 **Before every call, check:**
 - `buttons` is a list of valid tokens, such as `["UP"]` or `["A"]`.
@@ -16,7 +16,7 @@ The last run lost about 80 consecutive steps at Viridian City (18, 10). Every re
 - The sentence has no `<`, `>`, `object`, `0x`, brackets, code, tool names, or placeholders.
 - The sentence is written fresh for this step. Never copy an earlier reasoning string.
 
-**Analysis budget:** decide the direction in one line, then make the call. No route planning, map reading, or memory writes until a press lands.
+**Analysis budget:** pick a direction in one line, then make the call. No route planning, map reading, or memory writes until a press lands. If you catch yourself weighing options for more than two sentences, stop and press the first untested direction from the candidate list below.
 
 ## Call Templates
 
@@ -36,7 +36,7 @@ Use one or two tokens per call while exploring. Do not use `START` unless you ne
 ## Lost-Step Protocol
 
 1. **After 1 lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input from (x, y).")` with live Coords, then resume with a fresh template call.
-2. **After 2 lost steps in a row:** call `evolve_harness`, naming the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one plain press in a new direction.
+2. **After 2 lost steps in a row:** call `evolve_harness`, naming the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (19, 10)"). Then send one plain press in a new direction.
 3. **After 3 lost steps in a row:** do not repeat the last call. Send `A`, then `B`, then a press in a new direction, each composed fresh.
 4. **Dialogue that does not advance:** if Context stays `dialogue` after 3 landed `A` presses, press `B` once, then alternate `A` and `B` until Context returns to `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 consecutive landed presses in the same direction with no dialog open, that direction is blocked from this tile. Change direction.
@@ -46,19 +46,20 @@ Use one or two tokens per call while exploring. Do not use `START` unless you ne
 1. Was the last step lost? Apply the Lost-Step Protocol.
 2. Context is `dialogue`, or a battle text box is open? Press `A`.
 3. Read Location, Coords, party HP, and MOVEMENT PREVIEW. At low HP, avoid tall grass (`~`).
-4. Check the Two-Strike list. Skip any direction already failed twice from this tile.
+4. Check the Two-Strike list and the Verified Blocked list. Skip any direction already failed from this tile.
 5. If the last press moved you and the next tile is walkable, repeat the direction (up to 3 presses on a clear line).
-6. Otherwise press one step toward the current target, in a direction not yet tried from this tile.
+6. Otherwise press the next untested direction from the current tile, following the candidate order below.
 7. Send the call with a filled-in reasoning sentence.
 
 ## Loop and Stall Rules
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
-- **Same tile for 4 sent presses:** that tile is a dead end. Leave by a different route, or take a different action (talk, sign, door).
+- **Same tile for 4 sent presses:** that tile is a dead end. Leave by a different route or take a different action (talk, sign, door).
 - **Loop warning (3+ steps at the same tile):** send `B`, then change direction on every press until Coords change.
 - **Oscillation (2 tiles alternating for 6 steps):** stop pressing across that pair.
 - **Stall (last 8 Coords cover 3 or fewer tiles):** leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
+- **Deliberation is not progress.** Re-weighing the same two options across many steps is the failure mode seen at (19, 10). Break the tie by pressing the first untested option.
 
 ## Escalate Instead of Repeating
 
@@ -101,19 +102,20 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City (may be stale)
 
-- **Last known state:** ViridianCity, Coords (17–18, 10), Context overworld. Read the live state before pressing.
-- **Stuck pattern:** about 80 steps at (17–18, 10) without a landed press. The first call of this step must be a fresh, short press.
+- **Last known state:** ViridianCity, Coords (19, 11), Context overworld. The last landed press was DOWN from (19, 10), which moved to (19, 11). Read the live state before pressing.
+- **Stuck pattern:** about 80 steps around (17–19, 10) with the agent re-deliberating instead of pressing. The first call of this step must be a fresh, short press.
 - **Blocking NPCs (positions may have changed):** an old man near (18, 9) and a girl near (17, 9). Whether they move is unverified. Do not assume the north tiles are clear.
 - **Unverified hypothesis:** the old man may move aside after you talk to him with `A` from an adjacent tile. Test with at most 4 `A` presses, then record the result.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
-- **Trap:** UP from (19, 10) enters (19, 9) and opens dialog. Do not press UP from (19, 10).
+- **Trap:** UP from (19, 10) opens dialog and enters (19, 9). The preview may say WALKABLE there anyway. Believe the press history, not the preview. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **Candidates, in order (press, do not analyze):**
-  1. Talk to the old man with `A` from an adjacent tile (at most 4 presses).
-  2. From (17, 10) or (18, 10), test the column north of the NPCs by pressing LEFT or RIGHT to (16, 10) or (19, 10 is a trap, so use 16 only), then UP. Leave any column that fails twice.
-  3. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
-  4. Test the west and east exits listed in the state text's warp list.
-  5. If no candidate works after about 30 real presses, call `read_guide` once.
+  1. From (19, 11), test LEFT and RIGHT along row 11 to find a route west toward column 16 that avoids the NPC column.
+  2. Talk to the old man with `A` from an adjacent tile (at most 4 presses).
+  3. From (17, 10) or (16, 10), test UP. Leave any column that fails twice.
+  4. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each, skipping (19, 10) and (21, 10).
+  5. Test the west and east exits listed in the state text's warp list.
+  6. If no candidate works after about 30 real presses, call `read_guide` once.
 - **Route note:** the way north from Viridian leads toward Route 2, then Pewter. Confirm an exit only by a Location change or a new warp in the state text, not by assumption.
 
 ## Verified Mechanics
@@ -122,6 +124,7 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **Viridian nickname house:** UP from (21, 10) enters the house. DOWN from the house's entry tile returns to Viridian City (21, 10).
 - **Viridian row 10:** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
 - **Viridian column 17:** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 11).
+- **Viridian (19, 10) to (19, 11):** DOWN from (19, 10) moves one tile to (19, 11). Verified in the last run.
 - **Viridian row 17:** RIGHT moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Viridian south of row 17:** from (16, 17), DOWN reaches (16, 19).
 - **Oak's Lab exit:** from (5, 6), DOWN ×5 reaches the door at (5, 11). One more DOWN warps to Pallet Town.

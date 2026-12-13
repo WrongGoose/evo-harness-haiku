@@ -1,6 +1,6 @@
 """same_coord_stall_bounded_escape_verified
 
-Same-coord stall escape did not resolve the 50-step stall at ViridianCity [18,11]; it should trigger earlier, after about 3 same-coordinate steps.
+same_coord_stall_bounded_escape_verified. Did not prevent a ~47-step stall at ViridianCity (19,10). The agent kept re-deliberating instead of committing to a verified press. Prefer skill_0032-style bounded sweeps that verify position after each press, or the new same_coord_loop_commit_direction_verified skill.
 
 effectiveness: low
 """
