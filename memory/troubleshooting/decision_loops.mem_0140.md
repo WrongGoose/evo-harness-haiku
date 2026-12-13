@@ -1,3 +1,3 @@
 # Repr stall: press_buttons immediately after one unparsed turn
 
-Observed steps 10951-11000 on Route22 row 15: almost every tool_calls turn returned a ResponseAdapter repr with no move executed. Each press_buttons call advanced the player one tile east. Rule: after at most one unparsed tool_calls turn, issue press_buttons with a single direction. Do not re-plan the route while stalled.
+Repr stall rule, strengthened: after ONE unparsed tool_calls turn, send press_buttons in a new direction immediately. Steps 11051-11069 at (33,12) and 11075-11099 at (35,12) show roughly 30 unparsed turns when the agent waited. Waiting does not recover; a press does.

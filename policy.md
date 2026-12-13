@@ -4,7 +4,7 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around Coords (28, 15), walking east along row 15. Charmander was at about 3 of 24 HP, so treat HP as critical until healing is confirmed. Most recent failures were output failures: steps that ended with `tool_calls` and no press, often with a Python object repr or a long multi-paragraph analysis in `reasoning`. Those steps were lost, and the agent stalled at (19–20, 15) for about 40 steps.
+**Last known state (stale until checked):** Route22, around Coords (35, 12). Charmander was at about 3 of 24 HP, so treat HP as critical until healing is confirmed. The last ~50 steps mostly produced no press. Steps ended with `tool_calls` and a Python object repr or long analysis in `reasoning`, so the agent stalled at (33–35, 12) with almost no movement. The most recent step pressed UP at (35,12); its result is unknown, so check Coords before assuming it failed.
 
 ## Rule 0: Every Step Must End in a Real Press (highest priority)
 
@@ -12,21 +12,21 @@ A step without a press is wasted. Output failures have cost far more progress th
 
 **Every step:**
 1. Your output is one `press_buttons` call. Do not call any other tool first, including `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, and `process_skill`.
-2. Decide the direction in one short thought, then call. Keep pre-call thinking to one sentence.
+2. Choose the direction in one short thought, then call.
 3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step.
 4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Heading east along row fifteen.")
+press_buttons(buttons=["RIGHT"], reasoning="Heading east along row twelve.")
 ```
 
-**Analysis goes in memory, not in the step.** If you have a long plan, write it once with `process_memory` on a step that has already pressed (see Memory Discipline). Then go back to one-sentence steps.
+**Analysis goes in memory, not in the step.** If you need a long plan, write it with `process_memory` on a step that already pressed (see Memory Discipline). Then return to one-sentence steps.
 
 **Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure, do not retry the failed tool, and do not write memory first.
 
-**Lockout check:** If the last 3 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction.
+**Lockout check:** If the last 2 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction.
 
-**Pattern warnings are not a reason to stop.** A "possible loop" warning while Coords change is normal progress. A stall is a repeated Coords value across presses.
+**Pattern warnings are not a reason to stop.** A "possible loop" warning while Coords change is normal progress. A stall is a repeated Coords value across presses, or no press landing at all.
 
 **Multi-press:** On a row already verified as walkable (see Verified Mechanics), send up to 4 identical directions in one `buttons` array. Check Coords after. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or near NPCs.
 
@@ -35,6 +35,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Heading east along row fifteen.")
 Rows 14 and 15 between x=2 and x=37 are scanned. Walking them again finds nothing new. **Do not re-walk a scanned row to search it. Move to a new target.**
 
 - **Target for this trip:** a north exit on Route 22 at x=10 to 33, in rows 12–13, or a south exit in rows 16–17. Look for `.` gaps in the `#` boundary, a warp `D`, or a new Location.
+- **Current row 12 work:** the agent reached (35,12) along row 12. Test UP from (35,12) and record the result. If UP is blocked, test (34,11) and (33,11) from row 12 before leaving the row.
 - **Unverified lead:** a possible gap in the row 13 ledges near x=33. Walk there along row 15, then test UP. Record the result.
 - Read the ASCII map and warp list in the state text **once per new area**. Pick the nearest candidate exit and walk to it.
 - Record every exit result as `verified:` or `disproven:` with its coordinates.
@@ -92,6 +93,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT reverses it. Ledges listed at (8,14), (13,14), and (17,14) were crossed without a jump. Treat them as **unverified ledges**.
 - **Route22 (37,14):** RIGHT blocked. UP failed repeatedly. DOWN to (37,15) is walkable. Do not return here without a new reason.
 - **Route22 row 15:** RIGHT moves one tile per press from (2,15) to (37,15). LEFT reverses it.
+- **Route22 row 12:** RIGHT moved the agent from (33,12) to (35,12) over several steps. (34,11) and the tile above (35,12) are not yet tested.
 - **Known loop pockets (do not revisit without a new reason):** (2–9, 14–15), (35–37, 14–15).
 
 ## Memory Discipline
@@ -114,7 +116,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
 - **Long analysis before a press:** that is also a lost step in effect. Decide the direction in one sentence, then press.
-- **Same tile for 3+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords change.
+- **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords change.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Grass encounter at low HP:** run immediately if HP is under 1/3, then leave the grass by the nearest non-grass tile.

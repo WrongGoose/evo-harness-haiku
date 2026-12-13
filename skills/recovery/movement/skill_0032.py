@@ -1,6 +1,6 @@
 """stall_escape_verified_direction_sweep
 
-stall_escape_verified_direction_sweep: Failed to make net progress during the Route22 east-west oscillation. Use a single fixed direction order with an early exit on movement, rather than repeated sweeps that revisit the same tiles.
+stall_escape_verified_direction_sweep was not effective in the Route22 no-output loop. Use bounded_direct_press_position_escape instead.
 
 effectiveness: low
 """

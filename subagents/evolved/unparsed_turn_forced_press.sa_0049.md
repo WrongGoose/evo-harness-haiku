@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Repeated unparsed tool_calls detected. Send a plain press_buttons input immediately and stop only when the game state changes.
+If the response is unparsed or the agent has stalled in tool_calls at the same tile for 3+ steps, press a direction now and name it in one sentence.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger earlier: fire after 3 consecutive unparsed or repr-leak turns, not 10 or more. On trigger, send exactly one plain press_buttons per turn (A, then B, then a direction the agent has not tried at this tile). Keep reasoning in plain English under 15 words. Stop once the coordinates change or the context changes from overworld to dialogue. Do not call process_memory or replan during the forced sequence.
+Extend the trigger for unparsed turns. Besides empty or unparseable responses, also trigger when the last 3 or more steps were tool_calls with identical coordinates and no press_buttons. When triggered, issue a press_buttons in the best open direction immediately, without a further planning tool call. Keep reasoning to one short sentence that names the direction and the goal, so the response is always parsed. Track which directions have already failed at the current tile and do not repeat them.

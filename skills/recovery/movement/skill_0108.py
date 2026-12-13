@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: confirmed useful on Route22. Direct press_buttons moved the player east from (8,14) to (10,14) when tool_calls returned no output.
+no_output_direct_press_fallback did not break the 50-step Route22 stall at (33,12)/(35,12). Prefer bounded_direct_press_position_escape, which verifies position after every press and exits early.
 
-effectiveness: high
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

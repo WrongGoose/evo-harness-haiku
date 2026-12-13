@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-critical_hp_heal_before_progress: the agent kept pressing toward the gate at 3/24 HP without healing. Heal should take precedence in these states.
+critical_hp_heal_before_progress was not triggered while Charmander sat at 3/24 HP during the stall. Trigger it earlier, as soon as HP falls below 25% in any state.
 
 effectiveness: medium
 """
