@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Detect stalls early (5 unchanged steps or 3 repr steps) and hand off to the committed walker instead of allowing long tool_calls-only sequences.
+Watch for stalls and corrupted reasoning. On trigger, hand off to forced input recovery and flag low HP.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Stall watchdog threshold: if coordinates are unchanged for 5 consecutive steps, or any repr leak appears in 3 consecutive steps, hand control to repr_leak_committed_walker. Report the stall start step, coordinates, and the number of tool_calls steps without movement. Do not wait for the 20-step pattern seen in steps 6652-6674.
+Stall watchdog: if the player's coordinates are unchanged for 5 or more consecutive steps, or the reasoning channel is corrupted for 5 or more steps, invoke the repr_leak_hard_input_loop recovery. Also flag low HP (below 25%) and route the player toward a Pokemon Center before resuming normal navigation.

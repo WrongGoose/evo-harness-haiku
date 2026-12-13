@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Force a button press when the agent is stalled on a repr or unchanged position for 2 or more steps. Resume tool use only after coordinates change.
+Forced input mode. Issue press_buttons every turn while the repr leak persists.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Escalate from repr detection to forced input. If two or more consecutive steps show a repr in reasoning, or coordinates are unchanged for 3 or more consecutive steps, force a press_buttons on the most recent intended direction. Alternate: if the last intended direction is unknown, press LEFT when location is Route22 and the target is westward, otherwise press A. Do not return to tool_calls until coordinates change.
+Trigger: any step where the action is tool_calls and reasoning is an object repr, repeated 3 or more times. Convert to press_buttons immediately. Use a direction that differs from the last 2 presses so the player does not oscillate. If the player is in a menu or dialogue, press A. Never emit tool_calls while in this mode.

@@ -1,6 +1,20 @@
 """no_output_direct_press_fallback
 
-No-output direct press fallback. Same trigger as skill_0113: apply on the second empty response, then verify coords after each press.
+Replaced with a code-level fallback. The original relied on the model producing a direct press, which did not happen when tool_calls returned no output.
 
-effectiveness: medium
+effectiveness: low
 """
+start = tools['get_game_state']()['player_position']
+dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
+max_tries = args.get('max_tries', 8)
+moved = False
+tried = []
+for i in range(max_tries):
+    d = dirs[i % len(dirs)]
+    tools['press_buttons'](buttons=[d], reasoning='no-output unstick sweep ' + d)
+    tried.append(d)
+    s = tools['get_game_state']()
+    if s['player_position'] != start:
+        moved = True
+        break
+result = {'moved': moved, 'tried': tried, 'position': tools['get_game_state']()['player_position']}

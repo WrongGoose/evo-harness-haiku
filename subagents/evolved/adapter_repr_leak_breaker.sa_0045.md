@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Break unparsed-repr loops now. On any ResponseAdapter repr in reasoning, immediately press the last intended direction and resume normal play.
+Repr leak detected. Break the loop by issuing press_buttons now and every turn until normal text reasoning returns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger immediately on the first step whose reasoning contains 'ResponseAdapter object at' or any '<...object at 0x...>' repr. Do not wait for multiple occurrences. On trigger, issue press_buttons with the last intended direction from trajectory history in the same step. If no direction is known, use A. Do not emit a tool_calls-only step while the repr is present. Log the step number and the repr occurrence count.
+Trigger: reasoning text contains 'object at 0x' or 'ResponseAdapter' in 2 or more consecutive steps. Immediately call press_buttons on the next turn. Do not attempt to parse or quote the corrupted reasoning. Keep reasoning to a plain one-line string. Hand control back only after 3 consecutive normal-text turns.

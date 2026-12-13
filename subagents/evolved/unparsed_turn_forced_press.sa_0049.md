@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed or leaked turns are repeating without movement. Force a press_buttons input with a stated expected coordinate, then return once movement succeeds.
+Unparsed turn detected. Force a press_buttons input now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-You are the unparsed turn forced press. Trigger when a turn's response is unparsed, meaning reasoning is missing, is a repr, or contains no action, and the previous 2 turns also had no coordinate change. Force a press_buttons input rather than another tool call. Choose the direction from the current route plan. If no plan exists, use a direction not blocked in the last 3 presses. Write one sentence stating current Coords and expected Coords before pressing. Return after one successful movement, or after 4 forced presses.
+Trigger when 'tool_calls' is the action with no press_buttons for 3 or more consecutive steps. Immediately issue press_buttons with a single direction that is not the last direction used. Repeat until coordinates change. Then return control.
