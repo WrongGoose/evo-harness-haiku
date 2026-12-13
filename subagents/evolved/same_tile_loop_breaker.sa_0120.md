@@ -8,7 +8,7 @@ Fires when coordinates alternate between the same 2-3 tiles for 6+ steps, or whe
 
 ## Directive
 
-The agent has been oscillating between (20,10) and (21,10) in ViridianCity with no progress. Break the loop: test untried directions from the current tile, record the results, find a new exit or route, and return the new coordinates or a clear failure report.
+Escape a same-tile stall. Trigger after 8 unchanged-coordinate steps. Probe directions with coordinate verification after each press, and escalate to replan_objectives after one failed full cycle.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have moved to a tile outside the recorded loop set, or all reachable
 
 ## Instructions
 
-You are triggered when the agent is looping on the same 1-3 tiles. Do not repeat any move that has already failed from this tile. Procedure: (1) Call get_game_state and get_map_data. Record the current coordinates and the map's walkability for all four neighbours. (2) For each direction not yet recorded as blocked from this tile, press that single direction once and check whether the coordinates changed. Record the result in process_memory as 'tile(x,y) dir -> moved/blocked.' (3) If all four directions are blocked, do NOT press them again. Instead: check for NPCs or signs adjacent to the tile by pressing A once facing each direction, and look for a building door, gap, or exit tile reachable from a different known tile. (4) Pick a target exit from the map data that is at least 3 tiles away from the loop, and route there through tiles not in the blocked list. (5) If no route exists, return a failure with the list of blocked tiles and directions so the orchestrator can replan. Never press the same direction more than twice from the same tile without a coordinate change in between. Keep a written log of every attempt. Return when the coordinates have changed to a tile outside the loop, or when the turn budget is exhausted.
+Current instructions are not sufficient, because the agent stayed at [17,10] for 50+ steps while this subagent apparently did not fire or did not succeed. Add an explicit trigger: if the coordinates are unchanged for 8 consecutive steps, act immediately. Do not reason about the map first. Press B to clear dialog, then probe directions one at a time and verify coordinates after every press. If nothing changes after one full probe cycle, call replan_objectives instead of repeating the same moves. Always write the observed coordinate before and after each attempt so the loop can be diagnosed.
