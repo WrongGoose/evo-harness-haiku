@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last tool response was unparsed (ResponseAdapter repr) or produced no coordinate change. Send one plain press_buttons command now. Choose a direction different from the last failed direction. Report the new coordinates.
+Break unparsed-repr loops now. On any ResponseAdapter repr in reasoning, immediately press the last intended direction and resume normal play.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any turn where the reasoning field contains '<utils.agent_infrastructure' or 'ResponseAdapter object' (even one occurrence), or where the state coordinates are unchanged for 2 consecutive tool_calls turns. On trigger, stop issuing tool_calls and emit press_buttons directly with a concrete single button, not a tool call. Never retry the same tool_call more than once without a position change. Log the trigger in the trajectory notes so the orchestrator can see it fired.
+Trigger immediately on the first step whose reasoning contains 'ResponseAdapter object at' or any '<...object at 0x...>' repr. Do not wait for multiple occurrences. On trigger, issue press_buttons with the last intended direction from trajectory history in the same step. If no direction is known, use A. Do not emit a tool_calls-only step while the repr is present. Log the step number and the repr occurrence count.

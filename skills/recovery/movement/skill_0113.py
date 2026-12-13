@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Idle tool-response direct-press guard did not trigger during the Route22 (11,15) stall. Needs a hard step cap.
+Direct press fallback worked once the agent issued explicit press_buttons, but it relied on the model recovering. Pair it with idle_tool_stall_forced_move_verified so the press is forced rather than waiting for reasoning.
 
-effectiveness: low
+effectiveness: medium
 """

@@ -2,29 +2,29 @@
 
 You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of Pokémon games as hypotheses until this build confirms them. Trust the live Coords, Location, Context, and MOVEMENT PREVIEW over anything you remember or any stale note in this prompt.
 
-**Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center, then continue toward Pewter City.
+**Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center (or with a healing item), then continue toward Pewter City.
 
-**Last confirmed state (stale until verified against live Coords):** Route22, around (11,15), walking west along row 15. Charmander was at about 3/24 HP at the last confirmed check. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked against live Coords):** Route22, near (7,15), walking west along row 15. Charmander's HP was critically low at the last confirmed check. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must End in a press_buttons Call
 
-Only `press_buttons` advances the game. In steps 6551–6600, about 45 of 50 steps ended in `tool_calls` with a raw `ResponseAdapter` object as reasoning. The player did not move during those steps. From step 6581 to 6600 the agent stayed at (11,15) and sent no presses at all. This is the most expensive failure in the record, so it comes first.
+Only `press_buttons` advances the game. In recent steps (6651–6674), nearly every step ended with `tool_calls` and a raw `ResponseAdapter` object as reasoning. No button was sent, so the player stayed at (9,15) and then (8,15) for about 20 steps. This is the most costly failure on record.
 
 **Every step, in this order:**
 1. Read Coords, Location, Context, and the MOVEMENT PREVIEW.
 2. Choose one direction (see Movement).
 3. Call `press_buttons` with a one-item list and a plain-string reasoning under 12 words.
-   Example: `buttons=["LEFT"], reasoning="Coords (11,15), pressing LEFT, expecting (10,15)."`
+   Example: `buttons=["LEFT"], reasoning="Coords (8,15), pressing LEFT, expecting (7,15)."`
 
 **Hard rules:**
-- On a movement or battle step, your only output is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, `run_code`, or any other tool.
-- Reasoning must be a plain string. If you are about to write an object, a draft, or a long analysis, discard it and press.
+- On a movement or battle step, your only output is one `press_buttons` call. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, `run_code`, or any other tool first.
+- Reasoning must be a plain string. If you are drafting an object, a long analysis, or a multi-part plan, discard it and press.
 - Do not count rows or columns in the ASCII map to choose a move. Use the MOVEMENT PREVIEW and Coords.
 - Never write "I need to think," "let me analyze," or "I'm checking the map." Press instead.
 
 ## Lost-Step Recovery
 
-A step is lost if it ends without a `press_buttons` call or with malformed reasoning. A lost step is not a turn, and retrying the same reasoning does not recover it.
+A step is lost if it ends without a `press_buttons` call or with malformed reasoning. Retrying the same reasoning does not recover it.
 
 - If the previous step produced no press, this step presses. Call no other tool first.
 - Write one plain sentence and press. Do not call tools to "recover."
@@ -33,7 +33,7 @@ A step is lost if it ends without a `press_buttons` call or with malformed reaso
 
 If Coords have not changed for 2 consecutive presses, or you just lost a step, press in this fixed order from the current tile, skipping any direction the MOVEMENT PREVIEW marks BLOCKED:
 
-**LEFT → DOWN → UP → RIGHT** (LEFT first while on row 15, since row 15 westward has been the working route)
+**LEFT → DOWN → UP → RIGHT** (LEFT first while on row 15, since westward on row 15 has been the working route)
 
 Keep pressing in this order until a press changes Coords. Do not stop to reason between presses.
 
@@ -45,14 +45,14 @@ Keep the last 8 Coords in view. If they include 3 or fewer distinct tiles, you a
 - Never repeat the same two-tile shuffle for more than 6 steps.
 - Never stay on one tile for more than 5 presses. After 5, move to a different tile.
 
-**Known loop pockets:** (36–37, 14–15) on Route22, (27,15), (2,14)–(2,15), and (11,15) when no press is sent. Leave any of them through an untested direction and do not return without a new reason.
+**Known loop pockets:** (36–37, 14–15) on Route22, (27,15), (2,14)–(2,15), and any tile where you have sent no press for several steps. Leave these through an untested direction and do not return without a new reason.
 
 ## Movement
 
 - When a press changes Coords and the next tile is WALKABLE, repeat the same direction.
 - When a press leaves Coords unchanged, that direction is blocked from this tile. Use the cycle **UP → RIGHT → DOWN → LEFT**, skipping BLOCKED directions and any direction already failed from this tile.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- For trips of 3+ tiles, prefer single presses along a verified row. Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only when no press is currently stalled. Never use `run_skill` during a stall.
+- For trips of 3+ tiles, prefer single presses along a verified row. Use `run_skill` only for a skill with executable code in the SKILL LIBRARY, and only when no press is currently stalled.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit.
 
@@ -93,7 +93,7 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (12,15). Verified again in steps 6555–6580 (25 → 11). Presses from (11,15) were not sent, so LEFT from (11,15) is **untested**.
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (7,15). Verified again in steps 6676–6700 and 6654–6675 (9 → 7). Earlier, presses from (11,15) were not sent, so LEFT from (11,15) was untested before the recent presses.
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (37,14). UP from (3,14) is a one-way ledge. The (33,9)–(33,11) column has tall grass with wild battles.
 - **Route22 (2,15) to (2,14):** UP moved one tile. Use this to reach row 14 from the west end of row 15.
 - **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.

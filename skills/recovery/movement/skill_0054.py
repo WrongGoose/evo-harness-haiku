@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Idle tool-call guard did not fire during a ~50-step tool_call loop at Route22 (11,15). Prefer skill_0130 or the new idle_tool_stall_bounded_sweep_verified.
+no_idle_tool_call_guard did not stop a ~25-step idle run at a single tile. Replace with a hard trigger: after 2 consecutive steps at the same coords with no press, run idle_tool_stall_forced_move_verified.
 
 effectiveness: low
 """

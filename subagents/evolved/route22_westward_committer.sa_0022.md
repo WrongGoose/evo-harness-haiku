@@ -8,7 +8,7 @@ Commits to a multi-step westward route on Route22 once the agent is stuck near t
 
 ## Directive
 
-Westward commit on Route 22 with HP above 50%. Yield on stalls of 3 or more turns.
+On Route22 westward, move LEFT in batches of up to 3 with coordinate checks, and invoke the stall handler on repeated no-movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when x < 26 with a clear westward path, when the gate is reached, or afte
 
 ## Instructions
 
-Commit westward along Route 22 only when HP is above 50%. If the committer has been on the same tile for 3 or more turns, stop the westward commit and yield to the stall-breaker subagents. Log every blocked tile so it is not retried for the rest of the session. Do not use tool_calls while the response is unparsed.
+When traveling westward on Route22, batch LEFT presses up to 3 per call when no NPC or text is visible, verifying coordinates after each batch. If a batch fails to move, fall back to single presses and invoke the stall handler after 3 unchanged steps.

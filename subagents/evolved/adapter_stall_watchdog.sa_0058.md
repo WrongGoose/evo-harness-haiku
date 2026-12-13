@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-You are at a stalled cell with no movement for 4+ turns. Probe the four cardinal directions one press at a time, skipping any direction already marked blocked. Return the first direction that moves you, or report all four blocked.
+Detect stalls early (5 unchanged steps or 3 repr steps) and hand off to the committed walker instead of allowing long tool_calls-only sequences.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Trigger after 4 consecutive turns at identical coordinates, regardless of whether the reasoning is parsed. Do not count the stall until the position repeats 4 times. On trigger, rotate through the 3 directions not yet tried from this cell (UP, DOWN, RIGHT before LEFT). Press each once, checking coordinates after every press. If all four directions fail to move, call blocked_direction_memory to record the blocked edges at this cell, then hand control to corridor_edge_pivot. Hard cap: 12 presses per trigger, then return to orchestrator.
+Stall watchdog threshold: if coordinates are unchanged for 5 consecutive steps, or any repr leak appears in 3 consecutive steps, hand control to repr_leak_committed_walker. Report the stall start step, coordinates, and the number of tool_calls steps without movement. Do not wait for the 20-step pattern seen in steps 6652-6674.

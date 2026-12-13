@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect no-effect loops early. Report the coordinate lock at (37,14) with the blocked UP direction, and hand off to a forced-press subagent immediately.
+Stop no-effect tool loops after 3 steps by pressing the last intended direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-No-effect tool-call detector. Lower the threshold so it fires after 3 no-effect turns, not more. When it fires, it must hand off to repr_leak_forced_input (sa_0048) or unparsed_turn_forced_press (sa_0049) rather than returning a passive report. Include in its report the exact coordinates and the directions already tried from them, so the next subagent does not repeat them.
+Detect no-effect tool calls where the reasoning is a repr or empty and coordinates and context are unchanged. After 3 such steps, stop calling tools and issue press_buttons in the last intended direction. Record each no-effect step in the trajectory notes so the orchestrator can see the loop length.

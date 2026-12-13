@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Tool calls are returning no effect. Issue forced press_buttons in a perpendicular direction to the last failed move. Report whether coordinates changed.
+Force a button press when the agent is stalled on a repr or unchanged position for 2 or more steps. Resume tool use only after coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Use when unparsed or no-effect turns occur 3 or more times in a row. Bypass tool_calls entirely and issue press_buttons with the next direction in the sequence (perpendicular to the last attempted direction). Keep the forced sequence short: 2 presses, then check coordinates. If coordinates change, resume normal navigation. If they do not change after 2 forced presses, return control with the cell marked as blocked.
+Escalate from repr detection to forced input. If two or more consecutive steps show a repr in reasoning, or coordinates are unchanged for 3 or more consecutive steps, force a press_buttons on the most recent intended direction. Alternate: if the last intended direction is unknown, press LEFT when location is Route22 and the target is westward, otherwise press A. Do not return to tool_calls until coordinates change.
