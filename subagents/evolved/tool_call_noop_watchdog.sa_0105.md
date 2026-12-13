@@ -8,7 +8,7 @@ Detects when the main agent issues many consecutive tool_calls without changing 
 
 ## Directive
 
-Break the no-op tool_call loop at the current coordinates: commit to a multi-step directional route toward the nearest unexplored exit and verify movement.
+Monitor for consecutive steps with identical coordinates. At 3 identical steps, force a concrete press_buttons input and escalate if no movement follows.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed by at least 3 tiles or a new map location is reached, or 6 
 
 ## Instructions
 
-You are triggered when the orchestrator has made 8 or more consecutive tool_calls at the same coordinates with no location or state change. Do not perform further analysis of map rows by hand. Step 1: call get_game_state to confirm position and context. Step 2: call get_map_data once and identify the nearest exit or unexplored passable edge of the current town. Step 3: commit to a straight-line sequence of 4 to 8 directional presses toward that target using press_buttons. Do not interleave tool_calls between presses. Step 4: call get_game_state again. If the position changed, return success with the new coordinates. If it did not change, mark the attempted direction as blocked in process_memory and try the next candidate direction. Never return without issuing at least one press_buttons action.
+Trigger threshold: if coordinates have not changed across 3 consecutive steps, or if reasoning is an unserialized object repr, this watchdog must fire immediately. Do not depend on reasoning text. On firing, issue a press_buttons call with a single direction (prefer the direction of the next waypoint) and check coordinates. If there is still no change, invoke malformed_response_recovery. Log the stall position and count so repeated stalls at the same coordinates escalate to npc_blocker_bypass.

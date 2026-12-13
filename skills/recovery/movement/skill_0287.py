@@ -1,6 +1,6 @@
 """unparsed_response_direct_move_verified
 
-Direct move after unparsed response led to walking back into the dialogue trigger tile (19,9). Should first exit dialogue and then move away from the trigger.
+unparsed_response_direct_move_verified did not produce any movement during the ViridianCity (17,10) loop. Its moves were planned but never executed.
 
 effectiveness: low
 """

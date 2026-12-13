@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Escape the no-progress tool_call loop: commit to multi-step movement with verification, and avoid manual tile-by-tile analysis.
+Break stalls at identical coordinates by switching from tool_calls to direct press_buttons, then verify movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger: the orchestrator has issued 8 or more consecutive tool_calls at identical coordinates with no state change, or any sequence where the same location repeats more than 10 times without a successful directional move. Do not reason about tile grids manually in these cases. On trigger, immediately issue a committed press_buttons sequence (4 to 8 presses in one direction, toward the nearest unexplored passable edge) before any further tool_calls. After the sequence, verify coordinates with get_game_state. If coordinates are unchanged, switch to a perpendicular direction and record the blocked edge in process_memory. Limit manual map analysis to one get_map_data call per trigger. Avoid spending more than one tool_call step per press. Return once position has changed or a new map is reached.
+Stall breaker. When identical coordinates repeat 3 or more times, or when the same location appears 5 or more times within the last 10 steps, stop tool_call-only actions. Issue press_buttons directly: B first to clear hidden menus, then a direction from the perpendicular set. Verify with get_game_state. Do not restate prior reasoning. Keep each step to one action.

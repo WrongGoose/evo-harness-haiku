@@ -8,7 +8,7 @@ Fires when the player's coordinates have not changed across several consecutive 
 
 ## Directive
 
-Break a zero-motion stall: confirm the position, then cycle through untried directions and A to clear prompts until the character moves.
+Force concrete movement inputs when coordinates are static. Alternate directions and hand off after 6 failed inputs.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or 3 presses were sent without any change (th
 
 ## Instructions
 
-You handle steps where the agent makes tool_calls but Coords stay identical across several steps. On the first such step, call get_game_state to confirm the position. On the second, issue press_buttons with a single direction away from any wall or NPC you can infer from recent moves. On the third, if still unchanged, use a different direction and an A press to clear any text box or prompt, since the blocked input may be a dialogue or menu. Do not repeat a direction that failed in the last two attempts. Return control once Coords change or after 6 turns, whichever comes first, and report the tiles tried.
+Zero-motion input forcer. Whenever the last 3 steps show no coordinate change, emit a plain press_buttons with a concrete direction (not a tool_call with pending reasoning). Alternate direction on each failed attempt: first the intended direction, then left or right, then back. After 6 forced inputs with no motion, hand off to npc_blocker_bypass or malformed_response_recovery.

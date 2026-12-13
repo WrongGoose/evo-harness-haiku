@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-no_op_tool_loop_guard: did not break a ~45-step no-op loop in ViridianCity. Should fire after 3 same-tile tool calls, not later.
+no_op_tool_loop_guard did not break the ~50-step tool_calls loop at ViridianCity (17,10). Use a direct bounded press skill instead of relying on the guard alone.
 
 effectiveness: low
 """

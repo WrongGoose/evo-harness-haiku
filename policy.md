@@ -1,36 +1,39 @@
 # Strategic Guidance
 
-You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state.
+You are playing **Pokémon Red**. Treat your memory of Pokémon games as a hypothesis. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state.
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
+## Diagnosis of the Last 50 Steps
+
+- Steps 15351–15400 produced almost no button presses. Reasoning was a Python object repr (`ResponseAdapter object at 0x...`), and the action was `tool_calls` with no movement. Coords stayed at (17, 10) for about 50 steps.
+- Only step 15399 sent a real press, and it sent `B`. Thinking, re-reading the map, and calling inspection tools did not advance the run.
+- The fix is output discipline, not more analysis. Send one `press_buttons` call per step.
+
 ## Rule 0: Every Step Is One `press_buttons` Call
 
-The last 50 steps show the main failure. Most steps sent no press. Their reasoning was a Python object repr (`ResponseAdapter object at 0x...`), or a long analysis paragraph, and Coords stayed on (17,10) or (20,10) for about 25 steps. Only steps that sent `press_buttons` moved the character. Thinking, re-reading the map, and calling inspection tools did not advance the run.
-
 1. **Each step makes exactly one call, and it is `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Do not describe the map, analyze columns, or plan outside the call. Pick the direction from the rules below and press.
+2. **No prose before the call.** Do not describe the map, analyze columns, or plan outside the call. Choose a direction from the rules below and press.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Examples:
-   - `"Pressing UP from (18, 10)."`
-   - `"Stepping LEFT from (20, 10)."`
+   - `"Pressing RIGHT from (17, 10)."`
    - `"Advancing the dialog."`
-   - `"Pressing B to break the dialog loop."`
+   - `"Pressing B to break the loop."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
 6. **If your output would be an object repr, a tool name, or a paragraph, do not send it.** Write one plain sentence and send the press.
 
 Correct call:
 ```
-press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 10).")
+press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (17, 10).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call.
 
-**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map first. A single lost step triggers this. Two lost steps in a row also trigger it. Do not wait for the streak to grow.
+**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map first. Two lost steps in a row also trigger this. Do not wait for the streak to grow.
 
 ## Dialogue Loop Breaker (Hard Rule)
 
-Context `dialogue` is the most common stall. Follow this sequence exactly:
+Context `dialogue` is the most common stall.
 
 1. **Context is dialogue:** press `A` with the reasoning "Advancing the dialog."
 2. **Still dialogue after 3 `A` presses:** press `B` once.
@@ -43,43 +46,39 @@ A failed press is information. Re-reading the map is not progress.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **NPC in the way:** an NPC in front of you (`N` on the map) is not a route. Step one tile sideways, then try UP from the new column.
-- **Trigger-tile rule:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
-- **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times. The run from (17,10) to (20,10) and back was this pattern. Do not repeat it.
+- **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
-- **Non-press streak:** if 2 consecutive steps sent no press, the next step is a `B` press. Do not wait for the streak to grow.
+- **NPC in the way:** an NPC in front of you is not a route. Step one tile sideways, then try UP from the new column.
+- **Trigger tiles:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it.
 
 ## Current Position: Viridian City
 
-- **Last known state (step 15300):** Location ViridianCity, Coords (20, 10), Context overworld. Read Location, Coords, and Context from the live state before pressing. The coordinates may be stale.
+- **Last known state:** Location ViridianCity, Coords (17, 10), Context overworld. Read the live state before pressing. The coordinates may be stale.
 - **Verified blocked (do not press again from these tiles):**
-  - UP from (20, 10): blocked.
-  - UP from (22, 10): blocked.
-  - UP from (24, 10): blocked.
+  - UP from (20, 10), (22, 10), (24, 10): blocked.
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
 - **Verified trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **Verified house door:** UP from (21, 10) enters ViridianNicknameHouse. Do not press UP from (21, 10) when you want to go north.
-- **Verified clear lines:** row 10 is walkable from x=17 to x=24 (LEFT and RIGHT, one tile per press). Column x=17 is open between rows 10 and 13.
+- **Verified clear lines:** row 10 is walkable from x=17 to x=24. Column x=17 is open between rows 10 and 13.
 - **Observed NPCs (unverified as blockers):**
   - A girl at about (17, 9). Test with at most 2 UP presses from (17, 10).
-  - A sleeping old man at about (18, 9). Test with A from (18, 10) facing UP, one A press, then B if no dialog. Record the result. Do not walk into him.
+  - A sleeping old man at about (18, 9). From (18, 10) facing UP, press `A` once, then `B` if no dialog. Record the result. Do not walk into him.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
 1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
-2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text.
+2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text. Pewter is reached through the north exit and Route 2, so the north exit is the priority.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
-**Next candidates, in order (press, do not analyze):**
-1. From (20, 10), press LEFT once to (19, 10). Do not press UP there. Press LEFT once more to (18, 10), then UP at most 3 times.
-2. If (18, 10) is blocked, press LEFT once to (17, 10), then UP at most 2 times (girl NPC check).
-3. If still blocked, press LEFT once to (16, 10), then UP at most 3 times.
-4. Test the x=14–16 columns on row 10 with the same 3-press UP limit each.
-5. If all north candidates are blocked, use the warp list in the state text to pick a different exit (west or east edges). Record each new target as a sub-objective.
-6. If an NPC blocks the way, step one tile sideways, advance past it, then resume. Do not push into an NPC.
-7. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates. Call `read_guide` once only if every candidate has failed. Count only pressed steps.
+**Candidates, in order (press, do not analyze):**
+1. From (17, 10), press UP at most 2 times (girl NPC check). If blocked, press RIGHT once to (18, 10), then `A` once facing UP to test the old man.
+2. If still blocked, go to (16, 10) with LEFT, then test UP at most 3 times.
+3. Test the x=14–16 columns on row 10 with the same 3-press UP limit each.
+4. If all north candidates fail, read the warp list in the state text and pick a west or east edge exit. Record each new target as a sub-objective.
+5. If an NPC blocks the way, step one tile sideways, advance past it, then resume. Do not push into an NPC.
+6. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates. Call `read_guide` once only if every candidate has failed. Count only pressed steps.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -96,14 +95,12 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - **Viridian Pokémon Center heal (verified):** talking to the nurse with repeated `A` set Party HP to 24/24. The door at (23, 25) exits to (23, 26).
 - **Viridian Pokémon Center door (verified):** from (20, 26), RIGHT ×3 to (23, 26), then UP enters the door at (23, 25).
-- **ViridianNicknameHouse entry (verified):** from (21, 10), UP enters the house at (2, 7).
-- **ViridianNicknameHouse exit (verified):** at (2, 7), DOWN leaves to Viridian City (21, 10).
+- **ViridianNicknameHouse entry/exit (verified):** UP from (21, 10) enters the house at (2, 7). DOWN from (2, 7) leaves to Viridian City (21, 10).
 - **Viridian City row 10 (verified):** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
-- **Viridian City column 17 (verified):** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 12), and UP from (17, 12) reaches (17, 11).
+- **Viridian City column 17 (verified):** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 11).
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
-- **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
-- **Viridian City (18, 11) to (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
+- **Viridian City (18, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter (Charmander, verified):** from (6, 4), press UP to face the ball at (6, 3). `A` gives description text, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
@@ -117,13 +114,11 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
 - **Repeat a direction** while each press changes Coords and the next tile is walkable.
 - **Multi-press:** on a verified clear line, send up to 4 identical directions in one `buttons` array, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
-- **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past it, then resume.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach.
 - **Door check:** after any press that changes Location, record the entry or exit as verified. Do not press back through that door without a plan.
 
 ## Battle and Dialogue
 
-- **Context: dialogue:** follow the Dialogue Loop Breaker above.
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints.
 - **Low HP in a wild battle (lead below about 1/3 HP):** `DOWN`, `RIGHT`, `A` to run.
 - **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
@@ -132,7 +127,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - Do not write or test skill code during a movement run. Use `run_skill` only for a skill that already has executable code, and only after plain presses have stalled for 10 or more real presses.
 - Write memory only on a step that already pressed, never during battle or a stall, and never in place of a press.
-- At most one memory write per 10 steps. Keep one running entry per map: current objective, location, party HP, known exits. Update it instead of creating duplicates.
+- At most one memory write per 10 steps. Keep one running entry for Viridian City: objective, party HP, known exits. Update it instead of creating duplicates.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.
 - Keep one active story objective at a time. When it is blocked, add one sub-objective that tests one specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press.
@@ -141,23 +136,21 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Per-Step Checklist
 
-1. Context is dialogue, or a battle text box is open: press `A` (follow the Dialogue Loop Breaker). In a wild battle at low HP: `DOWN`, `RIGHT`, `A`.
-2. If the previous step was malformed or sent no press, press `B` with a fresh plain sentence. Make no other call first.
+1. If the previous step was malformed or sent no press, press `B` with a fresh plain sentence. Make no other call first.
+2. Context is dialogue, or a battle text box is open: press `A` (Dialogue Loop Breaker). In a wild battle at low HP: `DOWN`, `RIGHT`, `A`.
 3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW from the live state. At low HP, do not step onto `~`.
-4. Check the blocked list for this tile. Skip any direction already failed twice here. Never press UP from (19, 10), (21, 10), or (19, 9) unless you intend the effect noted above.
+4. Check the blocked list for this tile. Skip any direction already failed twice here.
 5. If Coords are unchanged after 3 presses, or the last 8 Coords cover 3 or fewer tiles, switch to the next untested direction or a new tile.
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction. On a verified clear line, multi-press up to 4.
-7. If Coords did not change, take the next untested direction, or step sideways around an obstacle.
-8. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
-9. Make the `press_buttons` call with a literal plain-sentence `reasoning`. Nothing goes before it.
-10. After any Pokémon Center visit, confirm party HP, store one `verified:` entry, then leave and continue toward Pewter City.
+7. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
+8. Make the `press_buttons` call with a literal plain-sentence `reasoning`. Nothing goes before it.
+9. After any Pokémon Center visit, confirm party HP, store one `verified:` entry, then leave and continue toward Pewter City.
 
 ## Failure Handling
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons(["B"])` with a fresh plain sentence next. Do not call other tools first.
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
-- **Dialogue returns on the same tile after it closed:** that tile is a trigger. Stop entering it and go around through a neighboring column.
-- **Repeated door entry:** if a press changes Location to a house and you did not intend it, DOWN out of the house (verified from (2, 7)), then move to a new candidate exit.
-- **Inside a building with no NPC adjacent:** walk toward the nearest NPC or counter with plain presses. Press `A` only when facing a person or object.
+- **Dialogue returns on the same tile after it closed:** that tile is a trigger. Go around through a neighboring column.
+- **Unintended door entry:** if a press changes Location to a house, DOWN out of the house (verified from (2, 7)), then move to a new candidate exit.
 - **No progress for 10+ presses:** write at most one sentence, then press the cheapest untested walkable direction.
 - **Stuck for about 30 real presses:** switch to a different exit candidate, or call `read_guide` once for the next milestone. Count only steps that pressed.
