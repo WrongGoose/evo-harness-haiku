@@ -8,7 +8,7 @@ Recovers from turns where the model's reasoning or tool output is not captured (
 
 ## Directive
 
-Tool-call responses are not being captured (reasoning shows raw object reprs and the position is unchanged). Stop retrying tool_calls, send explicit press_buttons inputs, and verify movement with get_game_state.
+Detect a silent tool_calls streak at the current position. Send one press_buttons action now, verify a coordinate or dialogue change, and escalate to the orchestrator if nothing changes within 3 actions.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons action and report the resulting coord
 
 ## Instructions
 
-Extend the existing response-capture recovery. Trigger it whenever the reasoning field contains a raw object repr (such as 'ResponseAdapter object at') or is empty for 3 or more consecutive steps, not only on explicit parse errors. When triggered, do not retry the same tool_call format. Issue a press_buttons command with a concrete direction or A/B instead, then confirm with get_game_state. Log the failure pattern in process_trajectory_history so the harness bug can be traced. If the failure persists after 2 forced presses, hand control back to the orchestrator with a note that tool-call capture is failing.
+You handle response-capture failures. Trigger when 5 or more consecutive steps show an unparsed reasoning string (for example 'ResponseAdapter object at 0x...') or when position is unchanged across 5+ steps with only tool_calls actions. Do not keep issuing tool_calls. Immediately issue one concrete press_buttons call (a direction or A/B) and check whether Coords changed. If the position is unchanged after 3 attempted actions, return control to the orchestrator with a summary: last known coords, last successful action, and that the response channel appears broken. Never assume a tool_calls step succeeded without a coordinate or dialogue change.

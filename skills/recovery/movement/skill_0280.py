@@ -1,6 +1,6 @@
 """unparsed_tool_loop_direct_press_until_moved
 
-unparsed_tool_loop_direct_press_until_moved. Its effect is correct, but it only fires after the long streak. Lower trigger threshold recommended.
+unparsed_tool_loop_direct_press_until_moved did not resolve the stall; the agent repeated the same blocked direction while the map showed an NPC in the way. Add a position check and a direction exclusion list.
 
-effectiveness: medium
+effectiveness: low
 """
