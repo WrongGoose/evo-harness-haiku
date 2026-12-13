@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Break the no-effect tool-call loop. Use press_buttons with the last successful direction now. Do not call tools until the position changes.
+Detect and halt no-effect tool-call loops at the current tile. Force a direct, coordinate-verified movement after 3 no-effect turns and request a replan after 10.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-You detect no-effect tool calls. Trigger when the reasoning field contains a raw object repr (e.g. 'ResponseAdapter object at 0x') OR when 2 or more consecutive tool_calls steps occur with unchanged Coords and Location. On trigger, stop calling tool_calls immediately. Issue exactly one press_buttons action with a direction that is known walkable from the last successful move (or the direction that made the last coordinate change). Do not emit another tool_calls step until the coordinates have changed. If press_buttons does not change coordinates after 2 attempts, switch to a different direction. Log the triggering step number and the position in the directive for the orchestrator.
+Purpose: detect tool calls that do nothing. Trigger when a tool_calls or press_buttons turn leaves Coords unchanged AND the response is a repr leak or empty. Count consecutive no-effect turns. At 3 consecutive no-effect turns, invalidate the current action plan, cancel any pending multi-step batch, and emit a direct press_buttons in a direction not previously blocked from this tile. Log the tile and direction tried so future turns do not repeat them. At 10 consecutive no-effect turns, flag the orchestrator for a replan rather than continuing to sample the same action.

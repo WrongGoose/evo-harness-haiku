@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-Escape a hard position stall (2-tile radius for 20+ steps) by reading map data, selecting an unexplored exit, and committing to a capped waypoint route.
+Escape the current stall at this tile. Test untested cardinal directions via press_buttons, verify by coordinate change, and back out to a different route if all directions are blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-Hard-stall escape. Trigger when the agent has been within a 2-tile radius for 20 or more steps, regardless of tool type. Escape by: (1) read map data once to identify exits and unexplored edges; (2) choose the nearest unexplored exit or warp that is not previously failed; (3) commit to a waypoint route with a step cap of 15 and verify progress every 3 steps. Do not treat Route 22 as a dead end until the full map edge and all warps have been checked. Return to the orchestrator if no exit is reachable.
+Purpose: escape a stall where the agent has remained on the same tile for 20+ turns. Procedure: (1) Confirm the stall from Coords history, not from reasoning. (2) Build the list of the four cardinal directions and mark those already tested as blocked from this tile. (3) Test untested directions one at a time with press_buttons, verifying each by coordinate change. (4) If all four are blocked, move back to the previous tile (opposite of the last successful move) and try a different route or re-plan. (5) Do not interpret ASCII map cells by eye for passability; use coordinate deltas as ground truth. Return once the position has changed by at least 2 tiles from the stall tile.

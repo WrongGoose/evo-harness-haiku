@@ -1,3 +1,3 @@
 # Route22 (37,14) repr stall lasted ~47 turns
 
-Steps 8351-8397: agent stuck at (37,14) on Route22 with unparsed ResponseAdapter output for ~47 turns at 3/24 HP. DOWN did not move it south. press_buttons LEFT at step 8398 broke the loop and moved to (36,14). Do not re-read the map or deliberate. After 3 unparsed turns, send press_buttons immediately, and use the direction that last moved successfully.
+Route22 (37,14) repr stall: tool_calls turns returned unparsed repr output for roughly 50 consecutive steps (8551-8600+). Only press_buttons turns act. UP failed twice (steps 8562, 8565), so stop testing UP and RIGHT. Next action: press LEFT (verified walkable in mem_0115), then continue west on row 14. After 3 unparsed turns, send press_buttons immediately.

@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not break a 50-step tool_calls loop at Route22 (37,14). Replace with the bounded verified unstick sweep for no-output loops.
+no_idle_tool_call_guard failed to stop a ~50-step tool-call loop at Route22 (37,14). Prefer bounded_blocked_tile_escape_verified when no output is produced.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The last response was an unparsed object repr and the position has not changed. Send one press_buttons input in the intended direction, verify with get_game_state, and return control.
+The current tile has produced repeated repr-leak or no-effect responses. Break the loop by issuing single press_buttons moves in untested directions, verifying each by coordinate change, and returning once the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You handle the case where the orchestrator's reasoning or tool response is an unparsed object repr (e.g., text containing 'ResponseAdapter object at 0x'). Trigger IMMEDIATELY after the first such response, not after many. Do not re-issue the same tool_call. Switch to press_buttons with a single direction or A/B input, confirm the result with get_game_state, and only then resume planning. If coordinates have not changed after 2 inputs, stop and report back to the orchestrator with the last state and the blocked direction. Never spend more than 3 turns on a repr-leaked response.
+Purpose: break out when tool-call responses come back as unreadable repr strings (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or when the agent emits tool_calls that produce no state change. Procedure: (1) If the last 2 responses were repr leaks or tool_calls with unchanged coordinates, STOP issuing tool_calls. (2) Issue exactly one press_buttons call with a single direction chosen from the directions NOT yet tried from the current tile. (3) Read Location and Coords from the state block after the call, not from the reasoning text. (4) If coords changed, return control to the orchestrator. If unchanged, record that direction as blocked and try the next untested direction. Never index the ASCII map by eye to decide walkability; rely on the coordinate delta. Do not repeat a blocked direction from the same tile more than once.

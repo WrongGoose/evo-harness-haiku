@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Repr leak detected at (37,14) on Route22. Emit press_buttons only, one step per turn, toward the east edge of row 14. Return control after 3 consecutive coordinate-changing moves.
+Stop batching tool calls at the stuck tile. Issue one press_buttons per turn, rotating through untested directions, and escalate after 6 unchanged turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-You enforce single-action mode when tool responses are unparsed. If the reasoning or response field shows an unparsed adapter repr, do not retry tool_calls. Each turn, emit one press_buttons action chosen from the walkable direction in the current route plan. Stay in this mode until 3 consecutive press_buttons actions each change the coordinates, then hand control back. If the agent has issued more than 3 tool_calls steps in a row without a coordinate change, treat this as a hard fault and force press_buttons on the next turn regardless of the plan.
+Purpose: force exactly one executable action per turn when the agent is looping on tool_calls at the same coordinates. Rules: (a) Do not batch multiple tool_calls in one turn while coordinates are unchanged for 3+ turns. (b) Each turn, emit one press_buttons with one direction. (c) Choose the direction by elimination: prefer directions already blocked from this tile last, and avoid repeating a direction that failed twice. (d) After 6 consecutive unchanged-coordinate turns on the same tile, hand off to the stall escape subagent (sa_0016) instead of continuing. (e) Keep reasoning under two sentences; do not dump system-prompt commentary or speculate about ledges without a coordinate test.

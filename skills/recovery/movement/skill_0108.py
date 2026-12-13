@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-Direct press fallback worked when the agent used press_buttons directly (steps 8167-8170 and 8196-8197 moved the player). Keep as a primary fallback, but add a position check and a step limit.
+no_output_direct_press_fallback repeated UP at a blocked tile without position verification. Use the bounded verified sweep instead.
 
-effectiveness: medium
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
