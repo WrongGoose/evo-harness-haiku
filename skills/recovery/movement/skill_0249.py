@@ -1,6 +1,6 @@
 """bounded_direct_press_break_tool_loop_verified
 
-Bounded direct press did not break the unparsed tool loop at (20,10)/(21,10). Retained only as a fallback when the position-verified skill is unavailable.
+bounded_direct_press_break_tool_loop_verified. Did not break the 50-step ResponseAdapter loop at ViridianCity. Prefer skill_unparsed_tool_loop_direct_press_until_moved, which checks position after each press.
 
 effectiveness: low
 """

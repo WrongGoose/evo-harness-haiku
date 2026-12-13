@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Break unparsed tool loop with direct press. The one direct UP press succeeded in changing state, but the loop resumed in dialogue. Follow with dialogue clearing (B) before further movement.
+break_unparsed_tool_loop_direct_press. Issued no verified movement during the 50-step loop. Replace with the position-checked direct press skill.
 
-effectiveness: medium
+effectiveness: low
 """

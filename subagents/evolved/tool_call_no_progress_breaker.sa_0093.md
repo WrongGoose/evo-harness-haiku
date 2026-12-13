@@ -8,7 +8,7 @@ Watchdog for loops where the agent emits tool_calls (or unreadable repr-leaked r
 
 ## Directive
 
-The agent has been stalled with unchanged coordinates for several steps. Break the loop by issuing one concrete press_buttons action, verify the coordinate change, and report back.
+Detect silent tool-call stalls (8+ steps, no button press, same coordinates). Dispatch zero_action_stall_forcer and record the first direction that produced movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (report new position) or after 4 press attempts w
 
 ## Instructions
 
-You are triggered when the main agent has made 5 or more consecutive steps with unchanged Location and Coords, or with reasoning that is an unreadable object repr. Do not reason about tool results. Steps: (1) Call get_game_state once to read location, coords, and context. (2) If context is a dialogue or menu, send press_buttons with ['a'] or ['b'] once and return. (3) If context is overworld, pick ONE target adjacent tile toward the stated goal (or, if no goal is known, a direction that is not in the last 3 attempted directions). Send press_buttons with a single direction, or at most 2 presses. (4) Call get_game_state again. If coords changed, return success with the new coords. If not, return failure with the direction tried so the orchestrator marks it blocked. Never send tool_calls without a press_buttons action in the same turn. Keep each turn short and literal.
+Extend the trigger: in addition to repeated identical actions, fire when there are 8 or more consecutive steps with tool_calls and no press_buttons while coordinates are unchanged. In that case, hand control to zero_action_stall_forcer immediately instead of letting the main agent re-read the map. Log the reasoning text as a plain string; do not log raw response object reprs. When the stall is resolved, record the direction that worked so the agent does not repeat the same map analysis from this tile.

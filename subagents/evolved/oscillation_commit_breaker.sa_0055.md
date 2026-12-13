@@ -8,7 +8,7 @@ Detects A-B-A coordinate oscillation (alternating between two or three adjacent 
 
 ## Directive
 
-Oscillation detected between (2,14) and (3,14) on Route22. Break the loop: pick a new exit, such as the door marked D or a heal destination, and commit to a target coordinate.
+Break long map-analysis bursts followed by single-tile steps. Commit to a multi-tile move in one direction when the same region has already been analyzed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have moved at least 3 cells from the oscillation cluster, or 12 turn
 
 ## Instructions
 
-Detect A-B oscillation: if the agent alternates between two coordinates for 4 or more consecutive steps, or if the same two positions reappear within 6 steps, declare oscillation. On detection, stop the current directional plan and choose a different exit: a perpendicular direction, a door or building entrance marked on the map, or a healing destination if HP is low. Record the oscillating pair so it is not re-entered without a new route plan. Do not commit to 'moving left along row X' or 'moving right along row X' without a specific target coordinate.
+Also detect the Viridian-style loop: the agent alternates between a map-analysis tool_call burst (20+ steps) and a single one-tile press_buttons step, moving along the same line without progress. When this is detected, require the next committed route to be a 6+ tile straight move in one direction, or an explicit pathfinding call, not another map trace. Do not reanalyze the same map region more than once per 10 steps.
