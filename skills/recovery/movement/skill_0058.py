@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-Forced press fallback without reasoning did not execute during the stall. The agent kept issuing tool_calls, so this fallback was never reached.
+no_reasoning_forced_press_fallback did not fire during a 45-step stall at (18,10). Prefer the executable direct-press breaker, which verifies position after each press.
 
 effectiveness: low
 """

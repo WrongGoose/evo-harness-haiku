@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Repr leak detected for multiple consecutive steps. Issue direct, unparsed-safe button presses to break the stall, and verify movement.
+Recover from repr-leak output by issuing a concrete, plain press_buttons action now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Repr-leak forced input. Trigger when the reasoning field contains 'ResponseAdapter object at' or any other '<... object at 0x...>' string for 3 consecutive steps, not just one. When triggered, issue plain press_buttons with a single direction each turn, alternate between two directions that are not blocked, and check coordinates via get_game_state after each press. Do not attempt to reason about the object repr. Return after coordinates change or after 6 presses.
+Trigger on any reasoning containing 'ResponseAdapter object' or other object reprs, not only on forced-input contexts. When triggered, immediately send one press_buttons action with a complete one-sentence reasoning string. Do not attempt to reason about the repr itself. Return control after position changes or 3 turns.

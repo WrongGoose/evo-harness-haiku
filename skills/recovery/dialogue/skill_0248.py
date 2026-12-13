@@ -1,6 +1,6 @@
 """detect_unparsed_reasoning_loop
 
-Detects unparsed reasoning loops but did not break the ~80-step ViridianCity stall. Pair with skill_unparsed_toolcall_loop_break_direct_press, which sends direct button presses and verifies position.
+Detects unparsed reasoning loops, but in this trajectory it did not break a roughly 45-step stall. Pair it with skill_unparsed_loop_direct_press_position_verified, which executes the press directly.
 
 effectiveness: low
 """
