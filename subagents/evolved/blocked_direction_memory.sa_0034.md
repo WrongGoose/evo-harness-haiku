@@ -8,7 +8,7 @@ Tracks, per tile, which directions have already been verified as blocked (coords
 
 ## Directive
 
-Track all failed directions per tile. Before each press, consult the record. When repeated coordinates appear for 6 or more steps, report the full blocked-direction table and suggest an untried direction or alternate route.
+Maintain a per-tile record of blocked directions and prevent repeated attempts at hard-blocked moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coords changed to a new tile (return the new position and the updated blocked li
 
 ## Instructions
 
-Blocked direction memory: maintain a per-tile record of every direction tried and whether the move succeeded. Before pressing any direction, check the record. If the same direction has already failed from the current tile, skip it and pick an untried one. Write an entry every time a press results in no coordinate change. Expose the blocked list to the orchestrator whenever the agent has been on the same 1-3 tiles for 6 or more steps, so the orchestrator can route around it. Do not reset the record unless the agent has changed map or moved more than 5 tiles away.
+Record every blocked press as (tile, direction, turn). When the same (tile, direction) has been blocked twice, mark it hard-blocked and refuse to select it again until the tile changes or an NPC moves. Expose the hard-blocked set to the orchestrator so it can pick an alternative route. Pay particular attention to NPC-occupied tiles such as the girl at (17,9) in ViridianCity.

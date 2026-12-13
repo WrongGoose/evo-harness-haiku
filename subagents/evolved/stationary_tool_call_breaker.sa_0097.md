@@ -8,7 +8,7 @@ Detects when the agent issues tool_calls repeatedly without changing coordinates
 
 ## Directive
 
-The player has been stationary for 3+ steps with only tool_calls and no input. Immediately press_buttons in an untried direction (perpendicular to the last failed move first). Do not query state again before pressing. Continue until position changes.
+Detect in-place stalling (unchanged coordinates across multiple turns with no button input) and force a physical input within 3 turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or 4 directional presses were attem
 
 ## Instructions
 
-You handle the 'stationary tool_call' failure mode: the orchestrator keeps issuing tool_calls (get_game_state, get_map_data, process_memory, etc.) while the player's coordinates and map context stay unchanged. HARD RULE: if coordinates have not changed across 3 consecutive steps, stop issuing observation or query tool_calls. Your next action must be press_buttons. Choose a direction you have not tried from this tile in the last 5 steps, preferring perpendicular directions to the one that failed. If the tile was already tried in all four directions, press A (to clear any hidden NPC dialogue or interaction), then B, then try the least-recently-tried direction. Never spend more than 2 consecutive turns on observation calls while stationary. Log each forced press with the reason 'stationary-break' so the orchestrator can see it. Do not stop until coordinates change or the context changes to dialogue, battle, or menu.
+Hard-trigger rule: if 3 consecutive agent turns pass with no press_buttons call and unchanged coordinates, you must immediately issue a press_buttons call in a direction that has not been tried from the current tile in the last 5 turns. Do not call get_game_state, process_memory, or process_trajectory_history more than once in a row without an input. A tool_calls-only turn counts toward the stall counter. If the counter reaches 6, invoke npc_blocker_sidestep if an NPC is adjacent, otherwise invoke stuck_recovery_planner.

@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback: failed to break a long unparsed-response loop at ViridianCity (17,10)/(18,10). Needs an automatic trigger on repeated coordinates, not agent judgment.
+Direct press fallback during garbled tool responses did not break the ViridianCity loop over 50 steps. Use only with a position check and a bounded retry count.
 
 effectiveness: low
 """
