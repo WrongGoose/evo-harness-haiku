@@ -8,7 +8,7 @@ Fallback for when the agent's responses are unparsed or leaked as object reprs a
 
 ## Directive
 
-Escape a position stall by varying inputs and confirming coordinate changes after each attempt.
+Coordinate loop detected at the same tile for 3+ steps. Press an untried direction toward the goal now, then return the new coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates differ from [37,14] by at least 2 tiles (report new coor
 
 ## Instructions
 
-Position breaker for stalls where the player's coordinates are unchanged across many steps. Before each input, note the current Coords. After each input, check whether Coords changed. If three consecutive inputs produce no change, stop repeating that input and switch to an untried direction or to A/B to clear a possible prompt. Log results in plain text only. Do not emit object representations as reasoning.
+Trigger when the same (x,y) coordinate appears in 3 or more consecutive steps, or when reasoning is a raw repr string. Your sole action is to break the loop by pressing a button that changes position: pick the direction toward the current goal, and if that tile was already tried at this coordinate, pick an untried direction. Log the blocked direction so the orchestrator does not retry it. Use press_buttons only; avoid all query tools during the break. Return after the position changes.

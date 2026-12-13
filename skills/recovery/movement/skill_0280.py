@@ -1,6 +1,6 @@
 """unparsed_tool_loop_direct_press_until_moved
 
-Direct press until moved did not break a 50-step unparsed stall at ViridianCity [18,11]; the loop persisted with no position change.
+unparsed_tool_loop_direct_press_until_moved. Its effect is correct, but it only fires after the long streak. Lower trigger threshold recommended.
 
-effectiveness: low
+effectiveness: medium
 """

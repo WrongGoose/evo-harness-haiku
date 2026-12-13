@@ -8,7 +8,7 @@ Walks a straight, known-open corridor in one committed sequence of directional p
 
 ## Directive
 
-Walk the straight corridor toward the target using batched press_buttons calls of 4-6 presses, verifying Coords once per batch.
+Walk in a straight line toward the target column or row using batched presses of 4-6 per call. Verify coordinates after each batch and report any blockage.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the target coordinate is reached, or when the position fails to chan
 
 ## Instructions
 
-Straight corridor batch walker. When moving along a straight row or column with no visible obstacles, send batched presses of 4-6 in the travel direction in a single press_buttons call instead of one press per turn. After each batch, read Coords. If the batch moved fewer tiles than expected, stop and report the blocking tile. Do not interleave status-check calls that produce no movement; limit verification to one get_game_state call per batch.
+Use this subagent for straight-line movement along a row or column with a known target. Batch presses (for example, 4-6 same-direction presses per call) instead of one press per step. After each batch, compare coordinates to the expected position. If the expected coordinate was not reached, stop and hand control back with the blocking coordinate recorded. Do not spend steps calling state tools between batched presses. This matters most when walking east or west along a town row, where single presses consumed roughly 30 tool-call steps per tile in the last trajectory.

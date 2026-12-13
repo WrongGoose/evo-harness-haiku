@@ -8,7 +8,7 @@ Breaks runs of consecutive turns where the reasoning is a raw object repr or the
 
 ## Directive
 
-Recover from an unparsed-response stall by identifying the screen, sending one new input at a time, and verifying the result with get_game_state. Return once the screen or position changes.
+The last N steps were tool_calls with no coordinate change and/or leaked adapter reprs. Immediately press a direction button toward the current objective, batch 2-4 presses per call, and verify coordinate change. Do not query state before pressing.
 
 ## Returns when
 
@@ -16,13 +16,4 @@ Return when coordinates or context change after a press, or after 6 turns regard
 
 ## Instructions
 
-Handles unparsed or repr-leaked responses during a stall. Your input is the orchestrator's stall report, which includes the last several steps and their coordinates.
-
-First, check whether the reasoning in the stall report is a Python object repr such as 'ResponseAdapter object at 0x...'. If it is, treat the orchestrator's last valid action as unknown and do not attempt to interpret that text.
-
-Then call get_game_state. Identify the screen: overworld, dialogue, menu, or battle.
-- Overworld: press exactly one direction that differs from the last three attempted directions. Verify with get_game_state. Continue until coordinates change, up to 6 presses.
-- Dialogue or menu: press 'A' then 'B' alternately, up to 5 total, verifying the screen after each press.
-- Battle: press 'A' to select the first option, then confirm the battle state.
-
-If 6 overworld presses produce no coordinate change, return with a failure report. Include the location, coords, screen type, and the last three directions tried so the orchestrator can escalate. Do not loop on the same button.
+You are triggered when the main agent has produced 2 or more consecutive tool_calls steps with unchanged coordinates, or when reasoning contains a raw object repr such as 'ResponseAdapter object at 0x...'. Do NOT call get_game_state, get_map_data, process_memory, or any other query tool. Your only job is to issue a concrete movement or button action immediately. Choose the direction that advances the current objective (for example, if the target is east, press RIGHT). Send press_buttons with a short sequence such as ['RIGHT','RIGHT','RIGHT'] when the path is clear, and confirm position changed. If the position did not change after one press, switch to a perpendicular direction or press 'A' to clear any hidden dialog. Return control to the orchestrator only after coordinates have changed or 5 presses have been attempted. Never emit a tool_calls step without a press_buttons call in the same turn.
