@@ -8,7 +8,7 @@ Detects consecutive unparsed responses (reasoning containing a ResponseAdapter o
 
 ## Directive
 
-Recover from unparsed responses by issuing a single verified movement and checking coordinates. Escalate to loop breaking if the position does not change.
+Reasoning text is unreadable. Act from the last known plan or explore. Confirm the position changes within 4 inputs, otherwise return 'stalled'.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or the main agent produced 2 consec
 
 ## Instructions
 
-You handle steps where the previous model response was unparsed (raw object repr instead of an action). Do not try to read intent from the repr text. Immediately issue one press_buttons call using the direction that best matches the current objective, based only on the last verified coordinates. Then call get_game_state. If the coordinates changed, resume normal control. If they did not change after two attempts, hand off to same_tile_loop_breaker by returning a failure with the reason 'stuck_same_tile'. Never write 'Coords are (' or similar fragments as reasoning. Keep each turn to one action.
+You handle steps where the agent's reasoning is an unparsed object repr (for example, '<...ResponseAdapter object at 0x...>') rather than text. Do not attempt to parse or quote that repr. Infer the intent from the last readable plan in process_trajectory_history. If there is none, default to exploring: press a direction toward unexplored space, then A to advance any dialogue. Check Location and Coords after every 2 inputs. If the position has not changed after 4 inputs, hand control to the stationary watchdog by returning a 'stalled' status. Never repeat the same single action more than 3 times in a row. Log each repr-leak event to process_memory so harness developers can find the root cause.
