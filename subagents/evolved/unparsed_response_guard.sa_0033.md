@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Repr-leak turns are accumulating at the same tile. Hand off to the forced-press subagent now and log the coordinates.
+Unparsed response detected. Send one new-direction press that has not been tried at these coordinates recently. If HP is critical, switch to heal retreat.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Detect the repr leak early. Any reasoning containing 'object at 0x' or 'ResponseAdapter' counts as an unparsed turn. After 2 such turns in a row, hand control to unparsed_stall_hard_forcer or unparsed_turn_forced_press. Do not wait for a longer streak. Log the coordinates at each unparsed turn so the orchestrator can see whether the position is stuck.
+When the main agent's reasoning is an unparsed object repr, do not retry the same reasoning path. Emit a single concrete button press that moves to a new tile (prefer a direction not tried at the current coordinates in the last 10 steps). If HP is under 25%, prioritize a heal retreat over exploration: route toward the nearest Pokemon Center or heal source and avoid tall grass. Keep intents to one plain sentence.

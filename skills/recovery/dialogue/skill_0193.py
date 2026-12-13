@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-no_op_tool_loop_guard: the guard did not stop roughly 40 consecutive no-output tool_calls on Route22. It needs a hard step cap that forces a different strategy, such as a bounded verified press or a heal retreat.
+no_op_tool_loop_guard. Did not trigger during a ~40-step no-output stall at Route22 [35,8]. Prefer skill_stall_position_check_sweep_bounded, which runs inline and checks position after each press.
 
-effectiveness: low
+effectiveness: medium
 """

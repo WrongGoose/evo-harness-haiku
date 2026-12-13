@@ -8,7 +8,7 @@ Fires when the last 3 or more consecutive steps have reasoning that is a raw obj
 
 ## Directive
 
-Monitor for response-adapter leaks and coordinate freezes. When either fires, stop the repeated input pattern, delegate to coord_freeze_breaker, and escalate to replanning if the stall repeats.
+Watch for unparsed or repr-leak responses and repeated coordinates. On trigger, hand off to adapter_repr_fallback_driver immediately and record the step range.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Coordinates changed after a press, or the context is no longer a stuck menu, and
 
 ## Instructions
 
-Watch for two independent signals and act on either one.
-
-Signal A (adapter leak): the reasoning or response text contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>' or any '<... object at 0x...>' pattern. Treat this as a broken response. Do not try to parse it. Log that the adapter leaked, then discard that reasoning.
-
-Signal B (coordinate freeze, independent of text): the coords and location have been identical for 8 or more consecutive steps, even when every step is a tool_calls action. Treat this as a stall regardless of whether the reasoning is readable.
-
-When either signal fires, call the coord_freeze_breaker subagent rather than continuing the same input pattern. Pass it the last known coords, location, and the signal that fired. Do not resume the previous plan until coords change. If the same signal fires more than 3 times in one session, call complete_direct_objective or replan_objectives to request a different route or goal instead of repeating local fixes.
+Trigger threshold lowered to 3 consecutive steps whose reasoning contains a ResponseAdapter object repr or lacks any readable intent, and also when the same coordinates repeat for 10 or more steps. On trigger, hand control to adapter_repr_fallback_driver instead of only logging. Log the exact trigger step range so the repr-leak root cause can be tracked. Do not reset the trigger counter until a step produces a parseable intent.

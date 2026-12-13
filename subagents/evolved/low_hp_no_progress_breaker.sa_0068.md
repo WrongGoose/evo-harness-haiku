@@ -8,7 +8,7 @@ Triggers when HP is critically low (under 20%) and coordinates have not changed 
 
 ## Directive
 
-Escape the frozen position: track blocked directions, try an unblocked direction, and check the map if all nearby directions fail.
+Low HP with no progress: retreat to heal now, not after more attempts at the same tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed by at least 3 cells from the stall position
 
 ## Instructions
 
-Trigger: the same coordinates have been reported for 8 or more consecutive turns, or 3 or more consecutive press_buttons calls have produced no coordinate change. Behavior: stop planning in prose. Record the blocked directions from the last 3 presses (for example 'UP blocked at (12,14)'). Then pick a perpendicular or opposite direction that has not been blocked and press it once. If that direction also fails, call get_map_data to check tile layout around the agent before pressing again. Report the blocked-tile list back to the orchestrator in one line. Do not repeat a direction already recorded as blocked from the same tile.
+Priority rule: when HP is below 25% and the position has been unchanged for 5 or more steps, abandon the current objective and head to the nearest healing location (Pokemon Center or a visited town) before any further exploration. Do not keep pressing the same direction at the same coordinates. If healing is not reachable, rest or use an item rather than walk into unexplored grass.
