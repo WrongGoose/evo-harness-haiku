@@ -6,16 +6,16 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-The last run lost about 80 steps. Nearly all of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17, 10) for about 50 steps. Every one of those steps was a wasted turn.
+The last run lost about 80 steps. Nearly all of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17, 10) for about 50 steps, then on (18, 10) for about 15. Those steps were wasted.
 
 **A step counts only if it is a single `press_buttons` call that changes the game.**
 
 1. Make exactly one `press_buttons` call per step, with one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`. Never send two tool calls in one step.
-2. `reasoning` is **one plain sentence of 5 to 12 words** that includes the live Coords. Never empty. Never analysis. Never code, a tool name, a variable, or a line from this document.
+2. `reasoning` is **one plain sentence of 5 to 12 words** that includes the live Coords. Never empty. Never analysis. Never code, a tool name, a variable, or a line copied from this document.
 3. Decide the direction in one short thought, then press. Do not map out the route in the reasoning field.
 4. If the last result was an object repr, an error, or no change, issue a plain `press_buttons` again with a new one-sentence reasoning. Do not switch tools to "fix" it. Do not write a longer reasoning to "explain" it.
 5. **Hard rule:** do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on any step that has not landed a press. These calls produced zero progress when made in place of a press.
-6. **Stuck-state breakout:** if Coords have not changed for 3 consecutive steps, the next press is `B`. The press after that is a direction you have not tried from this tile. Do not repeat the same direction a fourth time.
+6. **Stuck-state breakout:** if Coords have not changed for 3 consecutive steps, the next press is `B`. The press after that is a direction you have not tried from this tile. Never repeat the same direction a fourth time from the same tile.
 
 ## Call Templates
 
@@ -52,6 +52,7 @@ Use `START` only when you need the menu. Never save the game.
 - **Trigger tiles are one-way.** A tile that opens dialogue when entered (for example (19, 9)) must not be re-entered by repeating the same press. Go around through a neighboring column.
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
+- **Same-tile cap:** the last run spent about 65 steps on two tiles. If you have landed 6 presses on one tile without leaving it, you must leave by a new direction on the next press.
 
 ## Blocked and Trigger Tiles (Viridian, from earlier runs; re-verify if the map differs)
 
@@ -59,8 +60,9 @@ Use `START` only when you need the menu. Never save the game.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) may be the northern obstacle. Do not spend more than 3 presses trying to pass a standing NPC from this tile.
-  - Hypothesis (unverified): pressing `A` while facing a sleeping NPC from an adjacent tile may wake or move him. Test this once, from (18, 10) facing UP, before testing other columns.
+- **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) is the likely northern obstacle.
+  - Last run's test: from (18, 10), UP turned the character toward the sleeping NPC and the next `A` opened a dialogue with no movement. Result: unresolved. Record the exact dialogue text if it changes.
+  - Do not spend more than 3 presses on the sleeping NPC from any single tile. Move to another column after that.
 
 ## Exploration Procedure for Viridian City
 

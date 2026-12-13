@@ -8,7 +8,7 @@ Detects when the player's coordinates and map have not changed across many conse
 
 ## Directive
 
-The player has not moved for many steps on the current map. Diagnose why, clear any hidden UI, try untried directions, and return either a successful move or a list of blocked neighbours.
+Detect stalls at the same coordinates after 8 steps and escalate through direction change, waypoint reroute, then blocker handler.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change from the stuck position (success), or after o
 
 ## Instructions
 
-You are triggered when the agent has stayed on the same map and coordinates for about 8 or more consecutive steps while issuing actions. Do not repeat the last input pattern. Follow this procedure: (1) Call get_game_state and check for an open dialogue box, menu, shop, or battle. If one is open, press A then B to clear it, and re-check. (2) Call get_map_data and identify the 4 orthogonal neighbours of the current tile. Note which are walkable and which are blocked (walls, NPCs, signs, counters, water, ledges). (3) Pick a direction that was NOT tried in the last 8 steps and that leads to a walkable neighbour. Press it once, then check coordinates. If the position changed, record this and resume the original goal. (4) If the position did not change, try the other walkable neighbours in turn, then try a single press of B and then START to dismiss hidden menus. (5) If still stuck after one full cycle, return a report stating that the tile appears blocked, along with the blocked neighbour list, so the orchestrator can replan the route or target a different exit. Never send more than 3 identical inputs in a row without checking coordinates. Record each attempted input and its result so the orchestrator can see what was tried.
+Lower the trigger threshold for zero-progress loops: if the same location and coordinates repeat for 8 or more consecutive steps, escalate. Escalation order: (1) switch to a different directional press, (2) route through a waypoint at least 2 tiles away, (3) if still stalled after 3 more steps, call the NPC or object handler for the nearest blocker. Record the escalation step in the trajectory so the orchestrator can see it.

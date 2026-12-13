@@ -8,7 +8,7 @@ Looping watchdog that fires when the overworld coordinates have not changed for 
 
 ## Directive
 
-The player has been stuck at the same coordinates for 8+ steps. Break the loop by changing the action pattern, probing adjacent tiles, and replanning if needed.
+Count steps with unchanged coordinates as stalls, including tool_call-only steps. Force a physical input when the stall budget is exceeded.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the stall position, or replan_objectives has been 
 
 ## Instructions
 
-You are triggered when the player's coordinates have not changed for at least 8 consecutive steps. Do not repeat the last action pattern. Steps: (1) Read get_game_state and get_map_data to confirm the current coordinates, facing direction, any open dialogue or menu, and the tiles adjacent to the player. (2) If a dialogue or menu is open, press B to close it, then A once to advance. (3) If an NPC, sign, or object is adjacent in the facing direction, press A once to interact, then advance any text. (4) Otherwise try a single step in each of the three directions that differ from the stuck direction, checking the coordinates after each step. Stop as soon as the coordinates change. (5) If still stuck after these probes, record the blocked coordinates and the failed directions in process_memory so they are not retried, then call replan_objectives with a goal that avoids that tile or route. Keep each probe to one button press. Never send more than 3 identical button presses in a row. Return as soon as the coordinates change by at least one tile.
+Ensure the watchdog counts tool_calls-only steps as stall steps. A step with no coordinate change counts toward the stall budget even when the action is a tool_call instead of press_buttons. After the budget is exceeded, force a press_buttons toward an untried direction and log the result.

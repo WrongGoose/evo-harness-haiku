@@ -8,7 +8,7 @@ Detects when many consecutive steps (about 5+) produce tool_calls with no coordi
 
 ## Directive
 
-The main agent is stuck with no movement for many steps at the current coordinates. Break the loop by using deterministic single-direction presses, confirm the coordinates change, then return control to the orchestrator.
+Break any loop where tool calls produce no movement, no state change, and no button input. Force a button press within 3 non-moving tool calls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 2 tiles from the stuck position, or 20 turn
 
 ## Instructions
 
-You are triggered when the main agent has issued repeated tool_calls with no change in Coords or Location (for example, 5+ identical coordinates in a row). The agent's reasoning may be unreadable, so do not rely on it. Procedure: (1) Call get_game_state once to confirm the current location, coordinates, and whether a dialogue or menu is open. (2) If a text box or menu is open, press 'B' once, then 'A' once, and re-check. (3) If the overworld is active, try the four cardinal directions in order using press_buttons with a single direction each: Down, Left, Right, Up. After each press, check coordinates. As soon as coordinates change, record the direction that worked. (4) If all four directions fail, press 'B' and then try a two-step pattern such as Left then Down, then Right then Up, checking coordinates after each step. (5) Once coordinates change, do 3 to 5 steps in the productive direction to get clear of the blocking cell, then return control. Never repeat an input that already failed at the same coordinates in this loop. Keep the number of tool calls low and report the final coordinates.
+Tighten the no-op detection. If 3 consecutive tool_calls occur with no coordinate change and no button press, stop calling tools and immediately issue a press_buttons action in a direction that has not been tried recently. Do not issue a fourth tool_call without a physical input. Log the chosen direction and the coordinate result in the reasoning field, not as an object reference.

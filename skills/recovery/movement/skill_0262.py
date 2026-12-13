@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Direct-press loop breaker was tried during the dialogue portion but the agent remained at (18,10). Prefer the bounded verified escape variant.
+Direct press breaks unparsed tool loops, which is confirmed by the step 20686 RIGHT press. Prefer the position-verified version for reliable escape.
 
-effectiveness: low
+effectiveness: medium
 """
