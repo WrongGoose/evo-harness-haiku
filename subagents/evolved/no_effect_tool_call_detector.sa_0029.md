@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Monitor the last 10 steps for repr-leaked or no-effect tool_calls. On the first trigger (repr string, or two unchanged-coord tool_calls in a row), switch to press_buttons-based movement and return control to the orchestrator with the trigger reason.
+Watch for tool_call no-effect loops. Trigger on 2 unchanged-coordinate tool_calls, not on a long streak. Switch to press_buttons immediately and rotate direction if the press also fails.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detect no-effect tool calls. Trigger on ANY of these signals: (a) a tool_calls step whose reasoning contains 'ResponseAdapter object at' or any other '<... object at 0x...>' repr string; (b) two consecutive tool_calls steps with unchanged coords and no new state info; (c) three or more tool_calls steps in the last 6 steps with the same location and coords. When triggered, immediately stop calling tool_calls and hand control to tool_call_fallback_to_press. Do not wait for a longer streak. Log the trigger reason and the coords at the time of the trigger.
+Monitor every tool_call. If the Coords and Location are identical after 2 consecutive tool_calls (or any tool_call sequence longer than 2 steps with no coordinate change), declare the tool_call path a no-effect loop immediately. Do not issue further tool_calls at that position. Hand control to the press_buttons fallback with a single directional press toward the intended target. If the position is still unchanged after 2 press_buttons attempts in the same direction, mark that direction blocked and try a perpendicular direction. Log the step count and coordinates of each detected loop so the orchestrator can review it. Never allow more than 3 consecutive steps at the same coordinates without a state-changing action.

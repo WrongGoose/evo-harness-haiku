@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not break the 50-step Route22 stall at (33,12)/(35,12). Prefer bounded_direct_press_position_escape, which verifies position after every press and exits early.
+no_output_direct_press_fallback: direct press is the approach that actually moved the agent at steps 11956 and 11959. Keep, but prefer bounded_direct_press_break_tool_loop_verified, which verifies position and stops on success.
 
-effectiveness: low
+effectiveness: medium
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-You are in press_buttons-only mode because tool_calls returned no usable results. Move toward the current objective using single-direction press_buttons calls. Mark blocked edges after two failed presses and avoid repeating tool_calls until movement has resumed for at least 3 tiles.
+Fallback to press_buttons as soon as two tool_calls produce no change in position. One press per check. Return control once the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Fallback from tool_calls to raw press_buttons. Use press_buttons exclusively while in this mode. Each press_buttons call should send the direction the agent intends to move, with one direction per call for precise movement. If coords change after a press, keep moving in that direction until the planned target or a blocker. If coords do not change after 2 presses in the same direction, mark that tile edge as blocked and choose a perpendicular direction. Do not return to tool_calls until the agent has moved at least 3 tiles successfully or reached the objective. In the Route22 case, a row-14 westward walk with press_buttons succeeded from x=37 to x=24, so prefer straight-line runs along open rows over repeated single-tile probing. Exit condition: the objective is reached or 25 steps pass with no further repr leaks.
+Activate when tool_calls produce no coordinate or state change for 2 or more consecutive steps. Respond by issuing press_buttons with a single direction that moves the character toward the current objective (or, if no objective is set, a direction not recently blocked). Keep each press to one button, check coordinates after each press, and return control to the orchestrator as soon as coordinates change. Do not repeat tool_calls at a stuck position. Record the blocked direction so it is not retried until the position changes.
