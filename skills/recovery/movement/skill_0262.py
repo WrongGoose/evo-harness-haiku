@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Did not break the ViridianCity (19,10) stall. The agent kept repeating the blocked UP press with no direction change.
+Direct press break did not resolve the ViridianCity (20-21,10) stall in this trajectory. Use the bounded position-verified version instead, which stops on movement and caps retries.
 
 effectiveness: low
 """

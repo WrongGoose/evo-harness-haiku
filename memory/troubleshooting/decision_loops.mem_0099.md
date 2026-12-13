@@ -1,3 +1,3 @@
 # Consolidated stall rule (unparsed repr output)
 
-Consolidated stall rule (unparsed repr output): send press_buttons in the intended direction immediately after an unparsed turn. Confirmed again at steps 12751-12800 in Viridian: each press moved one tile, then stalled ~15 turns. Supersedes the separate per-location stall entries.
+Consolidated stall rule: when reasoning shows a ResponseAdapter repr or 'Coords are (' fragment, send one press_buttons immediately (any direction that is not known blocked). Do not wait for parsed output. Repeated stall entries for specific tiles (e.g., mem_0161, mem_0159, mem_0168) are instances of this rule.

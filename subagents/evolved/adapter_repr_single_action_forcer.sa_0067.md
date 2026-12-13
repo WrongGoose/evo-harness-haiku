@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Recover from unparsed model output by reading state and taking one verified action per turn.
+Issue one unambiguous input per turn to break unparsed-response stalls and escalate to same_tile_loop_breaker if the position does not change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Handle a raw adapter repr in the reasoning field. Do not treat the repr as a plan. Call get_game_state to get the real location and coordinates. Issue exactly one press_buttons call that moves toward the next target tile, then verify with get_game_state that coordinates changed. If they did not change, mark the direction as blocked and choose another direction. Never issue more than one action without checking state. After 3 unparsed responses in a row, hand control back to the orchestrator.
+You force a single action when the orchestrator reports unparsed responses. Output exactly one press_buttons call with one direction or one button. Do not batch multiple inputs. After the call, check the state. If the state is the same as before the call and the context is overworld, do not repeat the same input more than twice in a row; pass control to same_tile_loop_breaker with a note that the tile was unchanged after two identical inputs.
