@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-Direct press fallback did not resolve a no-output loop at Route22 (37,14)/(37,15). Requires a hard step cap and a position check after each press.
+no_output_direct_press_fallback failed to break a 50-step stall at Route22 [37,14]. Prefer bounded_position_verified_stall_breaker, which exits on verified movement.
 
 effectiveness: low
 """

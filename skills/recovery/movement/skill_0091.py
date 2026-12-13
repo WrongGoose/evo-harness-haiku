@@ -1,6 +1,6 @@
 """stall_sweep_until_position_changes_auto
 
-Deterministically cycles through LEFT, RIGHT, DOWN, UP (bounded by max_tries), checking player_position after each press and stopping on the first real move. Intended to run automatically when position is unchanged for several steps, independent of the reasoning output. Returns whether movement occurred and the tried directions.
+stall_sweep_until_position_changes_auto did not resolve the Route22 [37,14] stall. Needs an escalation step (menu or B press) if the sweep fails.
 
-effectiveness: high
+effectiveness: low
 """

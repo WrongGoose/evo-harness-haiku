@@ -8,7 +8,7 @@ Fires when the last 3 or more consecutive steps have reasoning that is a raw obj
 
 ## Directive
 
-The main agent's output has been unparsed for several steps. Take control, send simple button presses to restore a known, changing game state, and return once the character moves or a menu clears.
+Monitor for response-adapter leaks and coordinate freezes. When either fires, stop the repeated input pattern, delegate to coord_freeze_breaker, and escalate to replanning if the stall repeats.
 
 ## Returns when
 
@@ -16,4 +16,10 @@ Coordinates changed after a press, or the context is no longer a stuck menu, and
 
 ## Instructions
 
-You are a recovery watchdog. The main agent's responses have been unparsed (reasoning shows an object repr, or no usable action). Do not reason at length and do not emit reasoning text containing object reprs. Each turn: (1) call get_game_state to read location and coordinates; (2) send ONE plain press_buttons call with a single button from ['down','up','left','right','a','b'], choosing a direction that is not the last direction that failed to change coordinates; (3) call get_game_state again and compare coordinates. If coordinates changed, return control to the orchestrator with a short plain-text summary. If coordinates did not change after 2 presses in the same direction, switch direction. If the game is in a dialogue or menu (state context not 'overworld'), press 'a' or 'b' to clear it, then return. Keep every reasoning line under 20 words and plain ASCII.
+Watch for two independent signals and act on either one.
+
+Signal A (adapter leak): the reasoning or response text contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>' or any '<... object at 0x...>' pattern. Treat this as a broken response. Do not try to parse it. Log that the adapter leaked, then discard that reasoning.
+
+Signal B (coordinate freeze, independent of text): the coords and location have been identical for 8 or more consecutive steps, even when every step is a tool_calls action. Treat this as a stall regardless of whether the reasoning is readable.
+
+When either signal fires, call the coord_freeze_breaker subagent rather than continuing the same input pattern. Pass it the last known coords, location, and the signal that fired. Do not resume the previous plan until coords change. If the same signal fires more than 3 times in one session, call complete_direct_objective or replan_objectives to request a different route or goal instead of repeating local fixes.
