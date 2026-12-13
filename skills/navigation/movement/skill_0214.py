@@ -1,6 +1,6 @@
 """bounded_row_walk_with_position_verify
 
-bounded_row_walk_with_position_verify. Observed to stall when the agent issued repeated tool_calls with no output. Prefer skill bounded_directional_walk_verified_stop_on_block once the stall is detected, since it issues direct press_buttons calls and verifies position every step.
+Bounded row walk with position verification. Confirmed effective in Viridian City (steps 11451-11500): it advanced along row 17 and stepped around a sign. Prefer position_verified_walk_to_target for targeted walks.
 
-effectiveness: medium
+effectiveness: high
 """

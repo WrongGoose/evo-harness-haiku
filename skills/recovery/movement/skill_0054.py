@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard. Did not prevent a roughly 20-step no-output tool_calls loop at ViridianCity [1,17] and [2,17]. Trigger earlier, after about 3 consecutive no-position-change tool_calls, and switch to direct press_buttons.
+No-idle tool call guard did not fire during 12+ consecutive no-output tool_calls steps at Viridian (12,17) and (16,17). Trigger earlier (after 3 no-movement steps) or use no_movement_tool_stall_guard.
 
-effectiveness: medium
+effectiveness: low
 """
