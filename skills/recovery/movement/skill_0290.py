@@ -1,6 +1,6 @@
 """same_coord_stall_bounded_escape_verified
 
-When the player's coordinates stay unchanged across many steps (especially with unparsed reasoning), close any dialogue with B, then cycle through directions with position verification after each press. Stops as soon as the position changes, with a hard cap on presses so it cannot loop indefinitely.
+same_coord_stall_bounded_escape_verified failed to break an ~85-step stall at ViridianCity (18,10). It should be followed by an alternate-route or wait escalation (see stuck_same_tile_escalate_to_alternate_route).
 
-effectiveness: high
+effectiveness: low
 """

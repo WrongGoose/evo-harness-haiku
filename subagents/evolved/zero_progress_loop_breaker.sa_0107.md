@@ -8,7 +8,7 @@ Detects when the main agent keeps issuing tool_calls or unparsed reasoning witho
 
 ## Directive
 
-Break the zero-progress loop at the current position: clear any dialog, then make a single untried, unblocked move toward the target exit and verify that coordinates changed.
+Coordinates unchanged for 5+ turns. Log the stuck state, block repeats of failed actions at this position, and escalate if still stuck after 3 turns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to orchestrator once the player's coordinates have changed by at least 2 
 
 ## Instructions
 
-You are invoked when the orchestrator has made several consecutive steps with the same coordinates and map. Do NOT plan long routes and do NOT emit tool_calls with no button input. Procedure: (1) Call get_game_state once to confirm location, coordinates, and any dialog or menu. (2) If a dialog or text box is open, press A then B to clear it. (3) Otherwise choose a movement direction that has not been attempted from the current cell in the last 10 steps, preferring directions toward the target exit. Press that single direction with press_buttons. (4) After each press, check whether coordinates changed. If they did not, mark that direction blocked from this cell and try the next untried direction. (5) If a 'private property' or NPC message appears, treat the tile in that direction as blocked and route around it by moving at least two tiles perpendicular before resuming. (6) Never output raw object reprs or empty reasoning. Every turn must contain a short plain-text reason and one press_buttons action. Return once coordinates have changed by at least 2 tiles from the stall position.
+Trigger earlier and more reliably. Activate when coordinates have been unchanged for 5 or more consecutive turns, counting dialogue turns and press_buttons turns. Do not wait for the oscillation pattern. The subagent must (a) log the stuck position and the last 5 actions, (b) forbid repeating any action already tried at this position more than once, and (c) hand off to hard_zero_move_escalator if no movement occurs within 3 turns. Do not return control while coordinates are unchanged and context is 'dialogue' without first pressing B to clear it.
