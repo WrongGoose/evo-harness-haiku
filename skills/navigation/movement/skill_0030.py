@@ -1,6 +1,6 @@
 """navigate_bfs
 
-navigate_bfs. Heavy for simple straight-line walks on open rows. Use directed_walk_to_target_verified when no obstacles are expected.
+navigate_bfs is useful for routing, but it must exclude tiles that previously produced no movement (for example, the private-property NPC at (19,9)).
 
 effectiveness: medium
 """

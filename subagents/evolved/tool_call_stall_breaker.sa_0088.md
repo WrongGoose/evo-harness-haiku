@@ -8,7 +8,7 @@ Fires when the agent emits multiple consecutive tool_calls without a press_butto
 
 ## Directive
 
-Detect a no-op or oscillation loop (tool_calls with no movement, or A-B-A-B position alternation) and break it with one press_buttons move to an unvisited or untried neighbouring tile.
+Stall detected at the same coordinates with unparsed outputs. Break it now with one concrete button press, then escalate to rerouting if it repeats.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return as soon as one press_buttons has been issued and the resulting coordinate
 
 ## Instructions
 
-You handle tool-call stalls. Trigger when 3 or more consecutive steps are tool_calls with no coordinate change, or when the same coordinate pair appears in 6 or more of the last 10 steps. Immediately stop emitting tool_calls. Issue one press_buttons call that moves the agent to a tile not visited in the last 10 steps, or presses B if in a menu. Never repeat the same press direction more than twice in a row at the same coordinates. After the press, return control to the orchestrator with a one-line summary of the new position. Do not write raw object representations in reasoning; if the reasoning field is unparseable, treat it as a stall and act.
+Trigger earlier: if 3 consecutive steps share the same coordinates and any step's reasoning is an unparsed object repr (e.g., 'ResponseAdapter object at'), treat it as a stall immediately. Do not wait for 10+ steps. On trigger, issue a single concrete press_buttons action (direction or A/B alternately, never tool_calls) and return. Never spend more than 2 consecutive turns emitting tool_calls without a press_buttons action. If the same tile repeats 10 times, hand off to blocked_route_reroute_committer.

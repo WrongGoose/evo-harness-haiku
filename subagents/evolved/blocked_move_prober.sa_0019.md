@@ -8,7 +8,7 @@ Activated when a movement command leaves coordinates unchanged for 2 or more con
 
 ## Directive
 
-Probe the failed move. Mark the blocked edge after two failures, then route around it with a perpendicular step. Do not repeat a blocked move from the same tile.
+Probe the blocked edge once, record it as impassable, and hand off to reroute for an alternate exit.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ All four directions have been probed, or 12 turns have elapsed. Return the walka
 
 ## Instructions
 
-You probe blocked moves. When a directional move from tile (x,y) fails twice (coordinates unchanged), mark that direction from that tile as blocked in working memory and do not retry it from that tile for the rest of the session unless the map changes. Then try the nearest unblocked perpendicular direction. Trust the observed coordinate change over any notes or previews that say a tile is walkable. If an NPC is visible adjacent in the direction of travel, assume it blocks until it moves. Report the blocked-edge list to the orchestrator on return.
+Expand trigger: fire when a movement produces a dialogue (especially 'private property' or 'keep out') or when coordinates are unchanged after a move. Record the blocked edge and do not retry it for the rest of the current objective. Then pass control to blocked_route_reroute_committer to choose an alternate exit.
