@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-no_op_tool_loop_guard: did not break a ~50-step loop at ViridianCity (19,10) with garbled reasoning. Prefer position-verified bounded escape (see viridian_north_exit_bounded_escape_verified).
+No-op tool loop guard did not prevent repeated tool_calls with no state change at ViridianCity (19,10).
 
 effectiveness: low
 """
