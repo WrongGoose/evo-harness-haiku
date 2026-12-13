@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Restore parsed, observable actions after repr-leaked responses and prevent silent loops.
+Break the repr-leak cycle. Re-ground the agent on the current coordinates and send a concrete press_buttons action immediately, without waiting for a parsed tool response.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Handle unparsed tool responses (ResponseAdapter object reprs appearing in reasoning). Do not treat them as failed turns that repeat indefinitely. After 2 consecutive unparsed responses, issue an explicit press_buttons with the planned direction so the game state advances. Log the unparsed count in process_memory. If the last 3 steps were unparsed while coordinates did not change, stop and call get_game_state before any further movement.
+Detect any turn whose reasoning contains a Python object repr (e.g. '<utils.agent_infrastructure...ResponseAdapter object at 0x...>') or whose action is tool_calls with no readable result. Do not try to interpret the repr. Within the same turn, call get_game_state and then issue exactly one press_buttons call that continues the current plan (use the last known intended direction). Do this at most once per turn. If three consecutive turns contain reprs, switch to pure press_buttons mode: send one direction press per turn, reading coordinates only every third press. Log the coordinate before and after each press so progress is visible.

@@ -8,7 +8,7 @@ Plans and verifies a concrete move sequence from the current Route22 position to
 
 ## Directive
 
-Find a walkable route from the current Route22 tile toward the Viridian gate. Avoid repeating any direction that has already failed from this tile, and report the chosen route and resulting coordinates.
+Cross Route22 westward along row 15 using the straight corridor walker. Report the coordinates when the western boundary is reached.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates equal (8,5), or when 25 turns elapse, or when two consec
 
 ## Instructions
 
-Route22 gate pathing checker. Known layout facts from this run: on Route22 at (3,10), UP leads to (3,9), which is a downward ledge and is blocked when pressed from (3,10). Moving RIGHT from (3,10) reaches (4,10). Before issuing any UP move from (3,10), confirm that (3,9) is not a ledge. If the tile is a ledge, choose a path that routes around it (for example via RIGHT then UP, or via the other side of the gate) and do not retry the blocked direction. If the preview says a tile is walkable but a press leaves coordinates unchanged twice in a row, mark the move as blocked and switch routes. Escalate to the orchestrator if no valid route to the gate is found within 8 presses.
+Route22 westward movement is a straight corridor with no branches between the gate and the western exit. Do not re-plan or re-query the map at each tile. Use straight_corridor_batch_walker in direction LEFT, and only check the coordinate after each press. If the coordinate does not change for 2 presses, look for a trainer or NPC in the adjacent tile and handle it through the battle subagents before continuing.

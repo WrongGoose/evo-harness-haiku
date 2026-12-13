@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback was not triggered during the 50-step idle stretch. Trigger it on the first empty response, not after many.
+No-output direct press fallback. Same trigger as skill_0113: apply on the second empty response, then verify coords after each press.
 
-effectiveness: low
+effectiveness: medium
 """

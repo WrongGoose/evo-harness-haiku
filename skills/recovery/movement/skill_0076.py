@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback did not fire during the idle loop. Make the trigger count-based.
+No-tool-response direct press fallback. Use immediately when tool_calls return no output. Pair with position verification after each press.
 
-effectiveness: low
+effectiveness: medium
 """
