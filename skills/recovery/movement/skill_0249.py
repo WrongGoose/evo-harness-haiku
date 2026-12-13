@@ -1,6 +1,6 @@
 """bounded_direct_press_break_tool_loop_verified
 
-bounded_direct_press_break_tool_loop_verified: the bounded direct press worked when a clear direction existed. Prefer the open direction from the map grid first.
+bounded_direct_press_break_tool_loop_verified: insufficient during the ViridianCity north-edge loop. Only a few real presses were made against about 50 non-actionable tool calls.
 
-effectiveness: medium
+effectiveness: low
 """

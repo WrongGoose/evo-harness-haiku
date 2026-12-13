@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-break_unparsed_tool_loop_direct_press: direct LEFT presses broke the stall at (22,10) and (21,10), but only after long delays. Trigger earlier and verify position after each press.
+break_unparsed_tool_loop_direct_press: did not break the ~50-step unparsed ResponseAdapter loop at ViridianCity (19,10). Prefer bounded, position-verified escape with a step budget.
 
-effectiveness: medium
+effectiveness: low
 """

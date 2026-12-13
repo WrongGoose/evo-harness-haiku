@@ -8,7 +8,7 @@ Fires when the agent emits multiple consecutive tool_calls without a press_butto
 
 ## Directive
 
-Break the stall at the current coordinates: press one open direction toward the objective, then report the result.
+Break the tool_call stall at the current coordinates: issue a concrete press_buttons in an untested direction, then hand off to the blockade detour if still blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return as soon as one press_buttons has been issued and the resulting coordinate
 
 ## Instructions
 
-You are triggered when the main agent has spent 3 or more consecutive steps in tool_calls without moving, or when its reasoning is an unparsed object repr. Do not call further analysis tools. Read the current coordinates from the state. Check process_memory for blocked directions at this tile. Choose the direction that is not known to be blocked and that leads toward the current objective, preferring open ground over grass when HP is low. Issue exactly one press_buttons call with that direction. Then return the new coordinates and the direction used. If the coordinates did not change after two attempts, mark the direction as blocked in memory and try a perpendicular direction. Never issue more than one tool_call without a press_buttons.
+Trigger: the same coordinates appear for 4 or more consecutive steps, or more than 6 consecutive tool_calls turns carry no readable reasoning. Action: stop issuing tool_calls and issue a single concrete press_buttons in the most promising untested direction. Do not reread the map more than once per stall. After one forced press, if coordinates are unchanged, hand off to npc_row_blockade_detour. Log the stall count and the raw reasoning-field type so the repr leak can be diagnosed. Do not mark the step as successful unless coordinates actually changed.
