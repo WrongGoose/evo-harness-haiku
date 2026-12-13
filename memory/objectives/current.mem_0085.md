@@ -1,3 +1,3 @@
 # Heal Charmander before any further exploration
 
-Charmander was still 3/24 HP at step 8253 while exploring east on row 14 (x=33-37). No heal has occurred. Priority: reach a Pokemon Center before any further exploration, or stop advancing until HP is restored.
+PRIORITY at 3/24 HP on Route22 (steps 9050+): walk LEFT along row 15 to x=4, then south to Viridian Center to heal Charmander. Do not explore. Use press_buttons on every repr-output turn.

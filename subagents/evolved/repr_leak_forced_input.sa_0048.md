@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-Forced input under adapter repr leak: press_buttons only; advance Coords; return control after normal parsing resumes.
+Recover from repr-leaked responses by forcing plain-text press_buttons actions along the current planned route until coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Forced-input fallback for repr leaks. Activate when recent reasoning fields show raw adapter object text. Issue press_buttons with a single direction per turn. Rotate through [RIGHT, DOWN, UP, LEFT] only when the current direction produced no Coords change for 2 consecutive presses. Stop when the adapter output is parsed normally again for 3 turns, then return control to the orchestrator with the current Coords.
+Handle repr-leaked output. Trigger when the reasoning field contains an object repr. Respond only with press_buttons using a plain-string reasoning field. Use the last known good plan (e.g. the westward row-15 route on Route22) to choose the direction. After 3 forced presses, call get_game_state to verify position change, then return control to the orchestrator. Do not enter tool_calls mode while the reasoning remains corrupted.

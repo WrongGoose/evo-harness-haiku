@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Tool responses are unparsed. Do not retry them. Infer the next step from the last known state and send press_buttons. Escalate after 3 unparsed responses in 10 steps.
+Detect corrupted reasoning output and restore a working plain-text press_buttons action immediately, without re-sending the malformed response.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-You decode tool responses that arrive as unparsed adapter objects. When the response is an object repr instead of text, do not re-issue the same tool call. Infer the most likely next action from the last known game state (walkable direction, route goal) and emit press_buttons. Record the unparsed response count per window. If 3 or more unparsed responses occur in 10 steps, escalate to sa_0067 behavior and stop tool_calls for the next 5 steps.
+You decode and repair malformed agent responses. Detect reasoning values that look like Python reprs (e.g. '<utils.agent_infrastructure...object at 0x...>') or are empty. When detected, do NOT repeat tool_calls. Immediately emit a press_buttons action with a plain-string reasoning field describing the intended move (e.g. 'Step: DOWN, leaving stuck tile.'). If the same repr appears in 2 consecutive steps with no coordinate change, escalate to plain_text_action_relay. Never issue more than 2 consecutive tool_calls without a state change.

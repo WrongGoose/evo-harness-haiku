@@ -4,31 +4,29 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal it, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, (37,14). Charmander at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, (35,15), moving LEFT along row 15. Charmander at 3/24 HP. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must Send One Valid Press
 
-The game advances only when a call presses a button. Between steps 8951 and 9000, nearly every call returned a `ResponseAdapter` object in `reasoning` instead of a string. Those calls pressed nothing, so Coords stayed at (37,14) for 50 steps. The map did not cause this. The `reasoning` field did.
+The game advances only when a call presses a button. From steps 9051 to 9100, almost every call returned `<ResponseAdapter object>` in `reasoning` instead of a sentence. Those calls pressed nothing, so the agent stayed at (37,14) and then (37,15) for dozens of steps. The map and the game did not cause this. The `reasoning` field did.
 
-**Fixed call shape (copy it, change only the direction and the coordinates):**
+**Fixed call shape (copy the form, change only the button and the coordinates):**
 
 ```
-press_buttons(buttons=["DOWN"], reasoning="(37,14): DOWN, leaving stuck tile.")
+press_buttons(buttons=["LEFT"], reasoning="(35,15): LEFT, continuing row 15.")
 ```
 
 **Hard rules:**
-- `reasoning` is a plain sentence you type fresh in this call, under 12 words. It is never an object, a list, a tool result, a previous response, or a variable. Never copy an earlier step's reasoning.
-- If you notice yourself wondering about the format of `reasoning`, stop thinking. Send the press with a short sentence such as `"Step: DOWN."`
+- `reasoning` is a plain sentence you type fresh in this call, under 12 words.
+- It is never an object, a list, a tool result, a previous response, or a variable. Never copy an earlier step's reasoning. If an earlier reasoning line contains `ResponseAdapter`, `object at`, or `<`, ignore it completely.
 - Write no prose before a movement or battle call. Make the call first.
 - On movement and battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
 - Do not analyze the ASCII map on movement steps. Use Verified Mechanics and MOVEMENT PREVIEW.
 - **If a call returns an object-valued reasoning or fails:** the next call is immediately `press_buttons(buttons=["DOWN"], reasoning="Retry: moving south.")`. Do not repeat the failed call and do not explain the failure.
-- **If three consecutive steps produce no press:** stop reasoning entirely. Send a one-line press on every following step until one registers.
+- **If two consecutive steps produce no press:** stop reasoning entirely. Send a one-line press on every following step until one registers.
 - **Pressing beats planning.** One tile moved is worth more than a perfect plan that is never sent.
 
 ## Escaping a Stuck Tile
-
-The agent sat at (37,14) for 50 steps. Its tested directions there were RIGHT blocked, UP failed twice, and DOWN walkable. It kept re-trying the failed options instead of leaving.
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Tile counter:** after 3 presses with no Coords change, change direction. After 5 presses on one tile, leave by any untested walkable direction.
@@ -36,13 +34,11 @@ The agent sat at (37,14) for 50 steps. Its tested directions there were RIGHT bl
 - **Stall Escape:** choose a direction that is not BLOCKED in MOVEMENT PREVIEW and has not failed twice from this tile. Press it once. If it moves, keep going while the next tile stays walkable.
 - **The observed result outranks the preview.** If the preview says WALKABLE and the press does not move you, believe the press.
 
-**Immediate action from (37,14):** press DOWN to (37,15). From (37,15), press LEFT along row 15 to reach the open corridor, then test a different exit (see Finding the Exit). Do not press RIGHT or UP from (37,14) again.
-
 Keep one short line per tile in memory, for example `(37,14): RIGHT blocked, UP failed x2, DOWN ok.` Update only when a result changes it.
 
 ## Movement Cycle
 
-On Route22 (east is the current target): **RIGHT → UP → DOWN → LEFT**. Elsewhere: **UP → RIGHT → DOWN → LEFT**.
+Default order: **UP → RIGHT → DOWN → LEFT**. On Route22, prefer the directions that are confirmed walkable on the current row.
 
 - Skip any direction marked BLOCKED or already failed twice from this tile.
 - If a press changes Coords, repeat that direction while the next tile is walkable.
@@ -71,8 +67,8 @@ On Route22 (east is the current target): **RIGHT → UP → DOWN → LEFT**. Els
 ## Finding the Exit
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- Route22 rows 14 and 15 are walkable across most of their length. Tall grass with wild battles is around (33,9)–(33,11). Avoid that column while HP is low.
-- **Hypothesis, unverified:** Viridian City may lie north of Route22 (through the gate near (8,5)), with Pewter City north of Viridian. The earlier belief that Viridian lies east is also unverified. Test north exits as well as east. Record each result as `verified:` or `disproven:`.
+- Tall grass with wild battles is around (33,9)–(33,11). Avoid that column while HP is low.
+- **Hypotheses, unverified:** Viridian City and Pewter City lie in some direction from Route22. Test exits one at a time and record each result as `verified:` or `disproven:`. Do not assume a direction until a Location change confirms it.
 - Choose one target per trip and keep to it. Do not reverse along the same row unless a Location change or a blocked tile forces it. Record the reason for any reversal in one line.
 - If you walk the same direction 15+ presses with no Location change and no new terrain, stop and test a different exit.
 
@@ -87,9 +83,9 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15) and (35,15)→(36,15).
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15), (35,15)→(36,15), (36,15)→(37,15), (37,15)→(36,15)→(35,15).
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (36,14). Confirmed (32,14)→(33,14)→(34,14)→(35,14)→(36,14).
-- **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN to (37,15) is walkable.
+- **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN to (37,15) is walkable. Do not press RIGHT or UP here.
 - **Route22 (37,15):** UP returns to (37,14).
 - **Route22 UP failures (do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (26,14), (36,14), (37,14).
 - **Route22 (26,14):** UP blocked. RIGHT moved to (27,14).
@@ -134,7 +130,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 1. In battle or text: press A. In a wild battle with low HP: DOWN, RIGHT, A to run.
 2. If the last step produced no press, press now with a fresh literal-string reasoning. Make no other call first.
 3. Read Coords, Location, and MOVEMENT PREVIEW. At low HP, do not step onto `~`.
-4. Check the Failed-Direction Ledger for this tile. Skip any direction already failed twice here.
+4. Check the Failed-Direction list for this tile. Skip any direction already failed twice here.
 5. If Coords were unchanged after 3 presses, or the last 8 Coords hold 3 or fewer distinct tiles, apply Stall Escape.
 6. If Coords changed on the last press and the next tile is walkable, repeat the same direction.
 7. If Coords did not change, take the next direction in the Movement Cycle.
