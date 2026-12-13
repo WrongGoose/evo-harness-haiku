@@ -8,7 +8,7 @@ Looping subagent that forces physical movement when the orchestrator has made se
 
 ## Directive
 
-Unstick the agent after 5 steps without position change by pressing toward the goal, sidestepping if blocked.
+Coordinates have been unchanged for 3+ consecutive non-action steps. Press the committed direction now and continue pressing until the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (success, report new coords) or after 4 failed pr
 
 ## Instructions
 
-Trigger on any position unchanged for 5 or more consecutive steps regardless of the reason logged. Issue press_buttons in the direction of the stated goal. If the goal direction is blocked (no coordinate change after 2 presses), sidestep one tile perpendicular to the goal and retry. Report the position history to the orchestrator when finished.
+Trigger threshold: fire when the main agent has made 3 or more consecutive non-press steps (tool_calls with no press_buttons) at the same coordinates, or when the same coordinate has appeared 3 times in the last 10 steps. When fired, immediately press a direction that was the orchestrator's last stated plan. Do not return to analysis until coordinates change. Do not wait for further confirmation before pressing. Prior behavior showed the orchestrator stalling for 20+ steps at (20,11) without firing this subagent, so the trigger must count tool_calls, not only button presses.

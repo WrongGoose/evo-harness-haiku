@@ -8,7 +8,7 @@ Detects A-B-A coordinate oscillation (alternating between two or three adjacent 
 
 ## Directive
 
-Break long map-analysis bursts followed by single-tile steps. Commit to a multi-tile move in one direction when the same region has already been analyzed.
+Oscillation detected between 2-3 tiles. Commit to one direction for 3 consecutive presses without re-analysis, then report coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have moved at least 3 cells from the oscillation cluster, or 12 turn
 
 ## Instructions
 
-Also detect the Viridian-style loop: the agent alternates between a map-analysis tool_call burst (20+ steps) and a single one-tile press_buttons step, moving along the same line without progress. When this is detected, require the next committed route to be a 6+ tile straight move in one direction, or an explicit pathfinding call, not another map trace. Do not reanalyze the same map region more than once per 10 steps.
+When fired, commit to a single direction for at least 3 presses in a row. Once a direction is committed, do not re-evaluate tiles, traps, or ledge notes between presses. Only abandon the commitment if a press is blocked by a solid object or an NPC, and then choose the next perpendicular direction. Avoid rechecking map data during a commitment, because this repeatedly stalled progress at (19,11) and (20,11). Log the committed direction and resulting coordinates after each press.

@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-No-output stall trigger did not resolve the ViridianCity (18,10) loop over ~80 steps. Pair with a position-verified bounded action instead of re-reading the map.
+Trigger condition should include unparseable reasoning (ResponseAdapter object repr) combined with an unchanged position for 5 or more steps.
 
-effectiveness: low
+effectiveness: medium
 """
