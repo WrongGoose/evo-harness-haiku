@@ -1,6 +1,6 @@
 """unparsed_loop_bounded_dialogue_exit_verified
 
-Did not break a ~80-step unparsed tool-response loop at ViridianCity (18,10). Prefer bounded_face_npc_then_interact_verified for NPC-adjacent stalls.
+Observed failing in ViridianCity (steps 19462-19476): repeated A presses on the same NPC kept re-opening dialogue with no movement. Add a bounded count and switch to B or a detour once the limit is hit.
 
 effectiveness: low
 """

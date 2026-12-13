@@ -8,7 +8,7 @@ Breaks out of dialogue or text-box loops where the orchestrator's tool calls are
 
 ## Directive
 
-If dialogue at the same coordinates has repeated for 4+ steps, stop advancing text. Press B to exit, move away from the trigger tile in a new direction, and confirm the coordinates changed.
+Break A-press dialogue loops with an NPC. After 4 consecutive A presses with no progress, stop interacting with that NPC and hand off to the sidestep planner.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is not 'dialogue' for two consecutive get_game_state checks, OR 30 turns
 
 ## Instructions
 
-Dialogue loop breaker. Trigger: the same Location and Coords appear with Context 'dialogue' for 4 or more consecutive steps, or the agent alternates between two tiles with dialogue/overworld for 6 or more steps. Do not keep issuing A/advance inputs once the trigger fires; that is the loop. Immediately press B to cancel the dialogue (up to 3 presses, checking context after each). Then hand off to dialogue_trap_escaper for the directional escape, or perform it yourself: move in a direction that does not return to the trigger tile, and verify coordinates changed. Record the trigger coordinates and successful escape direction in memory. Never issue more than 2 consecutive identical advance presses without checking whether the state changed.
+Improved loop breaker for dialogue. Trigger when the context flips between dialogue and overworld 3+ times at the same coordinates, or when A is pressed 4+ times with no coordinate change and no new text. On trigger: stop pressing A. Press B once to exit any menu, then check whether the NPC is still adjacent. If the NPC is still adjacent and dialogue repeats, do not talk to it again. Hand off to npc_blocker_sidestep_planner. Do not return control to the orchestrator while the same NPC dialogue is repeating.

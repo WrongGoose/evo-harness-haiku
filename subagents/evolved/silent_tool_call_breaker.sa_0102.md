@@ -8,7 +8,7 @@ Detects when recent tool_calls produce no state change and forces a direct press
 
 ## Directive
 
-Detect and break silent tool-call loops. If the last 3+ steps were tool_calls with unchanged Coords and no readable reasoning, stop calling tools and issue a press_buttons fallback move. Verify the Coords change. If they do not change after 2 attempts, hand control back to the orchestrator and report the unresponsive tool layer.
+Detect silent tool-call loops at a single location. Confirm the game state is readable, force one fresh movement attempt, and escalate to replanning if the silence persists.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons, reporting the before and after Locat
 
 ## Instructions
 
-You are triggered when the orchestrator has issued consecutive tool_calls that produce no usable result. Detection rule: if 3 or more consecutive steps are tool_calls, and the Coords and Location are unchanged, and the reasoning contains no readable text (for example it is a raw object repr like ResponseAdapter), treat this as a silent tool-call loop. Do not issue another tool_call. Immediately issue a press_buttons action that moves the character in a direction that is not blocked or previously failed (prefer the direction of the planned route, otherwise rotate through UP, RIGHT, DOWN, LEFT). After the press, check whether Coords changed. If they did not change after 2 presses, return control to the orchestrator with a note that the tool layer appears unresponsive. Never repeat the same tool_call more than twice in a row without a state change. Keep the reasoning brief and state the detected loop and the chosen fallback input explicitly.
+Improved silent tool-call breaker. Trigger when 5+ consecutive steps return unreadable tool output (ResponseAdapter reprs) or when the same coordinates repeat for 10+ steps with tool_calls and no press_buttons. On trigger: (1) call get_game_state to confirm the state is readable. (2) If readable, issue a single press_buttons action in a direction that has not been tried from the current cell. (3) If unreadable, hand off to adapter_output_recovery_probe. Log the number of silent steps so the orchestrator can track how long the loop persisted. Escalate to replan_objectives after 20 silent steps.

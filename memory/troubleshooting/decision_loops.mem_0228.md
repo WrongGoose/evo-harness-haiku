@@ -1,0 +1,3 @@
+# Viridian (17,10) girl-blocker: 50-step unparsed loop, steps 19451-19500
+
+Observed at steps 19451-19500: the agent oscillated between (17,10), (17,11), and (18,10)-(18,11). Most turns returned an unparsed ResponseAdapter object. Pressing A at (17,10) only advances the girl's dialogue (state flips overworld/dialogue) and does not move her from (17,9). Do not keep re-deliberating or issuing tool_calls at this tile. After one A press and a dialogue close, send one concrete press_buttons (e.g., RIGHT, then UP) and check coordinates before the next decision. If coordinates do not change after 2 presses, switch to a different column rather than retrying the girl.

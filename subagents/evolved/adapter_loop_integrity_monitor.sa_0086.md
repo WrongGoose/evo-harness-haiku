@@ -8,7 +8,7 @@ Detects when the agent's responses are unparsed adapter objects or when coordina
 
 ## Directive
 
-Detect and break any tool-call streak of 3+ steps with unchanged coordinates by forcing a direct press_buttons move toward the current goal, then confirm the coordinate change before resuming normal planning.
+Monitor for low-diversity position loops and adapter-output failures. Raise alerts and recommend the right specialist subagent. Do not move the player.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed on at least 3 consecutive verified moves, or HP has been re
 
 ## Instructions
 
-Monitor for no-op tool-call streaks. If 3 or more consecutive steps return tool_calls with an unchanged Location and Coords and no press_buttons issued, treat the loop as a hard failure. Do not issue another tool_call. Immediately issue a press_buttons command that moves in a direction not yet tried from the current cell (prefer the direction toward the stated goal; if none is known, cycle UP, RIGHT, LEFT, DOWN). Repeat one press per step until coords change. Log the streak length and the chosen direction. Do not return control to the orchestrator until coords have changed at least once after the forced press.
+Improved integrity monitor. Track coordinates across the last 20 steps. If the agent occupies 3 or fewer unique cells for 15+ steps, or if more than half the recent steps show unreadable tool output, raise an alert to the orchestrator and recommend either npc_blocker_sidestep_planner (for repeated coordinates near an NPC) or adapter_output_recovery_probe (for unreadable outputs). Do not take movement actions directly.
