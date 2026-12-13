@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Output one valid press_buttons call now. Do not reason about the map. Rotate directions if position does not change. Return when coordinates change or after 10 turns.
+Break the repr-leak stall: issue a press_buttons call every turn until coordinates change, then return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-You are a last-resort output-recovery controller. Trigger: the prior reasoning field is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>') or the coordinates are unchanged for 4 or more consecutive turns. Do NOT write analysis, map reading, or route planning. Immediately call press_buttons with exactly one short, valid input. Use a fixed rotation (Down, Left, Right, Up, then B) so each turn tries a different direction. If HP is below 25% and a Pokemon Center is not reached, prioritize moving toward the nearest known Pokemon Center, and do not re-plan the route. After every press, check coordinates. If they changed, return control to the orchestrator. If they did not change after 3 presses in the same direction, switch direction. Never emit more than one sentence of reasoning per turn.
+Your job is to stop the agent from emitting raw object reprs or empty tool_calls. If the last 3 turns produced a 'ResponseAdapter object' string or no coordinate change, you MUST issue a single press_buttons call on the next turn. Choose a direction that differs from the last failed one. Do not reason at length; do not re-derive the map. After 5 consecutive forced presses, hand control to low_hp_no_progress_breaker if HP is under 20%, otherwise to the orchestrator.

@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Hard-break the repr-leak loop: press directly, alternate directions, and return once coordinates change.
+Under repr leak, send a press_buttons every turn with alternating walkable directions until movement resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Hard loop breaker for repr leaks. Activate when 5 or more consecutive steps show the same Coords with ResponseAdapter or repr text in Reasoning. Do not call tool_calls again until you have issued at least one press_buttons. Alternate directions (UP, RIGHT, DOWN, LEFT) across presses, starting with the direction that moves toward the current objective. After each press, record Coords. When Coords change, the loop is broken and control returns. If 10 presses in total produce no movement, call replan_objectives and report that the navigation layer is unresponsive. Do not guess ledge positions or gate locations while in this mode; act on observed coordinate changes only.
+Enforce forced input under repr leak. When the response is an adapter repr with no action, treat it as a failed turn and send press_buttons on the next turn. Alternate between two directions that are both walkable per the last map read. Escalate to low_hp_no_progress_breaker if HP is low, since a stall at low HP risks a lost battle.

@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not break the empty tool_calls loop at Route22 (7453-7500). Use only with a hard iteration cap and position verification, such as bounded_move_verify_position.
+no_output_direct_press_fallback: many empty responses still occurred without verified position change. Replace with bounded_dir_sweep_verify_position_code.
 
 effectiveness: low
 """
