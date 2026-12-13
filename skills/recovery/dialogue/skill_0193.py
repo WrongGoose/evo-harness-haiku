@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-No-op tool loop guard did not break the 50-step ViridianCity stall at [18,11]. Should be paired with a position-verified direction sweep.
+no_op_tool_loop_guard: failed to break a 50-step no-op loop at ViridianCity [18,11]. Should trigger after about 5 identical-position steps and hand off to a bounded unstick skill (see bounded_b_then_direction_unstick_pos_verify).
 
 effectiveness: low
 """

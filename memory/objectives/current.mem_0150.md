@@ -1,3 +1,3 @@
 # Heal in Viridian Pokecenter
 
-Heal in Viridian Pokecenter: appears completed (post-heal activity at (23,26) per mem_0153). Verify HP before treating this as active. Current focus is exiting Viridian north past the NPC blockage at (17-18,9-10).
+Current objective: heal in Viridian Pokecenter. Agent has been stuck near (18,11) with repr-output stalls; use the canonical repr-stall recovery rule before attempting any path.

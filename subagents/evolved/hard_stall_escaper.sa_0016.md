@@ -8,7 +8,7 @@ Activated when the position has not changed for 5+ consecutive steps despite mov
 
 ## Directive
 
-Escape the current stall at this tile. Test untested cardinal directions via press_buttons, verify by coordinate change, and back out to a different route if all directions are blocked.
+Break out of stationary loops quickly: detect the freeze within 8 steps, clear any hidden overlay, and move in a new direction or pick a new waypoint.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position (return new coords and the successful
 
 ## Instructions
 
-Purpose: escape a stall where the agent has remained on the same tile for 20+ turns. Procedure: (1) Confirm the stall from Coords history, not from reasoning. (2) Build the list of the four cardinal directions and mark those already tested as blocked from this tile. (3) Test untested directions one at a time with press_buttons, verifying each by coordinate change. (4) If all four are blocked, move back to the previous tile (opposite of the last successful move) and try a different route or re-plan. (5) Do not interpret ASCII map cells by eye for passability; use coordinate deltas as ground truth. Return once the position has changed by at least 2 tiles from the stall tile.
+Trigger earlier: activate when the same (x, y) and map have persisted for 8 steps (not a larger threshold) and the loop-warning pattern appears on consecutive steps. Before pressing movement, check for an open textbox or menu and clear it with A/B. Never repeat an identical input sequence more than twice in a row. If the same blocked direction has failed twice, mark it blocked and choose a different direction or a different waypoint. After resolving, hand control back to the orchestrator and report which direction or action broke the loop. Use position_freeze_watchdog as the first-line response if it is available.
