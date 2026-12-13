@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback failed to restore movement during the no-output stall on Route22. Replace with the bounded, position-verified sweep.
+Direct press_buttons fallback. Confirmed in trajectory: a direct press (7090) moved the player when tool_calls steps produced no action. Use it as soon as several consecutive steps show the same coordinates with empty reasoning.
 
-effectiveness: low
+effectiveness: high
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

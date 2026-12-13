@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Watch for stalls and corrupted reasoning. On trigger, hand off to forced input recovery and flag low HP.
+Detect position stalls and force direct input. Hand off repr-leak cases to the decoder.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Stall watchdog: if the player's coordinates are unchanged for 5 or more consecutive steps, or the reasoning channel is corrupted for 5 or more steps, invoke the repr_leak_hard_input_loop recovery. Also flag low HP (below 25%) and route the player toward a Pokemon Center before resuming normal navigation.
+Stall watchdog. If the same coordinates appear for 5 or more consecutive steps, or if the response is a ResponseAdapter repr, switch to press_buttons. Do not use tool_calls for movement while the watchdog is active. Hand off to adapter_response_decoder if the repr pattern persists for 3 or more turns.

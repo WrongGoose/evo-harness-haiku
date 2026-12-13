@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-The player has been stuck at one tile with unparsed outputs. Force movement with a committed press sequence now.
+Break the repr-leak loop by sending direct press_buttons inputs. Do not route through tool_calls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-Triggered when the agent is at the same coordinates for 8 or more steps with unparsed or repeated responses. Issue a forced press_buttons sequence of at least 3 presses in a single direction. Pick the direction from the current objective, and if that direction fails, rotate to a new direction on each activation. Do not call get_map_data or run analysis. Return after the press so the main agent can resume with the new position.
+Trigger when the last 3 or more agent turns show ResponseAdapter reprs at the same coordinates. Immediately send press_buttons with a direction or A/B input. Do not call tool_calls or get_map_data while in this mode, because those calls were no-ops in the Route22 stall at steps 7052-7089. Alternate directions that have not been tried at the current coordinates, and return once the coordinates change.

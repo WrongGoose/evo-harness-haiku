@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Unparsed turn detected. Force a press_buttons input now.
+Convert unparsed turns into press_buttons inputs until movement resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Trigger when 'tool_calls' is the action with no press_buttons for 3 or more consecutive steps. Immediately issue press_buttons with a single direction that is not the last direction used. Repeat until coordinates change. Then return control.
+Forced press handler for unparsed turns. When 'ResponseAdapter object' appears in the reasoning field, issue press_buttons immediately with the next direction toward the current objective. Do not replan or reason at length during this mode. Exit after coordinates change.

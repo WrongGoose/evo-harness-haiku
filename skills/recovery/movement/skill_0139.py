@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-critical_hp_heal_before_progress was cited repeatedly while the agent made no movement. It produced planning text but no executed press, so it did not trigger a heal or retreat during the 50-step stall.
+Critical HP heal-before-progress was not executed while HP stayed at 3/24. Pair it with a concrete route to the Pokecenter and a direct-press fallback so it does not stall in a tool_calls loop.
 
 effectiveness: low
 """
