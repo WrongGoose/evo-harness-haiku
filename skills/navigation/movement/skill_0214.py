@@ -1,6 +1,6 @@
 """bounded_row_walk_with_position_verify
 
-Bounded row walk with position verify. Its approach, verifying position after each press, matches the successful west walk on Route22 row 14.
+bounded_row_walk_with_position_verify: row-walk pattern held up on Route22 row 15 with position verified each step. Use it for long straight-line segments once the target row is known.
 
 effectiveness: medium
 """

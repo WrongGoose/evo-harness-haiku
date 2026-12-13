@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break same-coordinate stalls within 5 turns by forcing a press_buttons in a new direction and re-reading the game state.
+Break tool-call stalls by forcing a button press after at most 2 consecutive non-input steps at the same coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger: 5 or more consecutive turns at the same coordinates, whether tool_calls or press_buttons. Immediately call get_game_state. If the position is unchanged, press_buttons with a direction that was not tried in the last 5 turns. Do not call tool_calls more than once without an intervening press_buttons. A turn with a raw object repr does not count as progress.
+Tool-call stall breaker. Trigger: the same (x,y) appears in 3 or more consecutive steps where the action was tool_calls with no game state change. Response: stop making tool calls that do not change the game. Issue a press_buttons input in the direction of the current objective on the next step. Limit analysis to one sentence. If coordinates are unchanged after 2 presses, switch to a perpendicular direction. Never emit more than 2 consecutive tool_calls-only steps without a button press. Log the trigger coordinates so the orchestrator can see repeated stalls.
