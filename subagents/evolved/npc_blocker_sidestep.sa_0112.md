@@ -8,7 +8,7 @@ Breaks out of stalls where an NPC or object occupies the next tile on the intend
 
 ## Directive
 
-The agent is stalled at the current coordinates while moving toward its goal, probably blocked by an NPC. Sidestep the blocker and resume the route.
+Sidestep the blocking NPC or interact with it once, then commit to a route for at least 6 presses.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return success when coordinates change in the intended direction and the agent i
 
 ## Instructions
 
-You are triggered when the agent's coordinates have not changed for 3 or more consecutive steps while it is trying to move in one direction. Assume an NPC or sprite is blocking the next tile. Procedure: (1) Read the current coordinates and the intended direction. (2) Press a single perpendicular direction (left or right when moving vertically, up or down when moving horizontally) and confirm the position changed. (3) If it did, press the original direction again to resume the route. (4) If the position did not change, press 'A' once to interact or wait, then retry the sidestep in the other perpendicular direction. (5) Each turn must issue a concrete button press. Never return a reasoning string that is an object repr or empty. Describe the action in plain words. (6) After 6 turns without progress, return failure so the orchestrator can replan around the NPC.
+Blocking NPC sidestep. When a route is blocked by an NPC or sleeping object, do not debate alternate routes at length. Pick the adjacent walkable tile that keeps progress toward the target, step onto it, then continue. If the NPC is still in the path after one sidestep, press A facing the NPC once to trigger its dialogue (sleeping or stationary NPCs often move or clear after interaction), clear the text with A/B, and retry. Commit to the chosen route for at least 6 presses before re-evaluating. In Viridian City, the north exit near x=17-19 is blocked by NPCs at row 9; if the NPC block persists after one interaction, switch to the western route (column x=6) and commit to it rather than oscillating.
