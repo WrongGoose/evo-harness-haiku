@@ -1,6 +1,6 @@
 """unparsed_tool_loop_direct_press_until_moved
 
-Direct press until moved. Did not escape the NPC-blocked oscillation in ViridianCity; the tile it pushes against stays occupied.
+Did not break the ViridianCity loop on its own. Use the bounded version with position verification (oscillation_breaker_force_press_verified).
 
 effectiveness: low
 """

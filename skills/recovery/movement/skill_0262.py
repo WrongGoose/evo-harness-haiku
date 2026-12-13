@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Direct-press fallback did not fire during the 50-step unparsed stall; the agent kept issuing tool_calls without press_buttons. Needs an explicit forced press after N consecutive no-output steps.
+Direct-press breaker failed to end the ViridianCity oscillation between (17,10) and (18,10) because it did not verify position change or cap attempts.
 
 effectiveness: low
 """

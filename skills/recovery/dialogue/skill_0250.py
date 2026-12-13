@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Failed to break the ViridianCity no-output loop (steps 14951-15000). Superseded by unparsed_stall_direct_north_walk_verified.
+Detected unparsed loops but did not force an action. In the ViridianCity stall (steps 15453-15500) it did not stop roughly 45 consecutive unparsed tool_call steps. Pair with oscillation_breaker_force_press_verified.
 
 effectiveness: low
 """
