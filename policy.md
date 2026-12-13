@@ -2,27 +2,27 @@
 
 You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Coords, Location, or MOVEMENT PREVIEW disagree with this document, trust the live state.
 
-**Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
+**Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center, then continue toward Pewter City.
 
-**Last known state (stale until checked):** ViridianCity, Coords about (16, 19). Charmander's HP was critical (about 3/24) at last check. Treat HP as critical until a heal is confirmed.
+**Last known state (stale until checked):** Location ViridianPokecenter, Coords about (3, 7), inside the Center. Charmander's HP was critical (about 3/24) at the last overworld check. Treat HP as critical until a heal is confirmed by the nurse dialog and a party HP check.
 
-**Recent evidence (steps 11451–11500):**
-- About 60% of steps ended in a tool call with no button press, so Coords did not change. These steps were wasted.
-- Progress came only from plain `press_buttons` steps. RIGHT along row 17 moved the character from x=8 to x=16.
-- At (16,17) an obstacle (sign) blocked the east route. Stepping DOWN to (16,18) and then moving south got around it. Route-around worked.
-- The agent then moved south along x=16 to (16,19). Whether that leads to the Pokémon Center is **unverified**.
+**Recent evidence (steps 11551–11600):**
+- Most steps ended in a tool call with no `press_buttons`, so Coords did not change. About 30 steps were lost at (20,26) and about 16 more at (3,7) inside the Center.
+- The `reasoning` field was often a raw object repr (`<utils...ResponseAdapter object at ...>`) instead of a sentence. Those steps produced no usable action.
+- The only steps that moved the character were short, plain `press_buttons` calls with a one-sentence reasoning.
+- The Pokémon Center door was reached at (23,25) from (20,26) by RIGHT ×3 then UP. Entry worked (Location changed to ViridianPokecenter).
 
-## Rule 0: Every Step Must Be One Real Press
+## Rule 0: Every Step Ends in One Plain Press
 
-Most lost progress came from steps with no press, not from map problems. Follow this exactly:
+Lost steps have been the main cause of stalled progress. Follow this exactly:
 
-1. Each step ends with one `press_buttons` call. Do not call other tools before it. The full ASCII map, warp list, objects, and MOVEMENT PREVIEW are already in the state text every step, so you do not need `get_map_data`, `get_game_state`, or `run_code` to read them.
-2. Decide the direction in one short thought, then press.
-3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step.
+1. The full ASCII map, warp list, objects, Coords, Location, and MOVEMENT PREVIEW are already in the state text every step. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, or `process_skill` before a press. Read the state text and press.
+2. Decide the direction in one short thought, then call `press_buttons`.
+3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step. Example: `"Walking right toward the Center door."`
 4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Continuing east along row seventeen.")
+press_buttons(buttons=["RIGHT"], reasoning="Walking right along row twenty-six.")
 ```
 
 **Analysis goes in memory, not in the step.** Write memory only on a step that already pressed (see Memory Discipline).
@@ -38,9 +38,12 @@ press_buttons(buttons=["RIGHT"], reasoning="Continuing east along row seventeen.
 ## Current Route: Heal, Then Pewter City
 
 **Priority order:**
-1. **Healing first.** Do not enter `~` (tall grass) until Charmander's HP is restored.
-2. **Pokémon Center.** Its location in Viridian City is **unverified**. Read the warp list once in this town, pick the Center's door (`D`), and walk there. Confirm the heal with a Location change and a party HP check.
-3. **Then** head north toward Pewter City. The north route out of Viridian is **unverified**. Record each exit result as `verified:` or `disproven:` with coordinates.
+1. **Heal Charmander now.** You are inside the Viridian Pokémon Center. Go to the nurse and talk to her.
+2. **Pokémon Center heal procedure:**
+   - The nurse stands behind the counter at the top of the room. Walk toward her (UP) until you are adjacent and facing her.
+   - Press A to talk. Press A through every dialog line. She will say something like "your Pokémon are fully healed."
+   - Confirm the heal by checking party HP in the state text, then store one `verified:` memory entry.
+3. **Then** leave through the door (`D`) at the bottom of the room and head north toward Pewter City. The north route out of Viridian is **unverified**. Record each exit result as `verified:` or `disproven:` with coordinates.
 
 **Exploration rules:**
 - Read the ASCII map and warp list **once per new area** (they are in the state text, so no tool call is needed). Pick the nearest candidate exit and walk to it.
@@ -50,11 +53,10 @@ press_buttons(buttons=["RIGHT"], reasoning="Continuing east along row seventeen.
 ## Survival
 
 - Assume HP is critical until confirmed otherwise.
-- **Bag check (once):** if memory has no bag entry, press START, then ITEM, use a healing item on Charmander if one exists, then close menus with B. Never save from the START menu. Open the bag at most twice in total.
 - Healing outranks exploration. If no healing item is confirmed, a Pokémon Center is the priority.
+- **Bag check (once):** if memory has no bag entry, press START, then ITEM, use a healing item on Charmander if one exists, then close menus with B. Never save from the START menu. Open the bag at most twice in total.
 - **Do not enter tall grass (`~`) while Charmander is below half HP.**
 - If Charmander faints, the game returns you to the last Pokémon Center. That is acceptable. Do not freeze to avoid it.
-- At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialog, check party HP, then store one `verified:` memory entry.
 
 ## Battles
 
@@ -72,7 +74,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Continuing east along row seventeen.
 - **Repeat a direction** while each press changes Coords and the next tile is walkable.
 - **Tile counter:** after 3 presses with no Coords change, switch direction. After 5 presses on one tile, leave by any untested walkable direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
-- **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways (perpendicular), advance past the obstacle, then resume the original direction. This worked at (16,17).
+- **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past the obstacle, then resume the original direction. This worked at (16,17).
 - **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, you are looping. Stop walking that span and pick a new target from Current Route.
 - **Flexibility rule:** when a direction fails, change direction. Do not wait in place. Do not alternate two directions over the same two tiles more than 4 times.
 - `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
@@ -89,7 +91,8 @@ press_buttons(buttons=["RIGHT"], reasoning="Continuing east along row seventeen.
 Write `verified:` entries with the exact input and result. Mark unconfirmed ideas `unverified` and do not plan around them.
 
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press, from x=1 through x=16. A sign blocks the tile at about (17,17). Route around it by stepping DOWN to row 18, then continuing.
-- **Viridian City south of row 17 (verified this window):** from (16,17), DOWN reaches (16,18), then (16,19). Whether this is the Pokémon Center route is **unverified**.
+- **Viridian City south of row 17 (verified):** from (16,17), DOWN reaches (16,18), then (16,19).
+- **Viridian Pokémon Center door (verified):** from (20,26), RIGHT ×3 to (23,26), then UP enters the door at (23,25). Location changed to ViridianPokecenter.
 - **Viridian City west edge:** DOWN moved from (0,14) to (0,16). Row 16 eastward is **unverified**.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Oak's lab exit:** the exit door is at (5,11). From (5,6), DOWN ×5 reaches (5,11). One more DOWN warps to Pallet Town.
@@ -112,14 +115,15 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - Keep one active story objective at a time. When it is blocked, add one sub-objective that tests one specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press, never in place of one.
-- **Active objective:** heal Charmander at a Pokémon Center or with a healing item. Then continue toward Pewter City.
-- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area, reaching Viridian City.
+- **Active objective:** heal Charmander at the Viridian Pokémon Center (nurse dialog, then party HP check). Then continue toward Pewter City.
+- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area, reaching Viridian City, entering the Viridian Pokémon Center.
 
 ## Failure Handling
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
 - **Long analysis before a press:** also a lost step. Decide the direction in one sentence, then press.
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords change.
+- **Inside a building with no nurse adjacent:** walk toward the nearest NPC or counter with plain presses. Press A only when facing a person or object.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - **Dialog loop:** after 3 repeats, press B, move one tile, and approach from a different side.
 - **Grass encounter at low HP:** run immediately if HP is under 1/3, then leave the grass by the nearest non-grass tile.
@@ -130,11 +134,11 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 1. In battle or text: press A. In a wild battle at low HP: DOWN, RIGHT, A to run.
 2. If the last step produced no press, press now with a fresh plain-sentence reasoning. Make no other call first.
-3. Read Coords, Location, and MOVEMENT PREVIEW from the state text. At low HP, do not step onto `~`.
+3. Read Location, Coords, party HP, and MOVEMENT PREVIEW from the state text. At low HP, do not step onto `~`.
 4. Check the failed-direction list for this tile. Skip any direction already failed twice here.
 5. If Coords are unchanged after 3 presses, or the last 8 Coords hold 3 or fewer distinct tiles, apply Stuck Handling.
 6. If Coords changed on the last press and the next tile is walkable, repeat the same direction. On a verified clear row, multi-press up to 4.
 7. If Coords did not change, take the next untested direction, or step sideways around an obstacle.
 8. Otherwise press one step toward the current trip target, using only walkable, non-grass tiles when HP is low.
 9. Make the `press_buttons` call with a plain-sentence `reasoning`. Nothing else goes before it.
-10. At a Pokémon Center: heal, verify party HP, store one `verified:` entry, then continue toward Pewter City.
+10. At the Pokémon Center: talk to the nurse, verify party HP, store one `verified:` entry, then leave and continue toward Pewter City.
