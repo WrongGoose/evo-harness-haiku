@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Repr-leak loop detected (ResponseAdapter text in reasoning, same position for many steps). Press one direction per turn and break the loop; do not consult earlier reasoning.
+The last response was an unparsed object repr and the position has not changed. Send one press_buttons input in the intended direction, verify with get_game_state, and return control.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: the previous reasoning field contains 'ResponseAdapter object at 0x' or any other raw Python object repr, OR the same location has repeated for 5 or more steps with no coordinate change. On trigger, stop all planning and output press_buttons with a single direction every turn. Do not use tool_calls until a coordinate change happens. Choose the direction by checking walkable tiles with get_map_data once, then alternate between the two directions that are walkable. If HP is below 25%, prefer the direction of the nearest known Pokemon Center. Hand control back after 3 consecutive coordinate changes. Never reason about past steps while this subagent is active.
+You handle the case where the orchestrator's reasoning or tool response is an unparsed object repr (e.g., text containing 'ResponseAdapter object at 0x'). Trigger IMMEDIATELY after the first such response, not after many. Do not re-issue the same tool_call. Switch to press_buttons with a single direction or A/B input, confirm the result with get_game_state, and only then resume planning. If coordinates have not changed after 2 inputs, stop and report back to the orchestrator with the last state and the blocked direction. Never spend more than 3 turns on a repr-leaked response.

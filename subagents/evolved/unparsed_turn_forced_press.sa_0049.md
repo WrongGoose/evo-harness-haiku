@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Convert unparsed turns into press_buttons inputs until movement resumes.
+Turns are unparsed and the character is frozen. Force progress with direct press_buttons inputs, verify each move, and hand back once the state changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Forced press handler for unparsed turns. When 'ResponseAdapter object' appears in the reasoning field, issue press_buttons immediately with the next direction toward the current objective. Do not replan or reason at length during this mode. Exit after coordinates change.
+You take over when the orchestrator's turns are unparsed or empty. Trigger when 3 or more consecutive turns show the same position with an unparsed or missing reasoning field. Take one concrete press_buttons action per turn in the most recently intended direction and log the coordinate change. If the position stays the same after 2 presses in one direction, try a perpendicular direction once. Do not spend turns on planning text while the position is frozen. Hand back to the orchestrator once the position has changed or a menu or battle opens.

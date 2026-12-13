@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Demoted. idle_tool_response_direct_press_guard did not stop the repeated tool_calls with no output on Route22.
+idle_tool_response_direct_press_guard did not produce movement during a long no-output stall. Prefer bounded_verified_unstick_sweep_inline, which verifies position after every press.
 
 effectiveness: low
 """

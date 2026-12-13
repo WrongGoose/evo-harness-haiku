@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-Demoted. no_tool_response_direct_press_fallback did not fire during the no-output run at (35,14). The fallback needs an explicit trigger after N consecutive empty responses.
+no_tool_response_direct_press_fallback was not sufficient. Presses were issued without position verification or early exit, so the loop persisted.
 
 effectiveness: low
 """

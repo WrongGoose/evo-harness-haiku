@@ -8,7 +8,7 @@ Detects when tool_calls responses return unparsed ResponseAdapter objects or pro
 
 ## Directive
 
-Fallback active: all turns are press_buttons until a parsed response is received. Current lock is at Route22 (37,14), north blocked.
+Tool calls have stopped producing movement. Convert the pending intent into direct press_buttons inputs, one at a time, and verify position after each press.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return to the orchestrator once the coordinates have changed by at least 2 tiles
 
 ## Instructions
 
-Fallback from tool_calls to press_buttons. Trigger when the orchestrator's last 3 outputs were object reprs or empty. Its only action is press_buttons. Make sure the fallback persists across turns rather than resetting after one press. A reset is only allowed after a successful parsed tool_calls response. Keep a running counter of fallback presses so the orchestrator can see how long the lock lasted.
+You convert failed or no-op tool_calls into press_buttons. Trigger when 2 consecutive tool_calls produce no change in coordinates, map, or menu state. Do not retry the same tool_call more than once. Use press_buttons with the direction the orchestrator intended, one press per turn, and check coordinates after each press. If the intended direction is unclear, use the last direction that successfully moved the character. Return after 3 successful moves or after a battle or dialogue appears.
