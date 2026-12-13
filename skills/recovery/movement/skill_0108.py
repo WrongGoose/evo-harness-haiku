@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback. Did not engage during the 40-step no-output stall at ViridianCity (17,10).
+no_output_direct_press_fallback: did not trigger during an 50-step unparsed-response stall in ViridianCity. Prefer skill_0258-style position-verified sweeps, or the new unparsed_stall_direct_press_position_verify skill, which requires no model reasoning.
 
 effectiveness: low
 """

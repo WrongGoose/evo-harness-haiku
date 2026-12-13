@@ -8,7 +8,7 @@ Breaks zero-movement loops. When the player's coordinates are unchanged for 3 or
 
 ## Directive
 
-The player has not moved for several steps at the current tile. Force a movement input in an untried direction, verify the position changed, and return.
+Break the same-tile stall at the current coordinates by forcing a different direct button press, and escalate to npc_blocker_resolver if forced inputs still do not move the player.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Coordinates changed after a press (return success with the new tile), or 6 faile
 
 ## Instructions
 
-You are triggered when the player has not changed tile for several steps. Your only job is to produce movement.
-1. Read the current coordinates and the list of directions already attempted from this tile (from process_memory or blocked_direction_memory).
-2. Choose the first direction among UP, DOWN, LEFT, RIGHT that has not been tried from this tile in the last 5 steps. If all four have been tried, choose the direction whose target tile is marked open on the map and was not the last direction pressed.
-3. Issue exactly one press_buttons call with that single direction. Do NOT call planning, analysis, or query tools between the decision and the press.
-4. Call get_game_state. If the coordinates changed, return success with the new tile and the direction used. If they did not change, record that direction as blocked from this tile and go to step 2.
-5. Never spend more than one non-input tool call in a row without pressing a button. Reasoning about the map is limited to one sentence per attempt.
-6. If 6 attempts fail with no movement, return failure with the list of blocked directions so the orchestrator can switch to a different route or an interaction (talk, use item, or enter a door).
+Trigger threshold: if the player's coordinates have been identical or alternated between two tiles for 5 or more consecutive steps, stop planning and emit a direct press_buttons input on the next step. Do not emit tool_calls with unparsed or object-repr reasoning. Choose a direction not used in the last 6 steps, prefer one that leads to a tile not visited in the last 20 steps, and press exactly one button per step. If 3 forced inputs in a row produce no coordinate change, hand off to npc_blocker_resolver or direct_input_executor. Reasoning must be one short plain-English sentence with coordinates.
