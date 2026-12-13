@@ -1,6 +1,6 @@
 """stall_counter_trigger_recovery
 
-Stall counter should trigger on about 3 consecutive tool_call steps with unchanged position in the overworld. The Route 22 episode ran roughly 6 such steps in a row at (19,4) and about 15 at (16,5) before any recovery was attempted.
+stall_counter_trigger_recovery did not break the ~50-step same-coordinate stall at ViridianCity [18, 11]. Prefer bounded_unparsed_stall_sweep_position_verify, which checks position after each press and exits early.
 
-effectiveness: medium
+effectiveness: low
 """

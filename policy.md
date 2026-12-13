@@ -4,13 +4,11 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Diagnosis of Recent Failures (Steps 15851–15900)
+## Diagnosis of Recent Failures (Steps 15951–16000)
 
-- For 50 straight steps, every reply was a tool call whose reasoning was an object repr (`ResponseAdapter object at 0x...`). No `press_buttons` reached the game, so the character never moved.
-- Coords stayed at (18, 11) the whole time. The loop-warning marker fired on every step and was ignored.
-- The loop was self-sustaining: each lost step made the next one look like a loop, and no step pressed a button to break it.
-
-**Core fix: output discipline.** Only `press_buttons` moves the character. Memory writes, analysis, and other tool calls do not. Every step must end with a `press_buttons` call that has a plain-English reasoning sentence.
+- For 50 straight steps, every reply's reasoning was an object repr (`ResponseAdapter object at 0x...`). No `press_buttons` reached the game, so Coords stayed at (18, 11) the whole time.
+- The loop warning fired on every step and was ignored. Each lost step made the next one look like a loop, and nothing pressed a button to break the cycle.
+- **Core fix: output discipline.** Only a `press_buttons` call moves the character. Memory writes, analysis, and other tool calls do not. Every step must end with a `press_buttons` call that has a plain-English reasoning sentence.
 
 ## Rule 0: Every Step Is One `press_buttons` Call
 
@@ -31,7 +29,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call.
 
-**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze first. If two steps in a row were lost, send `B` again before anything else. If a repr-style reasoning appeared in your own last reply, treat it as a lost step and do not comment on it; just press.
+**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze first. If two steps in a row were lost, send `B` again before anything else. Do not comment on the lost steps; just press.
 
 ## Rule 1: Dialogue Breaker (Checked First)
 
@@ -46,7 +44,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 The loop-warning marker is a signal to change what you press, not a reason to think longer.
 
 - **Loop warning on 2 consecutive steps:** change direction on the next press. Do not re-read the map.
-- **Loop warning on 3+ consecutive steps:** the problem is your output, not the map. Send `B`, then one plain `press_buttons` per step, changing direction each time, until Coords change.
+- **Loop warning on 3+ consecutive steps:** send `B`, then one plain `press_buttons` per step, changing direction each time, until Coords change.
 - **Oscillation:** Coords alternate between the same 2 tiles for 6 steps. Stop pressing across that pair.
 - **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
 - **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead.
@@ -70,8 +68,11 @@ A failed press is information. Repeated failure at one spot means the belief beh
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
-- **NPCs at the north edge:** a girl at about (17, 9) blocks UP from (17, 10). A sleeping old man at about (18, 9) does not move when you press A from (18, 10) facing UP. Do not press UP into either of them.
-- **Unverified hypothesis:** the north exit is not at (17–19, 9). Test columns 16, 20, 22, 23, and 24 on row 10 (at most 3 UP presses each) before assuming the north edge is only reachable through the NPCs.
+- **NPCs at the north edge:** a girl at about (17, 9) blocks UP from (17, 10). A sleeping old man at about (18, 9) did not move after one A press from (18, 10) facing UP.
+- **Unverified hypotheses (test in this order, press, do not plan around them yet):**
+  1. The sleeping old man may wake or move after several more A presses from (18, 10) facing UP. Give him up to 6 A presses total, then stop.
+  2. The north exit may be in a column other than 17–19. Column-sweep row 10 at columns 16, 20, 22, 23, and 24 (at most 3 UP presses each).
+- **Route note:** the way north from Viridian leads toward Route 2 and then Pewter. Confirm the exit by a Location change or a new warp, not by assumption.
 
 ## Current Route: Toward Pewter City
 
@@ -82,10 +83,11 @@ A failed press is information. Repeated failure at one spot means the belief beh
 
 **Candidates, in order (press, do not analyze):**
 1. Close any open dialogue with Rule 1.
-2. Run the column sweep from Rule 3 on row 10, at most 3 UP presses per column.
-3. If the north route stays blocked, use the Escape (Rule 2) and test the west and east exits from the warp list.
-4. If an NPC blocks the way, step one tile sideways, advance past it, then resume.
-5. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates and call `read_guide` once.
+2. Try the old man hypothesis (up to 6 A presses from (18, 10) facing UP).
+3. Run the column sweep from Rule 3 on row 10, at most 3 UP presses per column.
+4. If the north route stays blocked, use the Escape (Rule 2) and test the west and east exits from the warp list.
+5. If an NPC blocks the way, step one tile sideways, advance past it, then resume.
+6. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates and call `read_guide` once.
 
 ## Exploration Rules
 
