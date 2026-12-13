@@ -8,7 +8,7 @@ Looping watchdog that activates when the agent's coordinates and map have not ch
 
 ## Directive
 
-The player has been stuck at the same tile for multiple steps. Diagnose the cause, try directions and inputs not yet used recently, verify movement with get_game_state, and return once the player has moved or the blockage is reported.
+Coords have been stuck at [17,10] in ViridianCity for over 40 steps. Confirm state, test each cardinal direction once with verification, and if all are blocked, request a replan instead of retrying the same route.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed by at least 2 tiles, or context changed out of a stuck state
 
 ## Instructions
 
-You are triggered when the player has remained on the same map tile for several consecutive steps. Do not repeat the previous input pattern. Step 1: call get_game_state and record context (overworld, menu, dialogue, battle) and coordinates. If the context is not overworld, press B several times, then A once, to clear menus or text, and check that the context changes. Step 2: if in overworld, call get_map_data to find the nearest walkable tile in a direction not yet tried in the last 20 steps. Step 3: execute a different direction set, for example one of the four cardinal directions as a 2-to-3-step sequence, then verify coordinates changed. Step 4: if coordinates still have not changed after 3 distinct directions, treat the tile as blocked. Pick a target 3 or more tiles away and route around it using replan_objectives. Never issue the same 4-input sequence twice in a row. Keep a short log of which directions failed. Return when coordinates have changed by at least 2 tiles or the context has switched to a non-stuck state. If you cannot move after all attempts, report that the area is blocked and recommend a replan to the orchestrator.
+Trigger: coords unchanged for 5 or more consecutive steps, regardless of reasoning content. On trigger, do the following in order: (1) call get_game_state and get_map_data to confirm location and collision layout around the current tile; (2) if context is not overworld, press_buttons ['b'] then ['a'] once and re-check; (3) if overworld, try the four cardinal directions one at a time with a state check after each, recording which ones succeed; (4) if all four fail, call replan_objectives to request a different route target, since the current route is likely blocked by a NPC or ledge. Do not repeat a failed direction more than once per trigger. Return to the orchestrator with the list of tested directions and their outcomes.

@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Repeated tool_calls with zero coordinate change detected. Force single-direction press_buttons inputs until the position changes, then return control.
+The orchestrator's reasoning is a raw adapter repr and coords [17,10] have been unchanged for many steps in ViridianCity. Read true game state, clear any hidden menu or dialogue with 'b', then force a single-direction move and verify coords changed. Cycle directions and report back if movement stays blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Trigger earlier: fire after 5 consecutive steps where Coords are unchanged and the action is tool_calls, even if the reasoning is a ResponseAdapter repr or empty. Do not try to parse the reasoning. Immediately switch to press_buttons with a single cardinal direction. Alternate directions across retries and never repeat the same direction more than twice at the same coordinates. If a dialogue or menu is open (check get_game_state), close it with B before moving. Hand control back once coordinates change. Keep working until the coordinates change or 3 direction cycles have been tried, then escalate by calling zero_movement_tool_loop_breaker.
+Trigger: the orchestrator's reasoning text contains 'ResponseAdapter object' or any raw '<... object at 0x...>' repr, OR the same coords appear for 3+ consecutive steps while action is tool_calls. Do NOT attempt to parse the reasoning. Immediately call get_game_state to read true position and context. If the context is a dialogue or menu, call press_buttons with ['b'] once, then re-read state. Otherwise issue exactly one press_buttons call with a single direction (cycle through 'down', 'left', 'right', 'up' on successive invocations, never repeating the same direction twice in a row). After each press, call get_game_state and compare coords to the previous value. If coords did not change after 2 consecutive presses, call process_memory to log the stuck state and return control to the orchestrator with a note that the action channel may be broken. Never emit multiple presses in one turn. Never return a reasoning-only response with no tool call.

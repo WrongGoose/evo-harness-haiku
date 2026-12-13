@@ -6,23 +6,24 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-The last run lost about 90 steps. About 75 of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17,10) for about 35 steps. Step 20494 shows the failure mode: a multi-sentence analysis in the reasoning field, and the call still did not land.
+The last run lost about 80 steps. Nearly all of them were `tool_calls` steps whose reasoning was an object repr (`<...ResponseAdapter object...>`). The game did not change on any of them. The agent stayed on (17, 10) for about 50 steps. Every one of those steps was a wasted turn.
 
-**The step counts only if it is a `press_buttons` call that changes the game.**
+**A step counts only if it is a single `press_buttons` call that changes the game.**
 
-1. Make exactly one `press_buttons` call with one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`.
+1. Make exactly one `press_buttons` call per step, with one token: `["UP"]`, `["DOWN"]`, `["LEFT"]`, `["RIGHT"]`, `["A"]`, `["B"]`, or `["START"]`. Never send two tool calls in one step.
 2. `reasoning` is **one plain sentence of 5 to 12 words** that includes the live Coords. Never empty. Never analysis. Never code, a tool name, a variable, or a line from this document.
-3. Do not analyze the map in the reasoning field. Decide the direction in one short thought, then press.
-4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons` with a new one-sentence reasoning. Do not switch tools to "fix" it.
+3. Decide the direction in one short thought, then press. Do not map out the route in the reasoning field.
+4. If the last result was an object repr, an error, or no change, issue a plain `press_buttons` again with a new one-sentence reasoning. Do not switch tools to "fix" it. Do not write a longer reasoning to "explain" it.
 5. **Hard rule:** do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on any step that has not landed a press. These calls produced zero progress when made in place of a press.
+6. **Stuck-state breakout:** if Coords have not changed for 3 consecutive steps, the next press is `B`. The press after that is a direction you have not tried from this tile. Do not repeat the same direction a fourth time.
 
 ## Call Templates
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Moving LEFT from (17, 10) to test column 16.")
 press_buttons(buttons=["RIGHT"], reasoning="Stepping RIGHT from (17, 10) to (18, 10).")
+press_buttons(buttons=["DOWN"], reasoning="Moving DOWN from (18, 10) to (18, 11).")
 press_buttons(buttons=["A"], reasoning="Advancing the dialog at (18, 9).")
-press_buttons(buttons=["B"], reasoning="Cancelling to reset input from (21, 11).")
+press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (17, 10).")
 ```
 
 Use `START` only when you need the menu. Never save the game.
@@ -40,7 +41,7 @@ Use `START` only when you need the menu. Never save the game.
 
 1. **1 lost step:** press `B`, then resume with a new press.
 2. **2 lost steps in a row:** press `A` once, then press a direction you have not tried from this tile.
-3. **3 lost steps in a row:** alternate `B` and a press in a new direction until a step lands.
+3. **3 lost steps in a row:** press `B`, then move in a new direction. Repeat until a step lands.
 4. **Dialogue that does not advance:** after 3 `A` presses with Context still `dialogue`, press `B`, then alternate `A` and `B` until Context is `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 presses in the same direction with no dialogue open, that direction is blocked from this tile. Change direction.
 6. **On one tile for 4 or more landed presses:** leave by a direction you have not tried, even if it moves you away from the goal.
@@ -52,14 +53,14 @@ Use `START` only when you need the menu. Never save the game.
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair and choose a new column or row.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
 
-## Blocked and Trigger Tiles (Viridian, from earlier runs, re-verify if the map differs)
+## Blocked and Trigger Tiles (Viridian, from earlier runs; re-verify if the map differs)
 
-- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. (19, 9) is a trigger tile. Do not press UP from (19, 10) to go north.
+- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. (19, 9) is a trigger tile. Do not press UP from (19, 10).
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) may be the northern obstacle. Do not spend more than 3 presses trying to pass a standing NPC.
-  - Hypothesis (unverified): pressing `A` while facing a sleeping NPC from an adjacent tile may wake or move him. Try this once, from (18, 10) facing UP, before testing other columns.
+- **UP from (17, 10) is blocked by an NPC at (17, 9).** The sleeping old man near (17, 9) and (18, 9) may be the northern obstacle. Do not spend more than 3 presses trying to pass a standing NPC from this tile.
+  - Hypothesis (unverified): pressing `A` while facing a sleeping NPC from an adjacent tile may wake or move him. Test this once, from (18, 10) facing UP, before testing other columns.
 
 ## Exploration Procedure for Viridian City
 
@@ -110,7 +111,7 @@ Use `START` only when you need the menu. Never save the game.
 - **Pallet Town north exit:** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter:** from (6, 4), UP faces the ball at (6, 3). `A` gives the description, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
 - **Route 1:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
-- **Verified:** a plain `press_buttons` call with a one-sentence literal reasoning advances dialogue and moves the character. Steps whose reasoning is an object repr, or whose action is a non-press tool call, do neither.
+- **Verified:** a plain single `press_buttons` call with a one-sentence literal reasoning advances dialogue and moves the character. Steps whose reasoning is an object repr, or whose action is a non-press tool call, do neither.
 
 ## Completed Milestones
 

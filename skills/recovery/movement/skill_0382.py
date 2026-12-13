@@ -1,6 +1,6 @@
 """position_stall_guard_code_escape
 
-Code-only stall breaker that does not depend on agent reasoning. It dismisses any dialogue with B, then cycles directions and checks the actual player_position after each press until it changes or the attempt budget runs out. Use when the same coords repeat across many steps or the reasoning is unparsed/garbled.
+position_stall_guard_code_escape did not exit the ViridianCity [17,10] loop over 50 steps. Consider chaining with the bounded same-tile escape skill.
 
-effectiveness: high
+effectiveness: low
 """
