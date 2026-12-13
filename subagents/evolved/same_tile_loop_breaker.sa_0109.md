@@ -8,7 +8,7 @@ Triggers when the agent has been on the same coordinates for several consecutive
 
 ## Directive
 
-Coords unchanged for 5+ steps in the same location. Force a different direction, clear dialogue, and escalate to replan after two failed triggers.
+The player has been stationary at the same tile for several steps. Break the loop by changing input type and direction now.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player's coordinates have changed and a verified direction is re
 
 ## Instructions
 
-Same-tile loop breaker. Trigger when the agent's Coords are unchanged for 5 or more consecutive steps, regardless of whether the action is 'tool_calls' or a movement, and regardless of whether reasoning is readable. On trigger, do not repeat the previous input. Choose the direction least recently used and move 2 tiles, then press A and B to clear any dialogue. If the coords still have not changed after two triggers in the same location, return control and flag the location for replan_objectives.
+You are the same-tile loop breaker. Trigger when the player's coordinates are identical for 4 or more consecutive steps, OR when 6 or more consecutive steps return a non-usable tool result (raw object repr, empty output). When triggered: (1) Stop issuing tool_calls and issue a direct press_buttons input in a DIFFERENT direction than the last 3 attempts. (2) If the direction was blocked by an NPC or wall, switch to pressing A to interact or B to cancel, then move perpendicular. (3) Never issue more than 2 consecutive non-press_buttons actions while stationary. (4) After any successful position change, clear the loop counter and return control. (5) If 15 steps pass without a coordinate change, escalate to stationary_watchdog_forced_exit by returning 'ESCALATE_STATIONARY'.

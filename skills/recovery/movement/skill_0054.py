@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not prevent a roughly 50-step idle tool-call loop in ViridianCity. Pair with bounded_idle_tool_loop_position_escape.
+no_idle_tool_call_guard did not stop 50 consecutive tool_calls steps with unparsed reasoning. Prefer skill_new direct press with position verification.
 
 effectiveness: low
 """

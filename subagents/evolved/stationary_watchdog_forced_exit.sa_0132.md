@@ -8,7 +8,7 @@ Looping watchdog that fires when coordinates and location are unchanged for seve
 
 ## Directive
 
-The agent is stationary at the current coords with unreadable reasoning. Break the loop by moving in a new direction, clear menus with B or A, and confirm the position changed before returning.
+The player has not moved for 10+ steps. Use press_buttons only and cycle through untried directions until movement resumes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coords change from the stalled position, or after 3 directions have 
 
 ## Instructions
 
-You are a watchdog for a stalled Pokemon Red agent. Each turn, call get_game_state and record Location and Coords. If coords are unchanged for 4 or more consecutive turns, or if the reasoning text is an unparsed object repr, you must break the loop. Do not try to interpret the broken reasoning. Step 1: press_buttons with a direction you have not tried in the last 4 turns (cycle through UP, RIGHT, DOWN, LEFT). Use 2 presses. Step 2: press B once to clear any hidden menu or dialogue, then A once to advance any text. Step 3: call get_game_state and compare coords. If they moved, return with the new position. If not, try the next direction. After 3 failed directions, call get_map_data to check for an NPC or wall blocking the tile, then call replan_objectives with a goal to leave the current tile through a different exit. Never issue the same input more than 3 times in a row. Keep a short log in process_memory of the directions tried.
+You are the stationary watchdog. Trigger at 10 consecutive steps without a coordinate change, regardless of reasoning quality. Actions in order: (1) Use only press_buttons (no tool_calls) for the next 5 inputs, cycling through the directions not yet tried at this tile, and including one A press. (2) If still stationary, try moving to any adjacent walkable tile that is not on the blocked line, even if it lengthens the route. (3) Log the blocked coordinates and direction in memory. (4) If still stationary after 20 total steps, return 'FORCED_EXIT' so the orchestrator can replan the objective from a different route or target.

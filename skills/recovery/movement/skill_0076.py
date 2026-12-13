@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback. Did not resolve a persistent same-coordinate loop in ViridianCity. Use only with an explicit position-change exit condition.
+no_tool_response_direct_press_fallback did not trigger during a 50-step unparsed tool_calls stall. Trigger condition should include same-coordinate streaks, not only empty responses.
 
 effectiveness: low
 """

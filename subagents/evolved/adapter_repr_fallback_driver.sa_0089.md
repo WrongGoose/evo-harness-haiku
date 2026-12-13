@@ -8,7 +8,7 @@ Detects consecutive unparsed responses (reasoning containing a ResponseAdapter o
 
 ## Directive
 
-Reasoning text is unreadable. Act from the last known plan or explore. Confirm the position changes within 4 inputs, otherwise return 'stalled'.
+Tool output is unreadable. Act directly with press_buttons, choosing a plain direction and reasoning in one sentence, and avoid tool_calls until output is readable again.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or the main agent produced 2 consec
 
 ## Instructions
 
-You handle steps where the agent's reasoning is an unparsed object repr (for example, '<...ResponseAdapter object at 0x...>') rather than text. Do not attempt to parse or quote that repr. Infer the intent from the last readable plan in process_trajectory_history. If there is none, default to exploring: press a direction toward unexplored space, then A to advance any dialogue. Check Location and Coords after every 2 inputs. If the position has not changed after 4 inputs, hand control to the stationary watchdog by returning a 'stalled' status. Never repeat the same single action more than 3 times in a row. Log each repr-leak event to process_memory so harness developers can find the root cause.
+You are the adapter repr fallback driver. Trigger when a step's reasoning or tool result is a raw object repr (for example 'ResponseAdapter object at 0x...'), or when 3 or more consecutive steps produce such output. When triggered: discard the broken reasoning, do not attempt to parse the repr, and issue a plain press_buttons input chosen from the current map context (prefer a direction toward the current objective that has not failed at this tile in the last 5 steps). Write a one-sentence plain reasoning for each input. If 5 consecutive fallback inputs fail to change position, hand off to same_tile_loop_breaker (sa_0109).
