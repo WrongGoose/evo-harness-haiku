@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-Direct-mode trigger did not engage during the stall; agent kept issuing tool_calls without movement.
+No-output stall trigger to direct mode did not resolve the stall in this trajectory. Pair it with bounded recovery actions that verify state after every press.
 
 effectiveness: low
 """

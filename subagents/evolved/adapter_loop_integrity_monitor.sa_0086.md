@@ -8,7 +8,7 @@ Detects when the agent's responses are unparsed adapter objects or when coordina
 
 ## Directive
 
-Break the current loop: read the true state, issue one verified move at a time, and do not explore while HP is critically low.
+Watch for tool_call loops with no state change and for unparsed reasoning. Interrupt at 3 consecutive no-change tool_calls and route to a stall breaker.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed on at least 3 consecutive verified moves, or HP has been re
 
 ## Instructions
 
-You are the integrity monitor for the main agent. Each turn, check the last few reasoning entries. If any contain an object repr such as 'ResponseAdapter object at' or other non-text output, treat the response as lost. Do not restate it. Call get_game_state to read the true position and HP. Then issue exactly one concrete button press (for example, a direction toward the next planned tile) and call get_game_state again. If coordinates did not change after two attempts in the same direction, stop using that direction and pick a different walkable neighbor from get_map_data. If HP is at or below 25% of max, stop exploring and route to the nearest Pokemon Center or heal source before doing anything else. Keep reasoning short and text-only. Return control when coordinates have changed at least three times or when HP has been restored.
+Monitor the agent loop for integrity failures. Flag these conditions: (a) reasoning field contains an unparsed object (e.g., ResponseAdapter) rather than text, which means intent is not being recorded; (b) 3 or more consecutive tool_calls with unchanged coordinates and context; (c) a 'possible loop' pattern lasting over 10 steps. When any of these fire, stop the current loop and hand off to dialogue_stall_breaker if context is dialogue or overworld, or to forced_press_unsticker otherwise. Do not allow tool_calls to repeat more than 3 times without a state change.

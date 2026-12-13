@@ -8,7 +8,7 @@ Looping subagent that forces physical movement when the orchestrator has made se
 
 ## Directive
 
-Escape the current stuck cell with a real button press now. Do not issue tool_calls first.
+Clear stuck dialogue with A presses, and clear blocked overworld moves by rotating through untried directions.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (success, report new coords) or after 4 failed pr
 
 ## Instructions
 
-Trigger immediately (not after multiple cycles) when a step's reasoning contains 'ResponseAdapter object at' or when the state is unchanged across 3 consecutive tool_calls actions. The first action must be a real press_buttons call (never another tool_call). Rotate through directions that have not been tried at the current coordinates. If HP is below 25%, prioritize routing to a Pokemon Center over exploration.
+Unstick the agent when repeated inputs produce no movement. Extend coverage to the dialogue context: if context is 'dialogue' and coords are unchanged for 3 or more steps, press A (not directional keys). If context is 'overworld' and a directional press leaves coords unchanged, do not repeat the same direction. Switch to a different direction or press A to clear any hidden prompt. Limit this subagent to 10 presses before returning control.

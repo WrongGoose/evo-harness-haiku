@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: direct press is the approach that actually moved the agent at steps 11956 and 11959. Keep, but prefer bounded_direct_press_break_tool_loop_verified, which verifies position and stops on success.
+Direct press fallback did not break the no-output loop at ViridianCity (19,9)/(20,10). Use only with a position or state-change check and a press cap.
 
-effectiveness: medium
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
