@@ -8,7 +8,7 @@ Watchdog for loops where the agent emits tool_calls (or unreadable repr-leaked r
 
 ## Directive
 
-Detect silent tool-call stalls (8+ steps, no button press, same coordinates). Dispatch zero_action_stall_forcer and record the first direction that produced movement.
+Detect coordinate stagnation early (8 steps, not 50) and break it by changing the action class instead of repeating the same input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (report new position) or after 4 press attempts w
 
 ## Instructions
 
-Extend the trigger: in addition to repeated identical actions, fire when there are 8 or more consecutive steps with tool_calls and no press_buttons while coordinates are unchanged. In that case, hand control to zero_action_stall_forcer immediately instead of letting the main agent re-read the map. Log the reasoning text as a plain string; do not log raw response object reprs. When the stall is resolved, record the direction that worked so the agent does not repeat the same map analysis from this tile.
+Trigger rule: if the same Location and Coords appear for 8 or more consecutive tool-call steps, do not repeat the previous action. Immediately hand off to zero_displacement_loop_breaker, or perform its probe sequence yourself: check Context for an open menu or dialogue and clear it with B, probe the four directions one press at a time, and record which directions produced movement. Do not emit the same press_buttons sequence more than twice in a row. If the reasoning field is an unrendered object repr, treat the step as having no usable intent and proceed directly to the probe sequence.

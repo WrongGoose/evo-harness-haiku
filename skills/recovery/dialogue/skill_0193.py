@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-No-op tool loop guard did not break a 50-step tool_calls loop with unchanged position. Needs a position-change trigger, not only a no-output trigger.
+no_op_tool_loop_guard did not break a 50-step tool_call stall at ViridianCity [18,11] with unparsed reasoning. Use stuck_position_breaker_bounded_escape instead.
 
 effectiveness: low
 """
