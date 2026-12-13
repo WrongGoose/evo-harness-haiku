@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-No-idle-tool-call guard did not trigger during a 50-step no-output stall. Needs a hard step counter and a forced code-side move.
+Guard against no-output tool calls did not stop repeated no-output steps. Pair it with a bounded direct press that checks position.
 
 effectiveness: low
 """

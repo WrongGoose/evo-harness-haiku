@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-No-output direct press fallback did not reliably end the 30-step Route22 stall at (17,14). Prefer position-verified bounded sweeps (see new no_output_position_stall_breaker_bounded).
+Direct press fallback worked when the agent used press_buttons directly (steps 8167-8170 and 8196-8197 moved the player). Keep as a primary fallback, but add a position check and a step limit.
 
-effectiveness: low
+effectiveness: medium
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

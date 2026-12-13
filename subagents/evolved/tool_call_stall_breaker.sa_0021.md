@@ -8,7 +8,7 @@ Detects when tool_calls return no effect (coordinates and context unchanged over
 
 ## Directive
 
-Break a stalled tool-call loop by switching input modality and changing game state.
+Break same-coordinate stalls within 5 turns by forcing a press_buttons in a new direction and re-reading the game state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates have changed from the stall position (report the new coo
 
 ## Instructions
 
-Trigger when the same tool call pattern produces 5 or more identical or unparsed results in a row. Do not keep retrying tool_calls. Switch to press_buttons to change the game state, then resume normal operation. If in battle with HP below 25 percent, prioritize the escape route described in low_hp_battle_escape rather than further tool_calls.
+Trigger: 5 or more consecutive turns at the same coordinates, whether tool_calls or press_buttons. Immediately call get_game_state. If the position is unchanged, press_buttons with a direction that was not tried in the last 5 turns. Do not call tool_calls more than once without an intervening press_buttons. A turn with a raw object repr does not count as progress.

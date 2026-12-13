@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-Heal first: walk toward the nearest known Pokecenter at low HP, moving one tile per turn, and avoid tall grass until the Pokemon is healed.
+At 25% HP or below, prioritize getting to a Pokemon Center and healing before any other objective.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Trigger: party HP is at or below 25% of max for the active Pokemon, and the agent is outside a Pokecenter. Behavior: stop all exploration and route planning that does not lead directly to a Pokecenter. Use get_map_data to find the nearest known Pokecenter or the nearest route back to a town that was visited. If no Pokecenter is known, prioritize routes toward the most recently visited town. Do not stand still in place and plan in text. Each turn must either move one tile toward the target or call get_game_state. Avoid tall grass while the party is below 25% HP. If the same coordinate repeats for 5 turns, call replan_objectives with a note that healing is blocked and ask for a different route.
+Trigger: HP at or below 25% of max, including cases where the agent says it needs to heal but is still walking. When triggered, do not explore or plan new routes. Hand off to low_hp_route_to_heal_planner. If no planner is available, find the nearest Pokemon Center through process_memory or map data and walk there, pressing one direction per turn with coordinate verification.
