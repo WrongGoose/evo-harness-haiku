@@ -4,22 +4,22 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: One Plain Button Press Per Step
+## Rule 0: Every Step Ends in a Real Button Press
 
-The largest source of lost progress so far is malformed output. In steps 14151–14163, 14165–14190, and 14192–14198, the `reasoning` field was a Python object repr, and most of those steps made no press. Progress came only from the steps that pressed a button.
+The largest loss of progress so far is output that never presses. In steps 14251–14300, 45 of 50 steps had a `reasoning` field that was a Python object repr (`<...ResponseAdapter object at 0x...>`) and made no movement. Coords stayed at (21, 10) for the entire window. Only step 14287 gave a readable reasoning, and it pressed nothing useful.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 4. **`reasoning` is one plain English sentence, under 10 words, with literal coordinates.** Examples:
-   - `"Stepping right from (21, 10)."`
-   - `"Testing DOWN from (20, 10)."`
+   - `"Pressing UP from (21, 10)."`
+   - `"Stepping right from (20, 10)."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
-5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
+5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Writing a summary of your own state into `reasoning` is also a failure: keep it to the action and the coordinates.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Stepping right from (21, 10).")
+press_buttons(buttons=["UP"], reasoning="Pressing UP from (21, 10).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
@@ -30,32 +30,33 @@ press_buttons(buttons=["RIGHT"], reasoning="Stepping right from (21, 10).")
 
 ## Break Loops by Pressing
 
-Re-reading the map is not progress. A failed press is progress, because it tells you something.
+A failed press is progress, because it tells you something. Re-reading the map is not.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
-- **Loop warning:** if the "possible loop" marker appears for more than 2 steps, the cause is a non-press output. Fix the output (Rule 0), then press.
+- **Loop warning:** if the "possible loop" marker appears for more than 2 steps, the cause is a non-press output. Fix the output (Rule 0), then press. Do not keep re-reading the same state.
 
 ## Current Position and Known Blocks: Viridian City
 
-- **Last known state:** Coords (21, 10), Context overworld. Last verified press: RIGHT from (20, 10) to (21, 10).
-- **Verified:** UP from (20, 10) does not move you (step 14191). Treat (20, 9) as blocked.
+- **Last known state:** Coords (21, 10), Context overworld. Stuck here for about 50 steps due to malformed output, not a verified wall.
+- **Verified:** UP from (20, 10) does not move you. Treat (20, 9) as blocked.
 - **Verified:** UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
-- **Two-strike limit reached:** do not press UP from (19, 10), (19, 9), or (20, 10) again until a different route has been tried.
-- A sleeping NPC (old man) was seen at (18, 9). **Unverified:** a sleeping NPC near an exit may block the path until spoken to. Test only by standing adjacent and pressing `A` toward him once, then reading the result. Do not route through (18, 9).
+- **Unverified:** UP from (21, 10). Step 14287 claimed a door was above, but no press from (21, 10) has been recorded. Test it: one UP press, then read the result.
+- **Two-strike limit:** do not press UP from (19, 10), (19, 9), or (20, 10) again until a different route has been tried.
+- A sleeping NPC (old man) was seen at (18, 9). **Unverified:** the sleeping NPC near the north path may block the way until spoken to. Test only by standing adjacent and pressing `A` toward him once, then reading the result. Do not route through (18, 9).
 - Do not re-enter ViridianNicknameHouse unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
 1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
-2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text. Pewter City is reached through the northern route, so the exit to find is the north one.
+2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text. Pewter City is reached through the northern route.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Finding the north exit (presses, in order):**
-1. From (21, 10), test UP at most 3 times. If blocked, test RIGHT and DOWN from (21, 10), one press each.
+1. From (21, 10), press UP once. If it moves, continue UP while each press changes Coords and the next tile is walkable. If blocked, test RIGHT and DOWN from (21, 10), one press each.
 2. Test columns x=22 and x=23 on row 10 and row 9 in the same way (at most 3 UP presses per column).
 3. If all are blocked, return to (17, 10) if walkable, then test UP at most 3 times there.
 4. If still blocked, route to (18, 15) via column x=18 and test (18, 14).

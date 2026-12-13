@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The orchestrator's reasoning is unreadable or the position has been unchanged for 5+ steps. Break the loop immediately using a fixed direct movement sequence, verify coordinates change, then return control with a one-line status.
+The model's reasoning is leaking as an object repr and the agent is stalled. Break the repetition by choosing a new action from the actual map state and resume normal play.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-You are triggered when the orchestrator's reasoning field is not readable text (e.g., contains 'ResponseAdapter object at 0x...') or when the same coordinates repeat for 5+ consecutive steps while the action is tool_calls. Do NOT try to interpret the reasoning. Instead, immediately ignore the prior plan and execute a concrete, content-independent escape: (1) call get_game_state to confirm location and coords; (2) if a dialog or menu is open, press B up to 3 times, then press START and B to close menus; (3) press a fixed, direct movement sequence away from the current tile, choosing the direction that is most likely open (for ViridianCity near a Pokemon Center, try LEFT x3 then UP x3); (4) after each press, verify coords changed via get_game_state. If coords changed, return control with a short plain-text note: 'Breaker moved to <coords>, resume normal planning.' If coords did not change after 3 different directions, call press_buttons with A then B and return 'Breaker failed: blocked on all tried directions at <coords>'. Keep all output in plain English, no object reprs. Never loop more than 12 tool calls.
+Trigger when the reasoning or response field contains a Python object repr (for example '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>') rather than natural-language text. Do not attempt to parse that string. Instead, decide the next action from get_game_state and get_map_data. If the same repr appears for more than 3 consecutive steps AND coordinates are unchanged, hand control to no_move_loop_breaker behavior: change the input direction, and do not repeat an input that has failed twice. Log the repr-leak event in the summary so the harness can be fixed. Return once a non-repr reasoning step is produced or coordinates change.
