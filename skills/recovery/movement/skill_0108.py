@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-Direct press is the working fallback, but it should be bounded by a max_tries and a position check, as in direct_press_until_position_changes_bounded.
+no_output_direct_press_fallback did not break a 50-step same-tile loop at Route22 [37,14]. Prefer skill bounded_clear_and_unstick_verified_inline, which verifies position change and exits.
 
-effectiveness: medium
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
