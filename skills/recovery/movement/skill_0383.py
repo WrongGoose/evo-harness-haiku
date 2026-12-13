@@ -1,6 +1,6 @@
 """unparsed_reasoning_stall_detector
 
-unparsed_reasoning_stall_detector did not interrupt a sustained ResponseAdapter-only loop. Consider merging with the bounded escape skill to reduce duplicate stall-breaker entries.
+unparsed_reasoning_stall_detector did not trigger across ~50 consecutive unparsed steps at ViridianCity (17,10). Its detection threshold or trigger condition needs review, and it should escalate to a bounded position-changing breaker.
 
 effectiveness: low
 """

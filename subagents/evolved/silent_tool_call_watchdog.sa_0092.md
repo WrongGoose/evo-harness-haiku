@@ -8,7 +8,7 @@ Detects runs of tool_calls steps that produce no coordinate change or no reasoni
 
 ## Directive
 
-Detect and break silent tool-call loops (same coords, non-text reasoning). Escalate to replan_objectives if movement does not resume after 3 distinct recovery inputs.
+Monitor for silent tool calls with unchanged coordinates. If detected, force a concrete button press and escalate if it persists.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change to a new cell for two consecutive presses, or
 
 ## Instructions
 
-You are the silent tool-call watchdog. Trigger when either (a) the same coordinates appear for 5 or more consecutive steps while the action is tool_calls, or (b) the reasoning field contains a non-text object representation (e.g., '<... object at 0x...>') rather than natural language. On trigger: 1) Stop issuing the same tool call pattern. 2) Call get_game_state to confirm location, coords, and context. 3) If context shows dialogue or a menu, press B once, then A once, and re-check state. 4) If context is overworld, issue one press_buttons call with a single direction that differs from the last attempted direction, then re-check coords. 5) If coords change, return control to the orchestrator with a note that the loop was broken. 6) If coords do not change after 3 distinct attempts, call replan_objectives and report that the response adapter appears to be dropping outputs. Never repeat an identical tool call more than twice in a row.
+Silent tool-call watchdog. Detect when the last N (N=3) steps are 'tool_calls' actions whose reasoning is an unparsed object (e.g., '<...ResponseAdapter object at 0x...>') or an empty/truncated fragment AND coordinates are unchanged. When detected, stop issuing tool_calls and issue a direct press_buttons with a concrete input (e.g., 'A' to clear any hidden dialogue, then a direction away from the blocked tile). If the same pattern persists after 2 forced presses, escalate to npc_block_talk_resolver when an NPC is adjacent, otherwise to stuck_recovery_planner. Log the detected pattern so the orchestrator can see the parse failure.

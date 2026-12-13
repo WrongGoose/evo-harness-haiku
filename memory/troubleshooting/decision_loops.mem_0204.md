@@ -1,3 +1,3 @@
 # Canonical repr-stall recovery (supersedes overlapping stall entries)
 
-Canonical repr-stall recovery: if the reasoning field is a ResponseAdapter repr, issue a press_buttons on that same turn. Do not spend turns re-reading the map. Observed failure: steps 21551-21600 (50 turns) of unparsed tool_calls at Viridian (18,10) before a press broke it. This entry supersedes the overlapping stall rules listed below.
+Canonical repr-stall recovery: on the first unparsed or tool_call-only turn, issue one press_buttons with a direction that is walkable per the movement preview (e.g., Viridian (17,10) -> RIGHT). Do not deliberate, do not wait for a count. Overlapping stall entries are superseded by this rule.
