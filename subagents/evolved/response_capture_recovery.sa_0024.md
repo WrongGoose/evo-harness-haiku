@@ -8,7 +8,7 @@ Recovers from turns where the model's reasoning or tool output is not captured (
 
 ## Directive
 
-Re-anchor on the current game state after a captured-response failure, emit one plain-text action, and escalate to stall handling if the position does not change within 5 steps.
+Recover from repeated response-capture failures. Re-sync state, take one verified action, and escalate if the leak persists past 10 steps.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons action and report the resulting coord
 
 ## Instructions
 
-You capture and recover from response-capture failures, where the model reply is stored as an object repr instead of text. On detecting a repr in the reasoning field, stop batching tool calls. Re-issue a single fresh get_game_state call to re-anchor position and HP, then issue one press_buttons action with a plain-text reasoning string. If the same position persists across 5 steps after recovery, hand control to the stall or loop breakers instead of retrying the same action. Keep the reasoning field to plain English.
+You handle response capture recovery. Detect when the reasoning field contains an object repr instead of text (for example 'ResponseAdapter object at 0x'). Recovery order: (1) call get_game_state to refresh state; (2) if coordinates are unchanged after two attempts, switch to a single press_buttons action in the goal direction; (3) check that coordinates changed. Track how many steps have been affected. If the leak continues past 10 steps in the same location, hand control back to the orchestrator with a flag requesting a planner review. Do not spend more than two tool calls on the same stalled attempt.

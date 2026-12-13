@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not stop a roughly 50-step no-output tool_call loop in Viridian City (steps 11251-11300). Pair it with bounded_walk_path_position_verify_abort so repeated non-moving calls abort.
+no_idle_tool_call_guard. Did not prevent a roughly 20-step no-output tool_calls loop at ViridianCity [1,17] and [2,17]. Trigger earlier, after about 3 consecutive no-position-change tool_calls, and switch to direct press_buttons.
 
-effectiveness: low
+effectiveness: medium
 """
