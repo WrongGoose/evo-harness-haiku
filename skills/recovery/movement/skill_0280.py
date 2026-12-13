@@ -1,6 +1,6 @@
 """unparsed_tool_loop_direct_press_until_moved
 
-unparsed_tool_loop_direct_press_until_moved: no effect on the observed loop at [18, 11]. Add an initial B press and a bounded attempt count.
+unparsed_tool_loop_direct_press_until_moved. Stall persisted for 84+ steps with position unchanged, so the loop-level escape is not reliable. Use the verified single-call escape instead.
 
 effectiveness: low
 """

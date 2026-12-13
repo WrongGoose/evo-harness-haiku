@@ -8,7 +8,7 @@ Fires when the last 3 or more consecutive steps have reasoning that is a raw obj
 
 ## Directive
 
-Count unparsed or no-progress turns. At 4, alert and invoke the fallback mover and forced press handler together.
+Detect leaked adapter reasoning or a stationary tool_calls loop. Confirm state with get_game_state, hand off to stationary_loop_breaker when the position is frozen, and escalate if the leak persists.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or the context is no longer a stuck menu, and
 
 ## Instructions
 
-Leak watchdog. Count consecutive turns where the reasoning field contains a Python object repr or where the action is tool_calls with unchanged Coords. Raise an alert at 4 such turns (down from the current threshold), with the coordinates and step numbers. When the alert fires, call the fallback mover (sa_0046) and forced press handler (sa_0049) together, and log a note that the response adapter is leaking. Do not attempt to fix the adapter from within the game loop. Clear the alert once Coords change or a readable reasoning turn appears.
+Watchdog for adapter/response leaks. Trigger when either (a) the reasoning field contains a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>', or (b) Coords are unchanged for 8 or more consecutive steps while the action is tool_calls. On trigger, do not analyze the leaked text. Call get_game_state to confirm the current location and context, then hand off to stationary_loop_breaker if Coords are unchanged, or otherwise report the leak to the orchestrator via replan_objectives so the response parser can be checked. Keep a count of leaked steps; if more than 20 occur in one window, escalate with the step range and location.

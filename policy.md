@@ -6,14 +6,14 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Core Rule
 
-The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. If your last several steps produced no press, the problem is the call, not the map. Fix the call before you think about the map.
+The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. Recent history shows 50+ steps with Coords frozen at (18, 10), Location ViridianCity, and reasoning recorded as an object repr. No press landed during that time. When presses are not landing, the problem is the call, not the map. Fix the call before you think about the map.
 
 ## Rule 0: Output Integrity (check before every call)
 
-1. Every step ends with one `press_buttons` call. Do not call any other tool first, except under the Persistent-failure protocol below.
-2. Write no prose before the call. Do not describe the map, count tiles, or plan in text. Planning happens in your head, and only the press goes out.
+1. Every step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
+2. Write no prose before the call. Do not describe the map, count tiles, or plan in text. Planning happens internally. Only the press goes out.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one short sentence with literal numbers. Fill in a template:
+4. `reasoning` is one short sentence filled in from a template with literal numbers:
    - `"Pressing [DIR] from ([x], [y])."`
    - `"Advancing the dialog."`
    - `"Pressing A to talk."`
@@ -24,21 +24,18 @@ The game moves only when a valid `press_buttons` call goes out with a plain-Engl
 
 Correct call:
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
+press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 10).")
 ```
 
-## Lost-Step Protocol
+## Lost-Step Protocol (escalate fast)
 
-A step is **lost** if its `reasoning` was not a literal template string, or if it sent no press. Recent history shows this failure happening for more than 35 consecutive steps, with the position frozen at (18, 11) and then (18, 10). Do not let that happen again.
+A step is **lost** if its `reasoning` was not a literal template string, or if it sent no press. Previous runs kept repeating lost steps for 50+ steps. Do not allow that.
 
-- **1st or 2nd lost step in a row:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain templated presses.
-- **3rd consecutive lost step (mandatory):**
-  1. Send `press_buttons(["B"], reasoning="Cancelling to reset input.")`.
-  2. Call `evolve_harness` with reasoning that names the failure, for example: "reasoning rendered as object repr for 3+ steps, no press landed, Coords stuck at (18, 10)."
-  3. Resume single plain presses from the templates.
-  4. Do not wait for the automatic evolution cycle. Do not reason about the map while presses are failing.
+- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume templated presses.
+- **2nd lost step in a row:** call `evolve_harness` immediately, with reasoning that names the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send a single templated press.
+- **Do not repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
 
-**Silent-press check:** if your reasoning is valid but Coords and Context have not changed after 6 presses in a row, send `A` once, then `B` once, to confirm the game responds to input. If it still does not, call `evolve_harness` and report it. Do not keep pressing the same direction.
+**Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report it. Do not keep pressing the same direction.
 
 ## Per-Step Checklist
 
@@ -99,15 +96,15 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing.
+- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing. Earlier attempts at this tile produced no landed presses, so treat every earlier result from this tile as unconfirmed until a press visibly changes Coords or Context.
 - **Verified blocked:**
   - UP from (20, 10), (22, 10), (24, 10).
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
-- **NPCs at the north edge:** a girl near (17, 9) blocks UP from (17, 10). A sleeping old man at (18, 9) is directly north of (18, 10). Pressing A from (18, 10) facing UP did not visibly change anything in the last attempt, and those presses were not confirmed as landing (see lost-step history), so retest it with plain presses.
+- **NPCs at the north edge:** a girl near (17, 9) blocks UP from (17, 10). A sleeping old man at (18, 9) is directly north of (18, 10).
 - **Candidates, in order (press, do not analyze):**
-  1. Old man: from (18, 10), press UP once to face him (the press should not move you), then press A up to 6 times with "Pressing A to talk." Stop when the dialog changes or he moves. Check Coords after each A.
+  1. Old man: from (18, 10), press UP once to face him, then press A up to 6 times with "Pressing A to talk." Stop when the dialog changes or he moves. Check Coords after each A.
   2. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
   3. If the north route stays blocked, test the west and east exits from the warp list in the state text.
   4. If a candidate fails for about 30 real presses, switch candidates and call `read_guide` once.
