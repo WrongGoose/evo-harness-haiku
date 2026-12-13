@@ -1,6 +1,6 @@
 """detect_unparsed_reasoning_loop
 
-Detects unparsed reasoning loops but did not break a 50-step stall at ViridianCity [21,10]. Should be chained with coord_stall_bounded_sweep_verified, which performs a position-verified escape.
+Detects unparsed reasoning loops, but in the latest trajectory it did not stop repeated tool_calls with no movement. Pair it with a bounded, position-verified press skill (e.g., bounded_building_exit_then_north_verified).
 
 effectiveness: low
 """

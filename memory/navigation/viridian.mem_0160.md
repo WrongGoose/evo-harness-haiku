@@ -1,3 +1,3 @@
 # Nickname house exit
 
-ViridianNicknameHouse: standing on the exit tile at (2,7) does not trigger the warp. Press DOWN once (press_buttons) to step to (2,8) and exit to ViridianCity at about (21,10). Don't re-read the map or wait at (2,7).
+Nickname house exit: pressing DOWN from the door tile (2,7) leaves the house and lands at Viridian (21,10). Verified at steps 12555-12570. Pressing RIGHT from (21,10) moves to (22,10). The house door is not a loop; leave with one press_buttons.

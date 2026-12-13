@@ -4,18 +4,18 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Last known state (stale until checked):** Location ViridianCity, Coords (21, 10), Context overworld. Steps 12451–12500 were mostly lost: the agent emitted no `press_buttons` call for about 45 of 50 steps, and each reasoning field was a Python object repr. Only steps 12457 and 12475 contained a real action, and step 12475 (DOWN from the house door) worked. Confirm the current state before acting.
+**Last known state (stale until checked):** Location ViridianCity, Coords (22, 10), Context overworld. Steps 12551–12600 were mostly lost. Most steps returned `tool_calls` with a Python object repr as reasoning and produced no button press. The agent also cycled between ViridianNicknameHouse (2,7) and Viridian City (21,10)/(22,10) without testing a new exit. Confirm the live state before acting.
 
 ## Rule 0: Every Step Is One Press
 
-Most of the last 50 steps produced no action. The map, objectives, and memory were not the cause. Output format was.
+The last 50 steps failed because of output format, not because of the map. Most steps made no press at all.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `process_trajectory_history`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. Choose the input in one short sentence, then call `press_buttons`.
-3. `reasoning` must be a plain English sentence under 10 words, written fresh for this step. Examples:
+3. `reasoning` is a plain English sentence under 10 words, written fresh for this step:
    - `"Walking up the open column."`
    - `"Advancing the dialog."`
-   - `"Stepping right around the sign."`
+   - `"Testing north from here."`
 4. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. Never pass a tool result or Python object as a value.
 5. Keep thinking short. A long think is a lost step.
 
@@ -25,44 +25,32 @@ press_buttons(buttons=["UP"], reasoning="Testing north from here.")
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` a plain sentence with no brackets or object text? If either check fails, rewrite the call and send it.
 
-**Lockout check:** If the last step had no valid press, the next call is a single `press_buttons` (`UP` or `A`), and nothing else. If the last 2 steps had no valid press, do the same. If the last 3 did not, send only `press_buttons` until Coords or Context changes.
+**Lockout check:** If the last step had no valid press, the next call is a single `press_buttons` (`UP` or `A`) and nothing else. If the last 2 steps had no valid press, do the same. If the last 3 did not, send only `press_buttons` until Coords or Context changes.
 
 **Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`.
 
-## Stuck Handling
+## Stop the House/City Loop
 
-A position that does not change after a press is a result to read, not a reason to call tools.
-
-1. Press the direction once. If Coords change, continue one press at a time.
-2. If it does not move, press `LEFT` once, then `RIGHT` once, and use whichever side moves.
-3. If neither moves, read the ASCII map once for the blocking tile: sign `!`, NPC `N`, tree `t`, wall `#`, or ledge. Go around it.
-4. Record the result once, after a press, as `verified:` or `disproven:` with coordinates.
-5. **Warp tiles:** standing on a door or exit tile does nothing. To use a warp, press in the direction that leaves the tile (verified: from (2,7) in ViridianNicknameHouse, DOWN left the house).
-
-## Dialogue and Battle
-
-- **Context: dialogue:** press `A`. Repeat until Context returns to overworld or a choice appears.
-- **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints.
-- **Low HP (wild battle, lead below about 1/3 HP):** `DOWN`, `RIGHT`, `A` to run. RUN is verified: it ended a wild Rattata fight with "Got away safely!"
-- **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
-- **Dialog loop:** after 3 identical `A` presses on the same text, press `B`, move one tile, and approach from a different side.
+ViridianNicknameHouse and the Viridian City tiles at (21,10) and (22,10) are a closed loop. Do not re-enter the house. Do not walk back to (2,7) to "check the map." The house is already verified, so there is nothing to gain from returning. Spend presses on Viridian City's north edge instead.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
 1. **Keep Charmander healthy.** Check party HP in the state text. If it is below half, avoid tall grass (`~`) until healed.
-2. **Leave Viridian City northward toward Pewter.** The north exit is **unverified**. A warp in the state text's warp list or a Location change is the only confirmation. Read the warp list once when you arrive in an area.
+2. **Leave Viridian City northward toward Pewter.** The north exit is **unverified**. Confirmation is a Location change or a new warp in the state text.
 3. **Pokémon Center rule:** if Charmander faints, the game returns you to the last Pokémon Center. That is acceptable. Do not freeze to avoid it.
 
-**Viridian north edge:** x=19 north is disproven at y=9. UP there gave "You can't go through here!" and "This is private property!" Do not retry x=19 north.
-
-**Next test (concrete):** from (21, 10), press `UP` once and record the result.
-- If it moves, press UP one at a time and check Coords after each press.
-- If it is blocked, record `disproven: (21,10) UP blocked`, then test x=20 from (20, 10) and x=22 from (22, 10) in turn.
+**Next test (concrete, from the current tile):**
+- At (22, 10), press `UP` once and record the result.
+- If it moves, press `UP` one at a time and check Coords after each press.
+- If it is blocked, record `disproven: (22,10) UP blocked`, press `LEFT` to (21,10), and test `UP` there.
+- If that is blocked, go to (20,10) and test `UP`. Then test columns x=19 and x=18 in order.
+- x=19 north is disproven at y=9: UP from (19,10) reaches (19,9), then "You can't go through here!" and "This is private property!" Do not retry x=19 from y=9.
 
 Test one column at a time. Record each result once, after the press.
 
-**Exploration rules:**
+## Exploration Rules
+
 - Read the ASCII map and warp list **once per new area**. Pick the nearest candidate exit and walk to it.
 - An exit is confirmed only when Location changes or a warp appears in the state text.
 - Do not re-walk a row or column already recorded as scanned or disproven. Pick a new target.
@@ -95,7 +83,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Tile counter:** after 3 presses with no Coords change, switch direction. After 5 presses on one tile, leave by any untested walkable direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past it, then resume the original direction.
-- **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, you are looping. Stop, choose an untested direction or target from Current Route, and go there.
+- **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, or Location alternates between two places, you are looping. Stop, choose an untested direction or target from Current Route, and go there.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - **Repeated Location with no movement (e.g., 20+ steps in one room):** stop. Read the warp list once, identify the exit tile, step onto the adjacent walkable tile, and press outward.
 
@@ -105,6 +93,14 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **If the door does nothing:** keep the trip target. Do not return to it unless a new reason appears.
 - Do not reverse along the same row unless a Location change or a blocked tile forces it.
 - If you press the same direction 15+ times with no Location change and no new terrain, stop and test a different exit.
+
+## Battle and Dialogue
+
+- **Context: dialogue:** press `A`. Repeat until Context returns to overworld or a choice appears.
+- **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints.
+- **Low HP (wild battle, lead below about 1/3 HP):** `DOWN`, `RIGHT`, `A` to run. RUN is verified: it ended a wild Rattata fight with "Got away safely!"
+- **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
+- **Dialog loop:** after 3 identical `A` presses on the same text, press `B`, move one tile, and approach from a different side.
 
 ## Skills and Memory
 
