@@ -8,7 +8,7 @@ Recovers from consecutive tool_calls turns that produce no state change by forci
 
 ## Directive
 
-The last several turns produced no movement. Read the state and send one explicit button press toward the intended target.
+Recover from a dead-turn stall: confirm the coordinate is unchanged, issue a press_buttons action in an untried direction, and hand off if the stall continues.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ One press has been sent and the resulting coordinate or menu state has been repo
 
 ## Instructions
 
-Triggered when 3 or more consecutive turns end at the same coordinates with no dialogue or menu change. Read the game state once. If a dialogue box or menu is open, press A or B once to clear it. Otherwise press exactly one direction button, the one that points toward the currently intended target. Do not chain multiple presses. Report whether the coordinate changed.
+Extend the existing dead-turn recovery to trigger on unchanged coordinates across 3 or more consecutive steps, including steps where the agent emitted tool_calls instead of press_buttons. Require at least one press_buttons action in the recovery sequence, and do not repeat any direction that was already blocked at the current coordinate in the last 10 steps. Hand off to stationary_tool_call_breaker if the stall persists after 4 presses.
