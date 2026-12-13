@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not break the no-output loop at (17,10) across roughly 30 steps. Replace with the bounded position-verified breaker.
+no_output_direct_press_fallback. Did not resolve the 50-step ViridianCity [21, 11] loop; a single fallback press does not verify position change.
 
 effectiveness: low
 """

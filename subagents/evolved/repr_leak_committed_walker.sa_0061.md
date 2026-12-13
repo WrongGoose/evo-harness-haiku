@@ -8,7 +8,7 @@ Looping subagent that activates when the reasoning field contains an unparsed ad
 
 ## Directive
 
-Repr-leak state on a straight route segment. Walk the segment with committed press_buttons batches of 5. Do not use tool_calls. Return on segment end or after 2 blocked batches.
+Reasoning may be unreadable. Commit to walks only while coordinates change. If coordinates stall for 5+ steps, escalate to identical_state_loop_breaker and pick a different route.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change and the response parser shows normal output again
 
 ## Instructions
 
-Committed walker for repr-leak conditions on straight-line routes. Trigger: reasoning contains 'ResponseAdapter object' and the agent is on a known straight route segment (for example, Route22 row 15 westward). Behavior: Do not interpret the stalled reasoning. Compute the target direction from the route objective and walk it in committed batches of 5 press_buttons. After every batch, read coords. Stop and hand back to the orchestrator only when coords show the segment endpoint or a wall has blocked 2 consecutive batches. Never emit a tool_call while committed, since tool_calls are the failure mode in this state.
+When the reasoning field is a raw object repr (e.g., '<utils.agent_infrastructure...ResponseAdapter object at ...>'), treat the reasoning as missing and do not attempt to infer intent from it. Base commitments on observed coordinates and the last successful movement. If the same coords repeat for 5+ steps while reasoning is missing, stop committing to the current path. Trigger identical_state_loop_breaker and commit to a different route or a different objective instead of repeating the walk.

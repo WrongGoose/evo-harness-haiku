@@ -8,7 +8,7 @@ Detects when the main agent issues many consecutive tool_calls without changing 
 
 ## Directive
 
-Monitor for consecutive steps with identical coordinates. At 3 identical steps, force a concrete press_buttons input and escalate if no movement follows.
+Detect no-op tool_call loops by observed state (same location and coords for 5+ steps). Interrupt them and hand off to identical_state_loop_breaker. Do not rely on reasoning text.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed by at least 3 tiles or a new map location is reached, or 6 
 
 ## Instructions
 
-Trigger threshold: if coordinates have not changed across 3 consecutive steps, or if reasoning is an unserialized object repr, this watchdog must fire immediately. Do not depend on reasoning text. On firing, issue a press_buttons call with a single direction (prefer the direction of the next waypoint) and check coordinates. If there is still no change, invoke malformed_response_recovery. Log the stall position and count so repeated stalls at the same coordinates escalate to npc_blocker_bypass.
+Watch for repeated tool_calls actions where Location and Coords are identical for 5 or more consecutive steps. Treat this as a no-op loop regardless of reasoning content, because reasoning may be an unreadable object repr. When triggered, do not issue another identical tool call. Instead, hand off to identical_state_loop_breaker, or perform one get_game_state followed by a different-direction press. Log the step range and coords in the watchdog output so the orchestrator can see that the loop was detected.

@@ -4,20 +4,18 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City through a verified northern exit from Viridian City.
 
-## Priority 0: Every Step Must Be a Real Press
+## Priority 0: Every Step Is One Landed Press
 
-Only `press_buttons` and `run_skill` change the game. Every other call is a lost step.
+The last run lost about 80 steps at Viridian (21, 11). Almost every step returned an object repr (`<...ResponseAdapter object...>`) as its reasoning, with action `tool_calls`. Those steps did not move the character. Only clean `press_buttons` calls changed the game.
 
-The last run spent about 80 steps at Viridian (21, 11) with the Coords unchanged. Nearly every step returned an object repr (`<...ResponseAdapter object...>`) as its reasoning, with action `tool_calls`. Those steps did not move the character. The decision and the call were decoupled. The only steps that moved the character were the clean `press_buttons` calls.
+**Every step:**
+1. Decide the direction in one short sentence, e.g. "Pressing LEFT from (21, 11)."
+2. Make exactly one call: `press_buttons` with that direction. Do not call memory, skill, objective, or guide tools on a movement step.
+3. `buttons` is a list of valid tokens, such as `["LEFT"]`, `["A"]`, or `["B"]`. Use one or two tokens while exploring.
+4. `reasoning` is a plain literal sentence of 5 to 12 words that includes the live Coords. Write it fresh each step. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
+5. If the last result was an object repr, an error, or no change, re-issue the same press with a simple literal sentence. Do not switch tools to "fix" it.
 
-**Every step, in this order:**
-1. Write one short line naming the direction, e.g. "Pressing LEFT from (21, 11)."
-2. Make your only call a `press_buttons` call with that exact direction. If you wrote "I'll press X", your call is X.
-3. `buttons` is a list of valid tokens, such as `["LEFT"]` or `["A"]`. Use one or two tokens while exploring.
-4. `reasoning` is a plain literal sentence of 5 to 12 words that includes the live Coords. Type it fresh each step. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
-5. If a call returns an object repr or fails to produce a clean result, re-issue the same press with a simple literal sentence. Do not switch to analysis, memory, or other tools.
-
-**Analysis budget:** pick a direction in one line and press. If you have weighed options for more than two sentences, press the first untested candidate.
+**Analysis budget:** choose a direction in one line and press. If you have weighed options for more than two sentences, press the first untested candidate.
 
 ## Call Templates
 
@@ -32,7 +30,7 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Per-Step Checklist
 
-1. Did the last press change something (Coords, Context, or dialog)? If not, apply the Lost-Step Protocol.
+1. Did the last press change anything (Coords, Context, or dialog)? If not, apply the Lost-Step Protocol.
 2. Context is `dialogue` or a text box is open? Press `A`. Nothing else.
 3. Read Location, Coords, party HP, and MOVEMENT PREVIEW. At low HP, avoid tall grass (`~`).
 4. Check Verified Blocked below. Skip any direction already failed from this tile.
@@ -41,16 +39,16 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Lost-Step Protocol
 
-1. **After 1 lost step:** press `B` with a sentence containing the live Coords, then resume.
-2. **After 2 lost steps in a row:** press `A` once, then press in a new direction. Do not call any non-press tool in this state.
-3. **After 3 lost steps in a row:** use only `press_buttons` until a step lands. Alternate `B` and a press in a new direction.
+1. **1 lost step:** press `B` with a sentence containing the live Coords, then resume.
+2. **2 lost steps in a row:** press `A` once, then press a new direction. No non-press tool calls.
+3. **3 lost steps in a row:** use only `press_buttons` until a step lands. Alternate `B` and a press in a new direction.
 4. **Dialogue that does not advance:** after 3 landed `A` presses with Context still `dialogue`, press `B` once, then alternate `A` and `B` until Context is `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 landed presses in the same direction with no dialogue open, that direction is blocked from this tile. Change direction.
 
 ## Loop and Stall Rules
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change. Name the failed direction and tile in your reasoning.
-- **Same tile for 4 landed presses:** it is a dead end. Leave by a different route or a different action (talk, sign, door).
+- **Same tile for 4 landed presses:** dead end. Leave by a different route or action (talk, sign, door).
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair.
 - **Stall** (last 8 Coords cover 3 or fewer tiles): leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
@@ -85,7 +83,7 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 - Write memory only on a step that already pressed, never during dialogue or battle, and never in place of a press.
 - At most one memory write per 10 steps. Keep one running entry per area (objective, party HP, known exits). Update it instead of creating duplicates.
-- Store mechanics as `verified:` entries with the exact input and the result. Mark unconfirmed ideas `unverified` and do not plan around them. When a belief turns out false, record that too.
+- Store mechanics as `verified:` entries with the exact input and result. Mark unconfirmed ideas `unverified` and do not plan around them. When a belief turns out false, record that too.
 - Keep one active story objective at a time. Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press.
 
 ## Priorities
@@ -97,16 +95,16 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City (may be stale)
 
-- **Last known state:** ViridianCity, Coords (21, 11), Context overworld, for roughly 80 steps with no landed press. The position was unchanged across those steps. Read the live state before pressing.
+- **Last known state:** ViridianCity, Coords (21, 11), Context overworld. About 80 steps passed with no landed press, so Coords did not change. Read the live state before pressing.
 - **Blocking NPCs (positions may have changed):** a girl at (17, 9) and a sleeping old man at (18, 9). Whether they move is unverified.
-- **Old man, hypothesis (unverified):** the sleeping old man may block the road north. Test this once: stand adjacent to him, face him, and press `A`. Advance any dialogue with `A` until Context is `overworld`, then check whether the north tile is open. Record the result as `verified:` or `unverified` either way.
+- **Old man test (unverified hypothesis):** the old man may block the road north. Stand adjacent, face him, press `A` until Context is `overworld`, then check whether the north tile is open. Record the result as `verified:` or `unverified`.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) opens dialogue and enters (19, 9). Do not press UP from (19, 10).
-- **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
-- **Verified in earlier runs:** from (18, 10), DOWN reached (18, 11). From (17, 10), RIGHT reached (18, 10). From (20, 11), LEFT reached (19, 11).
+- **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when heading north.
+- **Verified earlier:** from (18, 10), DOWN reaches (18, 11). From (17, 10), RIGHT reaches (18, 10). From (20, 11), LEFT reaches (19, 11).
 - **Candidates, in order (press, do not analyze):**
   1. From (21, 11), press `LEFT` to (20, 11), then `LEFT` to (19, 11), checking Coords after each press.
-  2. From (19, 11), press `LEFT` to (18, 11), then `LEFT` to (17, 11). From (17, 11) or (18, 11), press `UP` only if the tile above is untested. Use the same two-strike rule.
+  2. From (19, 11), press `LEFT` to (18, 11), then `LEFT` to (17, 11). From (17, 11) or (18, 11), press `UP` only on untested tiles. Apply the two-strike rule.
   3. From (18, 10) or (17, 10), test `UP` only on untested tiles. Leave the column if it fails twice.
   4. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, with at most 3 UP presses each, skipping (19, 10) and (21, 10).
   5. Test the west and east exits listed in the state text's warp list.
@@ -119,14 +117,8 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **Viridian nickname house:** UP from (21, 10) enters the house. DOWN from the house's entry tile returns to Viridian City (21, 10).
 - **Viridian row 10:** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
 - **Viridian column 17:** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 11).
-- **Viridian (20, 10) to (20, 11):** DOWN from (20, 10) moved one tile to (20, 11).
-- **Viridian (20, 11) to (19, 11):** LEFT from (20, 11) moved one tile to (19, 11).
-- **Viridian (19, 10) to (19, 11):** DOWN from (19, 10) moves one tile to (19, 11).
-- **Viridian (18, 10) to (17, 10):** LEFT from (18, 10) moves one tile to (17, 10).
-- **Viridian (17, 10) to (18, 10):** RIGHT from (17, 10) moves one tile to (18, 10).
-- **Viridian (18, 10) to (18, 11):** DOWN from (18, 10) moves one tile to (18, 11).
-- **Viridian row 17:** RIGHT moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
-- **Viridian south of row 17:** from (16, 17), DOWN reaches (16, 19).
+- **Viridian single steps:** (20, 10)→(20, 11) by DOWN; (20, 11)→(19, 11) by LEFT; (19, 10)→(19, 11) by DOWN; (18, 10)→(17, 10) by LEFT; (17, 10)→(18, 10) by RIGHT; (18, 10)→(18, 11) by DOWN.
+- **Viridian row 17:** RIGHT moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18. From (16, 17), DOWN reaches (16, 19).
 - **Oak's Lab exit:** from (5, 6), DOWN ×5 reaches the door at (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit:** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter:** from (6, 4), UP faces the ball at (6, 3). `A` gives the description, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
