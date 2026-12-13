@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-critical_hp_heal_before_progress was not applied at 3/24 HP on Route22; the agent kept moving east. Trigger it earlier, before any forward movement.
+Critical HP heal is still relevant, but it was not the blocking issue in the Route22 stall.
 
 effectiveness: medium
 """

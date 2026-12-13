@@ -1,6 +1,6 @@
 """garbled_output_direct_press_sweep_verified
 
-Did not break the 40-step garbled-reasoning loop at Route22 [33,15]. Superseded by garbled_reasoning_bounded_press_until_moved.
+Same no-output stall at Route22 [17,14]/[21,14]. Not invoked. Prefer the bounded_row_walk_with_position_verify skill.
 
 effectiveness: low
 """

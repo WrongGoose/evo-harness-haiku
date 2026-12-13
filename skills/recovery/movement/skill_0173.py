@@ -1,6 +1,6 @@
 """no_output_bounded_unstick_verified_inline
 
-Did not break the no-output loop. Agent kept returning ResponseAdapter reprs as reasoning while tool calls stayed idle.
+Not invoked during the 50-step no-output loop on Route22 row 14.
 
 effectiveness: low
 """

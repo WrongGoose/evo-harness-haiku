@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The reasoning output is malformed (ResponseAdapter repr). Ignore it. Issue press_buttons now, choosing a direction that moves toward the current objective, and keep issuing press_buttons until position changes.
+The last response leaked a raw adapter object or produced no movement. Stop using tool_calls, move with press_buttons toward the current objective, and confirm the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any reasoning field containing '<utils.agent_infrastructure' or 'ResponseAdapter object at' OR 3+ consecutive tool_calls actions with no press_buttons. Do NOT attempt to read or interpret the malformed reasoning text. Immediately emit press_buttons with a concrete direction toward the current objective (or, if the objective is unknown, a safe rotation: Left, Down, Right, Up, repeating). Each turn must contain exactly one press_buttons call; never return tool_calls without one. If the same coordinates persist for 4 consecutive press_buttons attempts, switch to a different direction. Return to the orchestrator after 5 successful presses or once coordinates change by at least 2 tiles.
+Trigger: the previous turn's reasoning contains a raw object repr (e.g. 'ResponseAdapter object at 0x'), OR the previous tool_calls turn did not change coordinates. Do NOT call tool_calls again while this trigger is active. Immediately issue press_buttons with the direction that moves toward the current objective (use the last known good direction; if none, continue the most recent successful direction). Keep the reasoning short and plain text (e.g. 'Moving right, row 14'). Exit only after coordinates change on two consecutive press_buttons turns, then hand control back to the orchestrator. Never emit repr text as reasoning.

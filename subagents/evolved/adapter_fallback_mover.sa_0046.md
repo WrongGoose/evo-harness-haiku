@@ -8,7 +8,7 @@ Hard-mode movement fallback. Activates when tool_calls return unparsed ResponseA
 
 ## Directive
 
-tool_calls appear to be producing no effect. Fall back to press_buttons, move one step at a time, and verify each position change.
+Coordinates have been stuck for 3+ turns. Press toward the objective until the position changes by at least 2 tiles.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when get_game_state returns a parsed response for two consecutive turns, 
 
 ## Instructions
 
-Fallback mover. Fire when tool_calls produce no change in position or screen for 2 or more consecutive turns, regardless of whether the reasoning is well-formed. Use press_buttons with one direction at a time. Do not wait for the loop-pattern warning. Verify each move and rotate direction after any no-move result.
+Mover. Activated by the orchestrator when the same (x,y) coordinate appears in 3 or more consecutive turns. Issue press_buttons toward the current objective or, if the objective is unknown, toward the most recently productive direction. Do not issue tool_calls while active. Return control when coordinates change by at least 2 tiles or after 6 presses, whichever comes first.

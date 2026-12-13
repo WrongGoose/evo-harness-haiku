@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Stall detected at the current tile. Press a direction not yet tried here and continue until the coordinates change.
+Monitor for no-progress stalls caused by tool_calls with no effect or leaked reasoning. Act after 2 stalled turns, not after 20.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Watchdog: fire when the same [x,y] appears for 6 or more consecutive steps. On firing, override any pending tool_calls action and emit press_buttons using a direction not yet tried at this tile. Track tried directions per tile and cycle through all four before declaring the tile blocked. Hand control back to the orchestrator once the position has changed.
+Watchdog. Count consecutive turns where (a) coordinates are unchanged AND (b) the action was tool_calls or the reasoning is not plain English. If the count reaches 2, take over: issue press_buttons in the current objective direction and keep doing so until coordinates change. If the count reaches 5 with no change, try a perpendicular direction (up or down) for 2 presses to break a blockage, then return to the objective direction. Log the count in one short line of reasoning each turn. Do not wait for a fixed cap before acting.

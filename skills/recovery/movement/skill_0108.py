@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not resolve the Route22 no-output loop (steps 9851-9900). Prefer skill bounded_position_verified_unstick, which stops on movement and caps attempts.
+Run-with skill for no-output direct press fallback. It only partially helped on row 14: the agent made progress between stalls but never escaped the stall at [17,14].
 
-effectiveness: low
+effectiveness: medium
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])
