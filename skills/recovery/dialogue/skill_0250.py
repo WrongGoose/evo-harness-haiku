@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Unparsed tool loop detector fired repeatedly during the house/city ping-pong without breaking the loop. Should trigger a bounded direction commit with a hard attempt cap.
+Unparsed response tool loop detector. Failed to break a loop of about 45 consecutive unparsed tool_calls. Prefer skill_break_unparsed_tool_loop_direct_press, which issues direct presses and checks position.
 
 effectiveness: low
 """

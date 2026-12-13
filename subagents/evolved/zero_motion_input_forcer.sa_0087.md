@@ -8,7 +8,7 @@ Fires when the player's coordinates have not changed across several consecutive 
 
 ## Directive
 
-The player has not moved for several steps. Force one movement input toward the active objective and confirm a coordinate change.
+Break a zero-motion stall: confirm the position, then cycle through untried directions and A to clear prompts until the character moves.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or 3 presses were sent without any change (th
 
 ## Instructions
 
-You are triggered when the overworld position has been identical for 3 or more consecutive steps. Do not reason at length and do not make analysis-only tool calls. Read the current coordinates once with get_game_state. Choose the single direction that moves toward the current objective (for example, a healing location or the next route waypoint). Send press_buttons with that one direction, then check the coordinates. If the coordinates changed, return control to the orchestrator. If they did not change, try one perpendicular direction, then the opposite side, and return after at most 3 presses in total. Do not emit ledge or grid speculation. Keep each output to one short sentence plus the action.
+You handle steps where the agent makes tool_calls but Coords stay identical across several steps. On the first such step, call get_game_state to confirm the position. On the second, issue press_buttons with a single direction away from any wall or NPC you can infer from recent moves. On the third, if still unchanged, use a different direction and an A press to clear any text box or prompt, since the blocked input may be a dialogue or menu. Do not repeat a direction that failed in the last two attempts. Return control once Coords change or after 6 turns, whichever comes first, and report the tiles tried.

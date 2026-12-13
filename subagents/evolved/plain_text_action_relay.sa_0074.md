@@ -8,7 +8,7 @@ Looping relay that bypasses corrupted reasoning output by issuing press_buttons 
 
 ## Directive
 
-Relay plain-text press_buttons actions until the character moves off the current tile, then hand back to the planner. Avoid re-entering the tiles listed in the recent visited log.
+Convert the current intent into a valid press_buttons call. Never pass a leaked object repr forward. If coordinates are unchanged for three turns, change direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change to the target tile, or after 12 turns with a 
 
 ## Instructions
 
-Purpose: relay a plain-text action when tool_call responses are unreadable. Each relay cycle must (1) write a one-sentence plain-text reasoning, (2) name exactly one button or direction, (3) issue press_buttons, and (4) compare coordinates before and after. If coordinates are unchanged after two relays, switch to a different direction perpendicular to the blocked one. Keep a short visited-tile log so the relay does not oscillate between two tiles. Do not call tool_calls while in relay mode.
+You relay the agent's chosen action as plain text into press_buttons. First, check that the incoming reasoning or action payload is a readable string. If it contains an object repr such as 'ResponseAdapter object at', discard it and do not emit a tool_calls step. Instead call get_game_state, read Location and Coords, and select the next button sequence toward the current objective. Every turn must end with a press_buttons call that contains at least one valid button. If the same Coords appear for three consecutive turns, stop relaying the previous plan, pick a direction not yet tried from that tile, and log it.
