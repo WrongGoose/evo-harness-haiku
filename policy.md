@@ -6,14 +6,14 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Core Rule
 
-The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. Recent history shows 50+ steps with Coords frozen at (18, 10), Location ViridianCity, and reasoning recorded as an object repr. No press landed during that time. When presses are not landing, the problem is the call, not the map. Fix the call before you think about the map.
+The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. In the last run, about 50 consecutive steps ended with no press landing: Coords stayed at (18, 10), Location stayed ViridianCity, and the reasoning field held an object repr. When presses are not landing, the problem is the call, not the map. Fix the call first, then look at the map.
 
 ## Rule 0: Output Integrity (check before every call)
 
 1. Every step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
 2. Write no prose before the call. Do not describe the map, count tiles, or plan in text. Planning happens internally. Only the press goes out.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one short sentence filled in from a template with literal numbers:
+4. `reasoning` is one short sentence built from a template with literal numbers:
    - `"Pressing [DIR] from ([x], [y])."`
    - `"Advancing the dialog."`
    - `"Pressing A to talk."`
@@ -29,13 +29,13 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 10).")
 
 ## Lost-Step Protocol (escalate fast)
 
-A step is **lost** if its `reasoning` was not a literal template string, or if it sent no press. Previous runs kept repeating lost steps for 50+ steps. Do not allow that.
+A step is **lost** if its `reasoning` was not a literal template string, or if it sent no press.
 
 - **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume templated presses.
-- **2nd lost step in a row:** call `evolve_harness` immediately, with reasoning that names the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send a single templated press.
-- **Do not repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
+- **2nd lost step in a row:** call `evolve_harness` immediately, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one templated press.
+- **Never repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
 
-**Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report it. Do not keep pressing the same direction.
+**Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not keep pressing the same direction.
 
 ## Per-Step Checklist
 
@@ -78,7 +78,8 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **NPC in the way:** step one tile sideways, then press the needed direction from the new column. Never push into an NPC.
 - **Column sweep for a north exit:** from the top walkable row, test each column with at most 3 UP presses, then move to the next column. Skip known door tiles.
 - **Unintended door entry:** if a press changes Location to a building, step back out the way you came, then choose a new candidate exit.
-- **Stuck for about 30 real presses on one objective:** switch to a different candidate and call `read_guide` once, naming what you tried. Then follow the guide's next step for that candidate.
+- **Stuck on one objective for about 30 real presses:** switch to a different candidate, then call `read_guide` once, naming what you tried. Follow the guide's next step for that candidate.
+- **No landed press in 10 or more steps:** stop trying map candidates. Fix the call (Rule 0), then `evolve_harness`.
 
 ## Memory, Skills, and Objectives
 
@@ -96,7 +97,7 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing. Earlier attempts at this tile produced no landed presses, so treat every earlier result from this tile as unconfirmed until a press visibly changes Coords or Context.
+- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing. Earlier attempts from this tile produced no landed presses, so treat results from this tile as unconfirmed until a press visibly changes Coords or Context.
 - **Verified blocked:**
   - UP from (20, 10), (22, 10), (24, 10).
   - UP from (19, 9): "You can't go through here!" and "This is private property!"

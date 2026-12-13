@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard: failed to stop a 50+ step tool_call loop at ViridianCity [18, 11] with unparsed reasoning. Prefer skill_unparsed_stall_clear_then_direction_escape_verified.
+No-idle-tool-call guard did not stop a 50-step same-tile loop in ViridianCity at [18, 10]. Prefer skill_0258-style position-verified sweeps or the new same_tile_loop_breaker_bounded_verified skill.
 
 effectiveness: low
 """
