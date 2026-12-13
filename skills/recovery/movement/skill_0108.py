@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: many empty responses still occurred without verified position change. Replace with bounded_dir_sweep_verify_position_code.
+Run with run_skill for no-output fallbacks, but only if it presses buttons and verifies position each step.
 
-effectiveness: low
+effectiveness: medium
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-Idle tool response guard failed to break the Route22 loop. Use verified sweep with a position check.
+Idle-tool guard failed to stop repeated empty tool_calls at (13,14) and (12,14). Needs a hard step-count trigger.
 
 effectiveness: low
 """
