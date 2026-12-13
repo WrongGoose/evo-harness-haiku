@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-The reasoning text is corrupted and coords have not changed for 2+ steps. Issue press_buttons now in the last planned direction, batch 3 to 5 presses, and verify coords before any other action.
+Force single-action input while the response adapter is leaking. Confirm each move via Coords before continuing.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Purpose: break tool_call deadlocks where the agent's reasoning is an unreadable ResponseAdapter repr and it keeps issuing tool_calls without advancing. Trigger: two or more consecutive steps with reasoning that is a ResponseAdapter repr (or empty) AND unchanged coords. Behavior: (1) Do NOT issue another tool_call. Immediately issue press_buttons with a single direction that matches the last stated plan (for example, if the plan was 'row 15 left', press LEFT). (2) Send 3 to 5 button presses in one batch for a committed direction when the plan is a straight line. (3) After each press_buttons, check coords. If coords changed, keep the same direction. If unchanged, rotate to the next-best direction from the plan (for example, UP or DOWN to step around a blocker) and log it. (4) Never return to tool_calls until coords have changed at least once after the forced press. (5) Keep reasoning to one short plain-text sentence so the next step is not corrupted by a repr leak.
+When the orchestrator's tool_calls return an unparsed response adapter object instead of text, do not continue batching tool_calls. Switch to press_buttons with exactly one button per call and verify the Coords shown in the next state after each call. Batch size must be 1 until a movement succeeds, then you may resume a batch of up to 4 same-direction presses. Stop batching entirely when the same Coords repeats across 3 calls. Note in your reasoning which direction was attempted and whether the Coords changed, so the trajectory stays human-readable.

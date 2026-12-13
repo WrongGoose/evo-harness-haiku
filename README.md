@@ -7,9 +7,9 @@ Model: `claude-haiku-5-5`
 | | |
 |---|---|
 | `policy.md` | the policy the player is following now, as it last rewrote it |
-| `skills/` | code it wrote to do things in the game (208) |
+| `skills/` | code it wrote to do things in the game (209) |
 | `subagents/` | helpers it defined for itself (71) |
-| `memory/` | what it decided was worth remembering (126) |
+| `memory/` | what it decided was worth remembering (127) |
 | `milestones.md` | how far it has got (6 reached) |
 | `evolution_log.jsonl` | one line per evolution pass: what was created, changed or retired |
 

@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Hard loop detected at the current coords with a repr-leak reasoning stream. Use press_buttons only, 4 presses per call, toward the last planned route direction. Report coords changes and return after 3 tiles of progress or 12 calls.
+Escape the repr-leak stall at Route22 [16,15]. Get a coordinate change by probing directions one press at a time, and do not repeat a blocked direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Hard input-loop breaker for repr-leak stalls. Trigger: 6 or more consecutive tool_call steps with unchanged coords and reasoning that is a repr string. Behavior: Hard-cap tool_calls at 0 for this subagent. Use only press_buttons. Choose the direction from the most recent non-repr plan text (search backward through recent reasoning). If no plan exists, default to the direction that moves toward the current route objective. Send press_buttons with 4 presses per call. After each call, if coords changed, repeat the same direction. If coords did not change after 2 calls in one direction, switch to a perpendicular direction for 2 presses, then resume the original direction. Return to the orchestrator once coords have changed by at least 3 tiles total or after 12 press_buttons calls, whichever comes first.
+Trigger: activate immediately when the reasoning field is a raw object repr (e.g. '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object') for 3 or more consecutive steps, OR when the same Coords persist across 4 or more consecutive steps while the agent is issuing tool_calls. Behavior: stop issuing tool_calls. Issue a single press_buttons call with one direction, then read Coords. If Coords did not change, that direction is blocked: record it and try a different direction in this order: perpendicular (up or down), then the reverse, then the original. Never repeat the same blocked direction more than twice in a row. Do not issue more than 3 presses without a coordinate change before rotating direction. If all four directions are blocked at the same cell, call replan_objectives or hand off to stuck_cell_escape_prober. Always log the coordinates before and after each press so the reasoning stays readable.
