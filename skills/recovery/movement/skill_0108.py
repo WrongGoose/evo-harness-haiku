@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-No-output direct press fallback. Confirmed in the Route22 trace: once the agent switched to direct press_buttons, it moved reliably. Should trigger after about 3 garbled tool_calls steps instead of about 25.
+no_output_direct_press_fallback: Did not stop the Route22 oscillation on rows 14-15 when the model produced empty or ResponseAdapter output. Prefer route22_oscillation_breaker_verified, which stops at the first verified position change.
 
-effectiveness: high
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

@@ -1,6 +1,6 @@
 """stall_escape_verified_direction_sweep
 
-Direction sweep was not reliably executed during the Route22 stall; the agent cycled between the same few directions. Use the verified version that checks position after each press.
+stall_escape_verified_direction_sweep: Failed to make net progress during the Route22 east-west oscillation. Use a single fixed direction order with an early exit on movement, rather than repeated sweeps that revisit the same tiles.
 
 effectiveness: low
 """

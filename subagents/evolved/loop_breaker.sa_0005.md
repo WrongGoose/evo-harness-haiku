@@ -8,7 +8,7 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Location loop detected. Check whether the pattern is oscillation (hand off) or a wider loop (pick a new unvisited target and commit).
+Detect oscillation or zero-progress turns and force a new, verified direction using the map.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once a new action has been executed and the objective has been updated, o
 
 ## Instructions
 
-Trigger when the same location label appears for 6 or more consecutive steps with coordinates confined to a 3-cell span. Hand off to oscillation_commit_breaker if the alternation is A-B-A. Otherwise, choose a new exploration target that has not been visited in the last 30 steps and commit to a route toward it. Do not reanalyze the ASCII map more than once per trigger.
+Loop breaker. In addition to the existing behavior, treat A-B-A-B oscillation between two coordinates across 4 or more turns as a loop even if the reasoning text looks different each time. On detection, do not repeat the last successful direction. Call get_map_data before choosing a new direction. Prefer a frontier target that has not been visited in the last 30 steps. If the same tool_calls turn repeats 3 times without coordinate change, send one explicit press_buttons toward the intended target.
