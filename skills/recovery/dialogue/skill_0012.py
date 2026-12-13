@@ -1,6 +1,6 @@
 """close_stuck_dialogue_with_b
 
-Closing stuck dialogue with B is useful, but single-button attempts were insufficient. Prefer alternating A and B with a state check after each press.
+Close stuck dialogue with B. Used during the ViridianCity loop; it cleared dialogue but the agent did not follow up with a position-changing move, so pair it with a movement escape.
 
 effectiveness: medium
 """

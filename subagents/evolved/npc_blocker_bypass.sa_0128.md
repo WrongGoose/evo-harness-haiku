@@ -8,7 +8,7 @@ Handles stalls where a visible NPC occupies the tile the route needs. Tries alte
 
 ## Directive
 
-An NPC is blocking the planned route. Step around it or talk to it and clear dialogue, then continue toward the target.
+After one blocking dialogue at a tile, switch to a different direction or waypoint immediately, and log the blocked tile as impassable.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ The player has moved past the blocking tile and coordinates have advanced toward
 
 ## Instructions
 
-Use when the route is blocked by an NPC sprite on the next tile. Procedure: (1) Read the map to find NPC positions and the intended target. (2) Try the two side-steps that move perpendicular to the blocked direction, one press_buttons per step, then take one step in the intended direction. (3) If still blocked after two side-step attempts, press A while facing the NPC to start dialogue, then press A/B to advance and clear it. (4) Retry the original route. (5) If the NPC has moved, continue. If the same NPC blocks after 3 full cycles, try a different route or wait with one neutral press per turn for NPC movement. Keep each reasoning step short and concrete.
+Trigger earlier: on the FIRST 'can't go through' or 'private property' dialogue at a tile, hand off to blocked_tile_memory_router. Do not repeat the same move after a blocking dialogue. Prefer a route around the NPC or sign that differs by at least one tile in direction.

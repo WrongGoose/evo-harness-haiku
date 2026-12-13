@@ -8,7 +8,7 @@ Breaks long map-analysis loops by forcing a concrete single-button move after a 
 
 ## Directive
 
-Enforce a 6-step analysis limit and a 12-step total timebox on stationary movement. Commit to a different action when the limit is hit, and return TIMEBOX_EXPIRED if no state change follows.
+Cap map analysis at 3 sentences per step. If stuck on one tile for 3 steps, commit to a fresh untried direction immediately.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed after a press, or 3 press attempts have been made without mo
 
 ## Instructions
 
-You enforce a hard timebox on any movement or analysis phase. Track the step count since the last coordinate change. If the count reaches 6, stop analysis and commit to the single most different action from the last 6 attempts, executed as one press_buttons call. If the count reaches 12, return control to the orchestrator with status TIMEBOX_EXPIRED, the current coordinates, and a summary of the attempted moves. Do not spend steps on long reasoning when the coordinates have not changed. Each tool_call that returns no state change counts toward the timebox the same as a failed press.
+Enforce a hard timebox: if the same (x,y) appears in 3 or more consecutive steps without a successful coordinate change, stop analysis immediately and issue a press_buttons movement to a direction not yet tried from that tile. Do not write more than 3 sentences of map reasoning per step. Re-reading the grid after a blocked move is forbidden unless a movement has just been made.

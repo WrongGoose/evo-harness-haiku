@@ -6,13 +6,13 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-The last run spent about 80 consecutive steps at Viridian (19, 10) without moving. Almost every step returned an object repr (`<...ResponseAdapter object...>`) as reasoning, with action `tool_calls`. Those steps changed nothing. Only a valid `press_buttons` call changes the game.
+In the last run, about 35 consecutive steps at Viridian (19, 9) and (19, 10) were lost. The reasoning field held an object repr (`<...ResponseAdapter object...>`) and the action was `tool_calls` with no press. Those steps changed nothing. Long deliberation in the reasoning field caused the same failure. Only a valid `press_buttons` call changes the game.
 
-**Every step:**
-1. Make exactly one call: `press_buttons` with one token, such as `["UP"]`, `["A"]`, or `["B"]`.
-2. `reasoning` is one plain English sentence of 5 to 12 words that includes the live Coords. Write it fresh each step. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
-3. Decide in one or two sentences, then press. Do not write long analysis in the reasoning field. Long deliberation with no press is a lost step.
-4. If the last result was an object repr, an error, or no change, re-issue a plain press. Do not switch tools to "fix" it.
+**Every step, without exception:**
+1. Make exactly one `press_buttons` call with one token, such as `["UP"]`, `["A"]`, or `["B"]`.
+2. Write `reasoning` as one plain English sentence of 5 to 12 words that includes the live Coords. Never leave it empty. Never paste an object, code, a tool name, a variable, or a line from this document.
+3. Decide in one sentence, then press. If you catch yourself writing a paragraph about the map, stop and press the next untested direction.
+4. If the last result was an object repr, an error, or no change, re-issue a plain `press_buttons`. Do not switch tools to "fix" it.
 
 ## Call Templates
 
@@ -27,19 +27,19 @@ Use `START` only when you need the menu. Never save the game.
 
 ## Per-Step Checklist
 
-1. Did the last press change anything (Coords, Context, or dialog)? If not, apply the Lost-Step Protocol.
-2. Context is `dialogue` or a text box is open? Press `A`. Nothing else.
+1. Did the last press change anything (Coords, Context, or dialog text)? If not, apply the Lost-Step Protocol.
+2. Context is `dialogue`, or a text box is open? Press `A`. Do nothing else.
 3. Read Location, Coords, party HP, and MOVEMENT PREVIEW. At low HP, avoid tall grass (`~`).
-4. Check the Blocked Tiles list below. Skip any direction already marked blocked from this tile.
-5. If the last press moved you and the next tile is walkable, keep going in that direction (up to 3 presses on a clear line).
+4. Check the Blocked and Trigger Tiles list. Skip any direction already marked blocked from this tile.
+5. If the last press moved you and the next tile is walkable, continue in that direction (up to 3 presses on a clear line).
 6. Otherwise press the next untested direction from the exploration procedure.
 
 ## Lost-Step Protocol
 
-1. **1 lost step:** press `B` with a sentence containing the live Coords, then resume.
-2. **2 lost steps in a row:** press `A` once, then press a new direction. No non-press tool calls.
-3. **3 lost steps in a row:** use only `press_buttons` until a step lands. Alternate `B` and a press in a new direction.
-4. **Dialogue that does not advance:** after 3 `A` presses with Context still `dialogue`, press `B` once, then alternate `A` and `B` until Context is `overworld`.
+1. **1 lost step:** press `B`, then resume with a new press.
+2. **2 lost steps in a row:** press `A` once, then press a direction you have not tried from this tile.
+3. **3 lost steps in a row:** alternate `B` and a press in a new direction until a step lands.
+4. **Dialogue that does not advance:** after 3 `A` presses with Context still `dialogue`, press `B`, then alternate `A` and `B` until Context is `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 presses in the same direction with no dialogue open, that direction is blocked from this tile. Change direction.
 6. **Ten or more consecutive lost or no-move steps:** call `read_guide` once, naming the tile, the directions tried, and the error pattern. Then go back to pressing.
 
@@ -50,27 +50,23 @@ Use `START` only when you need the menu. Never save the game.
 - **Oscillation** (2 tiles alternating for 6 steps): stop pressing across that pair.
 - **Stall** (last 8 Coords cover 3 or fewer tiles): leave the area by a new candidate.
 - **Observed result outranks the preview.** If the preview says WALKABLE but the press does not move you, believe the press.
-- **Do not repeat a press that just opened dialogue.** A tile that opens dialogue when entered is a trigger tile. Go around it through a neighboring column.
+- **Trigger tiles:** a tile that opens dialogue when entered is a trigger tile. Do not press into it again. Go around through a neighboring column.
 
-## Blocked and Trigger Tiles (Viridian, from previous runs)
+## Blocked and Trigger Tiles (Viridian, from earlier runs, re-verify if the map differs)
 
-- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. Treat (19, 9) as a trigger tile and do not press UP from (19, 10) again to go north.
+- UP from (19, 10) enters (19, 9) and opens a "private property" dialogue. Treat (19, 9) as a trigger tile. Do not press UP from (19, 10) to go north.
 - UP from (19, 9) gives "You can't go through here!" Blocked.
 - UP from (20, 10), (22, 10), and (24, 10) is blocked.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
 
-These are from earlier runs. Re-verify them if the Coords or map look different.
-
 ## Exploration Procedure for Viridian City
 
-1. Read the ASCII map once, on a step right after a landed press.
+1. Read the ASCII map once, on a step right after a landed press. Do not re-read it every step.
 2. Find the top-most walkable row and any gap in the northern boundary. Viridian's northern route is the candidate exit. Confirm it only by a Location change or a new warp in the state text.
-3. Test columns east or west of the known trigger tiles (for example x=16 or x=23 to x=25) on the northern-most walkable row. Use at most 3 UP presses per column, then move one column over.
-4. If a tile above you is `N` (NPC), step sideways and try again from the adjacent column.
+3. Test columns away from the known trigger tiles (for example x=16, or x=23 to x=25) on the northern-most walkable row. Use at most 3 UP presses per column, then move one column over.
+4. If the tile above you is an `N` (NPC), step sideways and try again from the adjacent column. An NPC standing in the gap may be the obstacle. Stand adjacent, press `A` to talk until Context is `overworld`, then test the tile behind. Record the result as `verified:` or `unverified`.
 5. Test the west and east exits listed in the warp list.
 6. Do not spend more than about 30 landed presses in one area without calling `read_guide`.
-
-**Hypothesis to test once (unverified):** the NPCs near (17, 9) to (19, 9) may block the northern path. Stand adjacent, face the NPC, press `A` until Context is `overworld`, then test the tile behind. Record the result as `verified:` or `unverified`.
 
 ## Navigation
 
