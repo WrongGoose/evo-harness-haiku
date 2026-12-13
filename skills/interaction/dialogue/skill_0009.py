@@ -1,6 +1,6 @@
 """clear_dialogue_before_move
 
-clear_dialogue_before_move did not clear the dialogue at (19,9). The agent kept issuing tool_calls and then moved into the same blocked tile. Prefer skill_0270/bounded dialogue clear code.
+Clear dialogue before moving. In the observed loop, dialogue at (18,10) required repeated A presses, and this skill was not triggered by the unparsed responses. Prefer skill bounded_no_output_stall_breaker_dialogue_or_move when stalled.
 
-effectiveness: low
+effectiveness: medium
 """

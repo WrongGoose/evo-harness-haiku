@@ -8,7 +8,7 @@ Detects runs of consecutive tool_call steps that neither change coordinates nor 
 
 ## Directive
 
-Non-action stall detected at the same tile for many steps. Force physical input now: press a direction away from the blocked tile, then re-check coordinates. Escalate to npc_block_sidestepper if the position does not change within 3 presses.
+Stop the no-progress tool-call loop immediately by issuing a concrete button press, rotating inputs, and reporting the first state change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or 4 button presses have been issue
 
 ## Instructions
 
-Trigger: when the agent emits 'tool_calls' or reasoning with no press_buttons for 5 consecutive steps AND the coordinates are unchanged or repeat the same tile (for example 17,10) for 8 or more steps, this subagent must take over. Immediately issue a press_buttons action with a single direction away from the last blocked direction, then a second press in a different direction. Do not run any further map analysis until the coordinates change. Cap internal reasoning at two sentences per turn. If the position still has not changed after 3 forced presses, hand off to npc_block_sidestepper. Log the stuck coordinates in the return summary.
+Extend the existing non-action stall logic: trigger when 3 consecutive steps show tool_calls or no action with unchanged Coords and Context, not only after longer streaks. Your first move must be a concrete press_buttons call (A in dialogue, a direction in overworld), not another analysis step. If the same coordinates persist after 2 attempted inputs, switch to a different input family (A/B, then directions in a fixed rotation) and do not repeat the last failing input. Log the reasoning text for every step so the stall can be diagnosed later.
