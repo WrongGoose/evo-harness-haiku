@@ -1,6 +1,6 @@
 """same_position_loop_detector_escalate
 
-Same-position loop detector did not escalate during repeated same-coordinate steps at (20,10) and (21,10). Lower escalation threshold or hook it to the direct-move executor.
+same_position_loop_detector_escalate did not break a ~50-step oscillation between a town door and its exterior. Escalation should trigger a concrete route to a distant target rather than repeating direction presses at the door.
 
 effectiveness: low
 """

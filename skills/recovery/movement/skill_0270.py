@@ -1,6 +1,6 @@
 """unparsed_loop_forced_press_until_moved_bounded
 
-Breaks an unparsed-reasoning tool-call loop where the player position is not changing. Records the start position, then cycles direct button presses (UP, RIGHT, LEFT, DOWN) with a hard cap of 4 presses, checking get_game_state after each press and stopping as soon as the position changes. Does not depend on parsing the agent's reasoning.
+unparsed_loop_forced_press_until_moved_bounded repeated presses into the same door tile without changing the loop outcome. Should check location change and move away from the door before pressing again.
 
-effectiveness: high
+effectiveness: low
 """
