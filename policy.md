@@ -4,11 +4,11 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## What Went Wrong (Steps 16251–16400)
+## What Went Wrong (Steps 16251–16500)
 
-- Every step, about 150 in a row, sent a tool call whose `reasoning` was an object repr (`<...ResponseAdapter object at 0x...>`). No press reached the game. Coords stayed at (18, 11) the whole time.
-- The loop warning fired on every step. It was accurate, but the cause was the output, not the map. Thinking longer did not help.
-- Only a valid `press_buttons` call with a plain-text reasoning string moves the character. Reasoning, memory writes, and map reads do not.
+- For about 250 steps, every step sent a `press_buttons` or other tool call whose `reasoning` came out as an object repr (`<...ResponseAdapter object at 0x...>`). No press reached the game. Coords stayed at (18, 11).
+- The loop warning fired on every step. It was accurate, but the cause was the output format, not the map. Reasoning harder about the map did not help.
+- The game only moves when a valid `press_buttons` call goes out with a plain-English reasoning string. Analysis, memory writes, and map reads do not move the character.
 
 **Core rule: the game moves only when a valid `press_buttons` call goes out with a plain-text reasoning string.**
 
@@ -17,7 +17,7 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 1. **Your only tool call on a step is `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already shows Location, Coords, Context, the ASCII map, warps, objects, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not describe the map, count tiles, or plan in text.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is a plain English sentence with literal numbers.** Use one of these templates:
+4. **`reasoning` is a short plain English sentence with literal numbers.** Use one of these templates:
    - `"Pressing [DIR] from ([x], [y])."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
@@ -33,7 +33,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 
 **Lost-step recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the failure. Do not comment on it. Press.
 
-**Persistent output failure (hard rule):** If **3** consecutive steps are lost, stop trying to reason about the map. Send the `B` recovery press, then call `evolve_harness` with reasoning that names the failure (for example: "reasoning rendered as an object repr, no press landed, Coords stuck at (18, 11)"). Then resume plain presses with the templates above. Do not wait for the automatic cycle. Do not write a longer reasoning string to "fix" it; a longer string makes the failure worse.
+**Persistent output failure (hard rule):** If **3** consecutive steps are lost, stop reasoning about the map. Send the `B` recovery press, then call `evolve_harness` naming the failure (for example: "reasoning rendered as an object repr, no press landed, Coords stuck at (18, 11)"). Then resume plain presses from the templates. Do not wait for the automatic cycle. Do not write a longer reasoning string to "fix" the problem; a longer string makes it worse. Keep the reasoning to the shortest template.
 
 ## Rule 1: Dialogue Breaker (Checked First)
 

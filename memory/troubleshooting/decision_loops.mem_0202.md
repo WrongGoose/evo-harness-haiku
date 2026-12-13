@@ -1,0 +1,3 @@
+# Repr stall at (18,11) is a parse failure, not a map problem
+
+Steps 16451-16500: 50 consecutive tool_calls at Viridian (18,11) with reasoning stored as a ResponseAdapter repr and no position change. Re-reading the map or re-planning the route has not broken this in earlier episodes. Treat the stall as an output-format failure: issue one simple, fixed-format action (single direction or press_buttons with the plain argument format from mem_0120) and do not reconsider the route until a parsed reasoning turn returns. If 10 unparsed turns pass with no movement, change the target tile instead of repeating the same plan.

@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-unparsed_response_tool_loop_detector: did not break a 50-step same-position loop at ViridianCity [18,11]. Should be paired with a position-verified escape such as the new same_position_unparsed_loop_breaker_b_then_dirs.
+unparsed_response_tool_loop_detector: detected unparsed ResponseAdapter outputs across 50 steps without breaking the loop. Needs a hard exit that runs a verified escape.
 
 effectiveness: low
 """
