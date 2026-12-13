@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Detected unparsed loops but did not force an action. In the ViridianCity stall (steps 15453-15500) it did not stop roughly 45 consecutive unparsed tool_call steps. Pair with oscillation_breaker_force_press_verified.
+unparsed_response_tool_loop_detector failed to break a 50-step same-tile loop in ViridianCity. Prefer skill_0300-series bounded escape with position verification.
 
 effectiveness: low
 """

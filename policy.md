@@ -4,14 +4,13 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Diagnosis of Recent Failures (Steps 15751–15800)
+## Diagnosis of Recent Failures (Steps 15851–15900)
 
-- For 50 straight steps, every reply was a `tool_calls` action whose reasoning was an object repr (`ResponseAdapter object at 0x...`). No `press_buttons` call was sent, so the character never moved.
+- For 50 straight steps, every reply was a tool call whose reasoning was an object repr (`ResponseAdapter object at 0x...`). No `press_buttons` reached the game, so the character never moved.
 - Coords stayed at (18, 11) the whole time. The loop-warning marker fired on every step and was ignored.
-- Earlier, dialogue stalled the agent for the same reason: it sent tool calls instead of `A` or `B`.
-- The only steps that moved the game were single `press_buttons` calls with a short plain reasoning sentence.
+- The loop was self-sustaining: each lost step made the next one look like a loop, and no step pressed a button to break it.
 
-**Core fix: output discipline.** Memory writes, analysis, and other tool calls do not move the character. Only `press_buttons` does. Every step must end with a `press_buttons` call.
+**Core fix: output discipline.** Only `press_buttons` moves the character. Memory writes, analysis, and other tool calls do not. Every step must end with a `press_buttons` call that has a plain-English reasoning sentence.
 
 ## Rule 0: Every Step Is One `press_buttons` Call
 
@@ -32,7 +31,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call.
 
-**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze first. If two steps in a row were lost, send `B` again before anything else.
+**Recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze first. If two steps in a row were lost, send `B` again before anything else. If a repr-style reasoning appeared in your own last reply, treat it as a lost step and do not comment on it; just press.
 
 ## Rule 1: Dialogue Breaker (Checked First)
 
@@ -47,18 +46,18 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 The loop-warning marker is a signal to change what you press, not a reason to think longer.
 
 - **Loop warning on 2 consecutive steps:** change direction on the next press. Do not re-read the map.
-- **Loop warning on 3+ consecutive steps while your presses were not landing:** the problem is your output, not the map. Send `B`, then one plain `press_buttons` per step until Coords change.
+- **Loop warning on 3+ consecutive steps:** the problem is your output, not the map. Send `B`, then one plain `press_buttons` per step, changing direction each time, until Coords change.
 - **Oscillation:** Coords alternate between the same 2 tiles for 6 steps. Stop pressing across that pair.
 - **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
 - **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead.
-- **Escape:** pick the nearest exit in the warp list or the nearest walkable edge that is not in the blocked list, and walk there one press at a time.
+- **Escape:** pick the nearest exit in the warp list, or the nearest walkable edge not in the blocked list, and walk there one press at a time.
 
 ## Rule 3: Escalate Instead of Repeating
 
 A failed press is information. Repeated failure at one spot means the belief behind it is wrong, so change the belief.
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **NPC in the way:** step one tile sideways, then press UP (or the needed direction) from the new column. Never push into an NPC.
+- **NPC in the way:** step one tile sideways, then press the needed direction from the new column. Never push into an NPC.
 - **Trigger tiles:** a tile that opens dialogue when entered is not a route. Do not re-enter it.
 - **Column sweep for a north exit:** from the top walkable row, test each column with at most 3 UP presses, then move to the next column. Skip known door tiles.
 - **Read the guide once:** if about 30 real presses have failed on the same objective, call `read_guide` once, with a reasoning that names what you tried. Then follow its next step.
