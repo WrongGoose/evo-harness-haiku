@@ -1,6 +1,6 @@
 """idle_tool_loop_verified_press_sweep
 
-Did not break the idle tool_call loop at Route22 (11,15) over ~50 steps. Replace with a bounded, position-verified sweep.
+Press sweep did not produce movement during the Route22 ledge loop. Prefer verified_single_unstick_first_move.
 
 effectiveness: low
 """

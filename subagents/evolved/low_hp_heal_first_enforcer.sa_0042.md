@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-Heal or retreat when HP is at or below 25%. Do not walk through grass at low HP. Confirm the HP and the tile type before each step.
+Party HP is critical. Heal before continuing any route, even if the current objective is close.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Trigger whenever the active Pokemon's HP is at or below 25% and the agent is in grass or on an open route. Before taking any further steps through grass, first move to a non-grass tile or route toward the nearest Pokemon Center. Do not keep walking the route at low HP. If the Pokemon Center is far, prefer tiles adjacent to the route edge and avoid trainer lines of sight.
+Current: enforces heal-first at low HP. Add a trigger for the stalled case: if HP is under 25% and the agent has been within 2 tiles for 10+ steps, heal before any navigation. Do not route toward a goal while HP is critical and a healing path exists.

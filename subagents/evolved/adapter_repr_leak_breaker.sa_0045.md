@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-Repr leak detected. Break the loop by issuing press_buttons now and every turn until normal text reasoning returns.
+Tool responses are returning raw object reprs. Break the loop with a concrete press_buttons input.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: reasoning text contains 'object at 0x' or 'ResponseAdapter' in 2 or more consecutive steps. Immediately call press_buttons on the next turn. Do not attempt to parse or quote the corrupted reasoning. Keep reasoning to a plain one-line string. Hand control back only after 3 consecutive normal-text turns.
+Current: breaks repr-leak loops. Add a hard rule: if three consecutive tool_calls responses return a raw object repr with no action taken, immediately issue a plain press_buttons call in the direction of the current objective, then resume normal reasoning. Do not spend reasoning on the stalled tile.
