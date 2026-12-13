@@ -1,3 +1,3 @@
 # ResponseAdapter repr signature = unparsed output
 
-ResponseAdapter repr signature = unparsed output. Stalls have run 40+ steps (steps 4851-4900 at Route22 (3-4,14)). Respond with press_buttons immediately, not another tool_calls attempt.
+ResponseAdapter repr signature = unparsed output. See consolidated rule in mem_0099 and the Viridian (18,11) recovery entry.

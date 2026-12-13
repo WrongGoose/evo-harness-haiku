@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Direct-press breaker failed to end the ViridianCity oscillation between (17,10) and (18,10) because it did not verify position change or cap attempts.
+Direct press fallback did not recover from a 50-step unparsed stall at ViridianCity [18,11].
 
 effectiveness: low
 """

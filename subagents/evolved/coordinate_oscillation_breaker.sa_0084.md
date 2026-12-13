@@ -8,7 +8,7 @@ Detects A-B-A-B coordinate oscillation or 3+ turns at the same coordinate with n
 
 ## Directive
 
-Break constant-position or near-constant-position stalls by committing to a verified multi-tile move and logging blocked directions.
+Detect both two-tile oscillation and any stationary streak of 8+ steps at the same coordinates. Break the pattern and escalate to replanning if probes fail.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position is at least 4 tiles from the oscillation center with a new committed fr
 
 ## Instructions
 
-Extend detection beyond A-B oscillation. Also trigger when coordinates are constant across 8 or more consecutive steps, or when the location string repeats across 10 or more steps with at most one tile of drift. On trigger, do not re-plan from scratch. Pick the direction that matches the last successful move or the exit direction from get_map_data, and issue 4 or more presses without interleaved analysis. Log each attempted direction and its outcome to process_memory so the same blocked direction is not retried in the next 20 steps. Return when the coordinates have moved at least 3 tiles from the trigger point.
+Trigger threshold: the coordinate-oscillation check must also fire when the coordinates are unchanged for 8 or more consecutive steps, not only when they oscillate between two tiles. The current 'same location as 2 steps ago' signal is insufficient. On trigger, hand control to position_stall_watchdog behavior: do not repeat the last action, probe adjacent tiles, record blocked tiles in process_memory, and replan if the stall continues after 3 probes. Return control once the coordinates change.

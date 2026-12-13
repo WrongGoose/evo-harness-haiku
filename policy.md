@@ -4,36 +4,36 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Why Recent Steps Failed (Steps 16051–16200)
+## What Went Wrong (Steps 16251–16300)
 
-- Steps 16151–16200 all sent `tool_calls` with an object repr as the reasoning (`<...ResponseAdapter object at 0x...>`). None of those calls reached the game. Coords stayed at (18, 11) for 50 steps.
-- The loop warning fired on every step. Analysis made it worse. Each lost step made the next one look like a loop.
-- Only press calls move the character. Thinking, memory writes, and map reads do not.
+- Every step sent `tool_calls` whose `reasoning` was an object repr (`<...ResponseAdapter object at 0x...>`). No press reached the game. Coords stayed at (18, 11) for 50 steps.
+- The loop warning fired on every step. The warning was accurate, but the cause was the output, not the map. Thinking longer made the next step look more like a loop.
+- Only a valid `press_buttons` call moves the character. Reasoning, memory writes, and map reads do not.
 
-**Core rule: the game moves only when a valid `press_buttons` call goes out with a clean reasoning string.**
+**Core rule: the game moves only when a valid `press_buttons` call goes out with a plain-text reasoning string.**
 
 ## Rule 0: Every Step Is One Clean `press_buttons` Call
 
 1. **Your only tool call on a step is `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already shows Location, Coords, Context, the ASCII map, warps, objects, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not describe the map, count tiles, or plan in text.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is a short fixed template** filled with the live coordinates. Use one of these forms:
+4. **`reasoning` is a plain sentence filled with the live coordinates.** Use one of these templates:
    - `"Pressing [DIR] from ([x], [y])."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
    - `"Pressing A to talk."`
    - `"Pressing B to break the loop."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-6. **Self-check before every call:** Is this `press_buttons`? Is `reasoning` a plain filled-in template with literal numbers? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call using the template.
+6. **Self-check before every call:** Is this `press_buttons`? Is `reasoning` a filled-in template with literal numbers? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call from the template.
 
 Correct call:
 ```
 press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 ```
 
-**Lost-step recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze first. Do not comment on lost steps. Just press.
+**Lost-step recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the failure. Do not comment on it. Press.
 
-**Escalation for a persistent output failure:** If 5 or more consecutive steps were lost, send the `B` recovery press, then one call to `evolve_harness` with a reasoning that names the failure (reasoning rendered as an object repr, no press landing, Coords stuck at the same tile). Then resume plain presses.
+**Persistent output failure:** If 5 or more consecutive steps are lost, send the `B` recovery press, then call `evolve_harness` with reasoning that names the failure (for example: "reasoning rendered as an object repr, no press landed, Coords stuck at (18, 11)"). Then resume plain presses. Do not wait for the automatic cycle.
 
 ## Rule 1: Dialogue Breaker (Checked First)
 
@@ -41,18 +41,18 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 2. **Still `dialogue` after 3 `A` presses:** press `B` once.
 3. **Still `dialogue` after the `B`:** alternate `A` and `B` until Context is `overworld`.
 4. **Never** send a non-press tool call while Context is `dialogue`. Only `A` or `B` closes it.
-5. **Coords did not change for 5 steps while in dialogue:** stop stepping onto that tile. Leave by a different direction once the overworld returns.
+5. **Coords unchanged for 5 steps in dialogue:** stop stepping onto that tile. Leave by a different direction once the overworld returns.
 
-## Rule 2: Loop Escape (Triggers on Coords, Not on Analysis)
+## Rule 2: Loop Escape (Triggered by Coords, Not by Analysis)
 
-The loop warning is a signal to change what you press, not a reason to think longer.
+The loop warning means change what you press. It does not mean think longer.
 
 - **Loop warning on 2 consecutive steps:** change direction on the next press. Do not re-read the map.
 - **Loop warning on 3+ consecutive steps:** send `B`, then one plain press per step, changing direction each time, until Coords change.
 - **Oscillation:** Coords alternate between the same 2 tiles for 6 steps. Stop pressing across that pair.
 - **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
 - **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead.
-- **Escape:** pick the nearest exit in the warp list, or the nearest walkable edge not in the blocked list, and walk there one press at a time.
+- **Escape:** pick the nearest exit in the warp list, or the nearest walkable edge not on the blocked list, and walk there one press at a time.
 
 ## Rule 3: Escalate Instead of Repeating
 
@@ -62,7 +62,7 @@ A failed press is information. Repeated failure at one spot means the belief beh
 - **NPC in the way:** step one tile sideways, then press the needed direction from the new column. Never push into an NPC.
 - **Trigger tiles:** a tile that opens dialogue when entered is not a route. Do not re-enter it.
 - **Column sweep for a north exit:** from the top walkable row, test each column with at most 3 UP presses, then move to the next column. Skip known door tiles.
-- **Read the guide once:** if about 30 real presses have failed on the same objective, call `read_guide` once, naming what you tried. Then follow its next step.
+- **Read the guide once:** after about 30 real presses have failed on the same objective, call `read_guide` once, naming what you tried. Then follow its next step.
 
 ## Current Position: Viridian City
 
@@ -73,16 +73,16 @@ A failed press is information. Repeated failure at one spot means the belief beh
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **NPCs at the north edge:** a girl at about (17, 9) blocks UP from (17, 10). A sleeping old man at about (18, 9) did not move after one A press from (18, 10) facing UP.
-- **Unverified hypotheses (test in this order, one at a time):**
-  1. The old man may wake or move after more A presses from (18, 10) facing UP. Give him up to 6 A presses total, then stop.
-  2. The north exit may be in a column other than 17–19. Column-sweep row 10 at columns 16, 20, 22, 23, and 24 (at most 3 UP presses each).
-- **Route note:** the way north from Viridian leads toward Route 2 and then Pewter. Confirm an exit by a Location change or a new warp in the state text, not by assumption.
+- **Unverified hypotheses, test in this order, one at a time:**
+  1. The sleeping old man may react to more A presses from (18, 10) facing UP. Give him up to 6 A presses total, then stop. (Sleeping NPCs in this game are sometimes scripted triggers that resolve after dialogue.)
+  2. The north exit may be in a column other than 17–19. Column-sweep row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
+- **Route note:** the way north from Viridian leads toward Route 2, then Pewter. Confirm an exit only by a Location change or a new warp in the state text, not by assumption.
 
 ## Current Route: Toward Pewter City
 
 **Priority order:**
 1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at the Viridian Pokémon Center.
-2. **Leave Viridian City northward, or by any new verified exit.** An exit counts as confirmed only when Location changes or a new warp appears in the state text.
+2. **Leave Viridian City northward, or by any new verified exit.**
 3. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Candidates, in order (press, do not analyze):**
@@ -126,7 +126,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Memory, Skills, and Objectives
 
-- Write memory only on a step that already pressed, never during battle, dialogue, or a stall, and never in place of a press.
+- Write memory only on a step that already pressed, never during battle or dialogue, and never in place of a press.
 - At most one memory write per 10 steps. Keep one running entry for Viridian City (objective, party HP, known exits). Update it instead of creating duplicates.
 - Do not write or test skill code during a movement run. Use `run_skill` only on a skill that already has working code, and only after plain presses have stalled for 10 or more real presses.
 - Keep one active story objective at a time. Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press.
