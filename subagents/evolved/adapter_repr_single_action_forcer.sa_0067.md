@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Stop batching tool calls at the stuck tile. Issue one press_buttons per turn, rotating through untested directions, and escalate after 6 unchanged turns.
+Break the repr-leak stall: issue one decoded press per turn, rotate directions when position is unchanged, and escalate low HP immediately.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Purpose: force exactly one executable action per turn when the agent is looping on tool_calls at the same coordinates. Rules: (a) Do not batch multiple tool_calls in one turn while coordinates are unchanged for 3+ turns. (b) Each turn, emit one press_buttons with one direction. (c) Choose the direction by elimination: prefer directions already blocked from this tile last, and avoid repeating a direction that failed twice. (d) After 6 consecutive unchanged-coordinate turns on the same tile, hand off to the stall escape subagent (sa_0016) instead of continuing. (e) Keep reasoning under two sentences; do not dump system-prompt commentary or speculate about ledges without a coordinate test.
+Forces exactly one concrete press_buttons action per turn when the response adapter returns an unparsed repr. Do not send a tool call without a decoded action. If the same coordinate persists for 3 consecutive turns, rotate the direction: try a perpendicular move first, then the reverse, and log each attempt. Never re-issue a move that has already left the position unchanged twice in a row. If HP is below 25%, hand control to low_hp_item_heal_interrupt before any further movement. This subagent must not spend more than 10 consecutive turns without changing coordinates or HP.

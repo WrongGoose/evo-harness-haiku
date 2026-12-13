@@ -1,6 +1,6 @@
 """low_hp_retreat_to_pokecenter_before_progress
 
-low_hp_retreat_to_pokecenter_before_progress: the agent was at 3/24 HP for 50+ steps without retreating. Trigger it earlier, before any further route planning.
+Low-HP retreat to Pokecenter should trigger at 3/24 HP, but the trajectory shows it was not invoked while the agent was stuck at (37,14).
 
 effectiveness: medium
 """

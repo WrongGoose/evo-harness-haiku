@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Under repr leak, send a press_buttons every turn with alternating walkable directions until movement resumes.
+Escape a stuck coordinate: choose an untried direction each turn, record failures, and do not repeat blocked pairs.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Enforce forced input under repr leak. When the response is an adapter repr with no action, treat it as a failed turn and send press_buttons on the next turn. Alternate between two directions that are both walkable per the last map read. Escalate to low_hp_no_progress_breaker if HP is low, since a stall at low HP risks a lost battle.
+Triggered after a repr leak persists for more than 5 consecutive turns at the same coordinate. Issue a concrete movement sequence, alternating between a press toward an unexplored or open neighbor and a press back. Track each (coordinate, direction) pair tried, and treat any pair that failed twice as blocked. Do not return control to the orchestrator until the coordinate changes or 12 turns have passed. Do not spend turns on the ledge at (37,13) or any other cell already marked as one-way blocked from this direction.

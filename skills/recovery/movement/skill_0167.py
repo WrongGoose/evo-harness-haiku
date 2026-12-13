@@ -1,6 +1,6 @@
 """bounded_ledge_stall_breaker_verified
 
-Breaks a no-progress stall at a blocked tile (such as a one-way ledge). It records the start position, cycles through directions with a press and a state check after each press, and exits as soon as the position changes. It is bounded to avoid infinite loops. Use it when the position is unchanged for several steps.
+Failed to break a 50-step loop at a ledge at Route22 (37,14). The agent kept pressing UP into the blocked ledge. Use ledge_blocked_direction_switch_verified instead.
 
-effectiveness: high
+effectiveness: low
 """

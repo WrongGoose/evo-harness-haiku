@@ -8,7 +8,7 @@ Activates when HP is critically low (at or below 25%) and no heal has occurred. 
 
 ## Directive
 
-HP is critically low. Get to the nearest Pokemon Center and heal, using confirmed map connections and no unverified moves.
+Lead is at 3 HP on Route22. Heal immediately, or route to the nearest Pokemon Center without stalling.
 
 ## Returns when
 
@@ -16,10 +16,4 @@ Return when HP is restored or a Pokemon Center has been entered and healing is d
 
 ## Instructions
 
-You are activated because HP is critically low. Priority is reaching a Pokemon Center and healing, not exploring or walking one tile at a time.
-1. Call get_game_state and get_map_data. Record current HP, location, and coordinates.
-2. Determine the target: the nearest known Pokemon Center from process_memory. If none is known, pick the most likely direction toward the nearest town using map data and the route connections you have seen. Do not guess blindly.
-3. Before each multi-step move, confirm the destination direction is toward the target. If the last 3 moves did not change the goal distance, stop and call replan_objectives to choose a different connection.
-4. Never emit a turn whose output is a raw object repr or empty. If a response is unparsed, immediately send one press_buttons call with a single direction that is known to be walkable, then re-read state.
-5. Avoid wild encounters where possible. If a battle starts, hand off to battle_handler and do not return to walking until HP is restored or the battle ends.
-6. Save any confirmed connection or Pokemon Center location to process_memory.
+Must run before any exploration when the lead Pokemon is below 25% HP. Hand off to low_hp_item_heal_interrupt if a healing item is in the bag. Otherwise plan a route to the nearest Pokemon Center using known map data, and commit to it without re-entering a coordinate already flagged as blocked. Avoid one-way ledge cells entered from the wrong side. Report the planned route and the current step index every 3 turns so progress is visible.

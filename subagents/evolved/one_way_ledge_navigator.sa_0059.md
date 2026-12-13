@@ -8,7 +8,7 @@ Handles one-way ledges (cells drawn with arrows such as ↓ or ↑ that can only
 
 ## Directive
 
-The UP move from (3,14) toward (3,13) keeps failing, and the preview says walkable. Treat (3,13) as blocked from this tile and route around the ledge through a neighboring column, or take the stall-breaker sequence LEFT, DOWN, UP, RIGHT.
+The ledge at (37,13) has failed twice. Mark it blocked and find the alternate passable route.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change to a new cell that is closer to the waypoint, or 
 
 ## Instructions
 
-When a direction fails at a ledge boundary, first determine whether the ledge is one-way (you can drop down but not climb back). If the target tile is past a ledge you cannot re-climb, plan the route around the ledge through the adjacent passable columns rather than repeating the blocked step. Never use the movement preview as proof of walkability when the last two attempts in that direction failed. After any failure, switch to a different direction on the next step instead of retrying the same one.
+When a ledge cell has been bumped twice without moving the player, mark that direction as blocked for this map and stop attempting it. Search for an alternate passable neighbor (the cell below the ledge, a side corridor, or the reverse path) and move onto it. Do not re-enter the ledge from the same side more than twice in total. Log each blocked edge so later attempts can skip it.
