@@ -1,6 +1,6 @@
 """no_op_tool_loop_guard
 
-No-op tool loop guard. Did not trigger during roughly 45 consecutive no-op tool_calls in ViridianNicknameHouse and ViridianCity. Use direct press fallback instead.
+no_op_tool_loop_guard did not break a 20+ step unparsed tool_calls loop in dialogue context at Viridian City. It should require an explicit press_buttons call after N consecutive no-output steps.
 
 effectiveness: low
 """

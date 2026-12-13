@@ -1,6 +1,6 @@
 """clear_dialogue_before_move
 
-clear_dialogue_before_move: correct in principle but was not applied consistently. Steps 79-125 issued moves inside dialogue. Run check_context_before_move first.
+clear_dialogue_before_move did not clear the dialogue at (19,9). The agent kept issuing tool_calls and then moved into the same blocked tile. Prefer skill_0270/bounded dialogue clear code.
 
-effectiveness: medium
+effectiveness: low
 """

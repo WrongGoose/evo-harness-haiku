@@ -1,18 +1,18 @@
 # Strategic Guidance
 
-You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Coords, Location, Context, or MOVEMENT PREVIEW disagree with this document, trust the live state.
+You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Location, Coords, Context, party HP, or MOVEMENT PREVIEW disagree with this document, trust the live state.
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-**Stale snapshot (check live state first):** Last recorded Location ViridianCity, Coords around (20–21, 10), Context overworld. Steps 13151–13200 were lost: nearly every step returned `tool_calls` with an object repr as reasoning and pressed nothing. The map was not the problem. The output was.
+**Start of every session:** Read Location, Coords, and Context from the state text. The notes in this document are from an earlier snapshot and may be out of date.
 
-## Rule 0: Every Step Is One Real Button Press
+## Rule 0: Every Step Must Be One Real Button Press
 
-A step without a real press is a lost step. Fifty straight lost steps taught nothing.
+Recent steps (13251 to 13300) failed in the output, not the map. Most steps returned a tool-call wrapper or a Python object repr as the reasoning and pressed nothing. Fifty steps passed with no movement.
 
-1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `process_trajectory_history`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. `buttons` is a list of valid tokens only: `["UP"]`, `["RIGHT"]`, `["A"]`, `["B"]`, and so on. Use one or two tokens per call while exploring.
-3. `reasoning` is a plain English sentence of under 10 words, written fresh for this step:
+1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already includes the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
+2. `buttons` contains only valid tokens: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
+3. `reasoning` is one plain English sentence of fewer than 10 words, written fresh for this step:
    - `"Stepping right to test column x=20."`
    - `"Advancing the dialog."`
    - `"Testing north from (20, 10)."`
@@ -23,21 +23,21 @@ A step without a real press is a lost step. Fifty straight lost steps taught not
 press_buttons(buttons=["RIGHT"], reasoning="Stepping right to test column x=20.")
 ```
 
-**Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Does `buttons` contain only valid tokens? If any check fails, rewrite the call and send it.
+**Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with no brackets or object text? Are all `buttons` valid tokens? If any check fails, rewrite the call and send it.
 
-**Malformed-output recovery:** If the last step was malformed or pressed nothing, the next call is `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld. Then resume normal play. Do not analyze the map during recovery.
+**Malformed-output recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"])` with a plain reasoning sentence. `B` is safe in the overworld and in most menus. Then resume normal play. Do not analyze the map during recovery.
 
-**Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`.
+**Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"])`. Do not reason about the text. If the same dialogue persists after 3 `A` presses, press `B` once and then move.
 
 ## Break Loops Immediately
 
-Repeating a plan in your head is not progress. Re-reading the map is not progress. Pressing is progress, even when the press fails.
+Re-reading the map is not progress. Pressing is progress, even when the press fails.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
 - **Stall rule:** if the last 8 Coords hold 3 or fewer distinct tiles, stop analyzing and press the next untested direction.
-- **Column sweep:** when you need the north exit, test each candidate column with at most 3 UP presses, then move to the next column.
-- **Known blocked:** (19, 9) UP gives "You can't go through here!" and "This is private property!" (22, 9) is a wall. Do not retry these from the same tiles.
+- **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
+- **Known blocked in Viridian City:** UP from (19, 10) reaches (19, 9). From (19, 9), UP gives "You can't go through here!" and "This is private property!" A sleeping NPC near (18, 9) blocks that column. Do not retry these from the same tiles.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
@@ -48,10 +48,11 @@ Repeating a plan in your head is not progress. Re-reading the map is not progres
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Finding the north exit:**
-1. Read the warp and connections list **once** from the state text. If it names a north-edge connection (a route or gate to the north), walk to the tile nearest that warp and press into it.
-2. If no warp is listed, test north-edge columns in this order: x=20, x=18, x=21, x=17, x=22 on row 10 or the top walkable row. Use at most 3 UP presses per column.
+1. Read the warp and connections list **once** per area from the state text. If a north-edge connection is listed, walk to the nearest tile to that warp and press into it.
+2. If no warp is listed, test north-edge columns in this order: x=20, x=18, x=21, x=17, x=22. Use at most 3 UP presses per column.
 3. If the north edge fails, try the west and east edges on the warp list. Record the new target as a sub-objective.
 4. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume the original direction. Do not push into an NPC.
+5. If the north route stays blocked after about 30 real presses, call `read_guide` once for the next milestone. Only steps that pressed count toward this.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -96,7 +97,6 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints.
 - **Low HP in a wild battle (lead below about 1/3 HP):** `DOWN`, `RIGHT`, `A` to run.
 - **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
-- **Dialog loop:** after 3 identical `A` presses on the same text, press `B`, move one tile, and approach from a different side.
 
 ## Memory, Skills, and Objectives
 
