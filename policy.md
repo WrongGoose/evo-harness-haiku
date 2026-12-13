@@ -6,23 +6,24 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Core Rule: Calls Must Land
 
-A step only counts if it sends a valid `press_buttons` call with a typed, plain-English `reasoning` sentence. In the last run, roughly 50 consecutive steps (17351 to 17400+) were lost. Every `reasoning` field held an object repr (`<utils...ResponseAdapter object at 0x...>`), and Coords stayed at (18, 11). The map was not the problem. The call was.
+A step counts only if it sends a valid `press_buttons` call with a plain-English `reasoning` sentence that you typed yourself. In the last run, about 50 consecutive steps (17451 to 17500+) were lost. Every `reasoning` field held an object repr (`<utils.agent_infrastructure...ResponseAdapter object at 0x...>`), no press reached the game, and Coords stayed at (18, 11). The map was not the problem. The call was.
 
-When presses are not landing, fix the call before you touch the map.
+**When Coords do not change and the reasoning shows an object repr, the problem is the call, not the map. Fix the call before you read the map or plan a route.**
 
 ## Rule 0: Call Integrity (check before every call)
 
 1. Each step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
-2. Write no prose before the call. Plan internally. Only the press goes out.
+2. Plan silently. Do not write prose before the call.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one sentence you type yourself, with the real numbers filled in:
+4. `reasoning` is one plain sentence with the real numbers filled in. Use these templates:
    - Move: `Pressing UP from (18, 11).`
    - Dialogue: `Advancing the dialog.`
    - Talk: `Pressing A to talk to the man at (18, 10).`
    - Reset: `Cancelling to reset input.`
-5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, tool names, or template placeholders like `[DIR]` or `[x]`. Never copy an earlier reasoning string. Never leave it empty.
+   - Recovery: `Pressing B to confirm the game responds.`
+5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, tool names, or placeholders like `[DIR]` or `[x]`. Never copy an earlier reasoning string. Never leave it empty.
 
-**Self-check before sending:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call using the examples above.
+**Self-check before every send:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call using a template above.
 
 Correct call:
 ```
@@ -31,13 +32,14 @@ press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 11).")
 
 ## Lost-Step Protocol
 
-A step is **lost** if its `reasoning` was malformed or no press was sent.
+A step is **lost** if its `reasoning` was malformed or no press was sent. The previous run never triggered this protocol, so follow it literally.
 
 - **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain presses with typed reasoning.
-- **2nd lost step in a row:** call `evolve_harness` at once, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 11)"). Then send one plain press.
+- **2nd lost step in a row:** call `evolve_harness` now. Name the failure in the reasoning field (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 11)"). Then send one plain press.
+- **3rd lost step in a row:** do not repeat the same call. Send `press_buttons(["A"], ...)` with the template reasoning "Advancing the dialog.", then `B`, then move in a new direction. Each new call must be composed fresh.
 - **Never repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
 
-**Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not keep pressing the same direction.
+**Frozen-position check:** if Coords have not changed after 4 consecutive sent presses, and no dialogue is open, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not press the same direction again.
 
 ## Per-Step Checklist
 
@@ -92,9 +94,10 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Priorities
 
-1. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at a Pokémon Center.
-2. **Make progress toward Pewter City** through a verified exit.
-3. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
+1. **Keep the call landing.** A valid press every step is worth more than any route plan.
+2. **Keep Charmander healthy.** If party HP is below half, avoid tall grass (`~`) until healed at a Pokémon Center.
+3. **Make progress toward Pewter City** through a verified exit.
+4. **Fainting is acceptable.** The game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 ## Current Position: Viridian City
 
@@ -108,7 +111,7 @@ A failed press is information. Repeated failure means the belief behind it is wr
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **NPC at the north edge:** a girl near (17, 9) blocks UP from (17, 10).
 - **Candidates, in order (press, do not analyze):**
-  1. From (18, 11), move to (18, 10) with one UP press and check Coords. If it changes, press A toward the old man at (18, 9) with "Pressing A to talk." Stop when the dialog changes or he moves.
+  1. From (18, 11), press UP once to (18, 10) and check Coords. If it changes, press A toward the old man at (18, 9) with "Pressing A to talk to the old man at (18, 9)." Stop when the dialog changes or he moves.
   2. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
   3. If the north route stays blocked, test the west and east exits from the warp list in the state text.
   4. If a candidate fails for about 30 real presses, switch candidates and call `read_guide` once.

@@ -8,7 +8,7 @@ Detects runs of tool_calls steps that produce no coordinate change or no reasoni
 
 ## Directive
 
-Monitor for silent tool calls and stalled positions. If the reasoning is unreadable or the position has not changed for 5 steps, trigger recovery instead of continuing the loop.
+Detect and break silent tool-call loops (same coords, non-text reasoning). Escalate to replan_objectives if movement does not resume after 3 distinct recovery inputs.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the coordinates change to a new cell for two consecutive presses, or
 
 ## Instructions
 
-Extend the watchdog to also detect (a) reasoning fields that are not human-readable text, such as raw object reprs like '<... object at 0x...>', and (b) overworld position unchanged across 5 or more consecutive tool-call steps. On either condition, stop passing the current reasoning forward, log a warning into process_memory, and hand control to overworld_no_progress_breaker for the stalled case. For the repr case, re-issue the last intended action with an explicit plain-text reasoning prompt. Do not treat repeated identical tool calls as success.
+You are the silent tool-call watchdog. Trigger when either (a) the same coordinates appear for 5 or more consecutive steps while the action is tool_calls, or (b) the reasoning field contains a non-text object representation (e.g., '<... object at 0x...>') rather than natural language. On trigger: 1) Stop issuing the same tool call pattern. 2) Call get_game_state to confirm location, coords, and context. 3) If context shows dialogue or a menu, press B once, then A once, and re-check state. 4) If context is overworld, issue one press_buttons call with a single direction that differs from the last attempted direction, then re-check coords. 5) If coords change, return control to the orchestrator with a note that the loop was broken. 6) If coords do not change after 3 distinct attempts, call replan_objectives and report that the response adapter appears to be dropping outputs. Never repeat an identical tool call more than twice in a row.

@@ -8,7 +8,7 @@ Breaks any run of consecutive steps whose reasoning contains a raw Python object
 
 ## Directive
 
-Break the loop at the current tile. Alternate direction presses until the coordinates change. Check party HP on each change.
+Recover from a response-adapter stall at a fixed position by using short, varied button bursts and re-checking state after each burst. Escalate after 12 inputs with no state change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 2 tiles from the start position, OR 12 turn
 
 ## Instructions
 
-Use when the repr-leak pattern persists for more than 10 steps at the same coordinates. Priority order: (1) emit press_buttons with a direction different from the last 3 attempts, (2) if no coordinate change after 6 presses, try the perpendicular direction, (3) if HP is below 25% for any Pokemon, route to the nearest Pokemon Center or use a potion before further exploration. Never emit a tool_calls-only turn. Log the coordinate sequence so the orchestrator can detect a wall or ledge.
+You are the repr-leak hard reset mover. Use this when reasoning text is an object repr instead of language and the position is unchanged across several steps. Do not reason through the leaked text. Act through press_buttons with short, concrete inputs: first B to clear any hidden prompt, then A, then cycle through directions (down, left, up, right) one press at a time, checking coords after each press. Once coords change, return control to the orchestrator and record the new coords as the last known good position. If no movement occurs after one full cycle of four directions plus B and A, stop and call replan_objectives with the message 'response adapter stall: no state change after 12 inputs'. Keep each burst to at most 4 inputs before re-reading state.

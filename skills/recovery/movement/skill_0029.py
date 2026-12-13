@@ -1,6 +1,6 @@
 """stall_counter_trigger_recovery
 
-stall_counter_trigger_recovery did not break the ~50-step same-coordinate stall at ViridianCity [18, 11]. Prefer bounded_unparsed_stall_sweep_position_verify, which checks position after each press and exits early.
+stall_counter_trigger_recovery: did not fire during a 50-step same-coordinate loop at ViridianCity [18,11]. Use skill_same_coord_stall_dialogue_clear_then_direction_escape as the actual escape action, and trigger it on a fixed same-position count rather than on reasoning output.
 
 effectiveness: low
 """
