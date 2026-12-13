@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback. Confirmed in the Route22 trajectory: after repeated no-output tool_calls steps, direct press_buttons RIGHT produced consistent one-tile progress. Prefer this over further tool_calls turns when output is empty.
+Direct press fallback did not resolve a no-output loop at Route22 (37,14)/(37,15). Requires a hard step cap and a position check after each press.
 
-effectiveness: high
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback did not break a roughly 50-step stall at Route22 [27,15]. Prefer skills that check position after each press.
+No-tool-response direct-press fallback failed to escape the repeated no-output stall on Route22. Prefer bounded_dialogue_clear_then_verified_direction_cycle.
 
 effectiveness: low
 """

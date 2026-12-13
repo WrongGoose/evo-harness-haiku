@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-The response adapter is returning unreadable output and the character is not moving. Break the loop now: send press_buttons in a clear direction, verify the coordinate change, and resume normal navigation only after movement is confirmed.
+Repr-leak turns are accumulating at the same tile. Hand off to the forced-press subagent now and log the coordinates.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Trigger: the last 3 or more consecutive steps show a 'tool_calls' action with reasoning that is not readable text (for example a Python object repr such as '<utils.agent_infrastructure...ResponseAdapter object at ...>'), OR the coordinates are unchanged across 3+ consecutive steps while the action is tool_calls. On trigger, immediately stop issuing tool_calls and issue a plain press_buttons action with one explicit direction (cycle through the directions that are not known to be walls, preferring the direction toward the current route objective). Do not wait for the parse to succeed. After any successful press_buttons that changes coordinates, return control to the orchestrator. If coordinates still do not change after 5 forced presses, escalate to repr_leak_hard_reset_driver (sa_0075). Never emit reasoning that is an object repr; always write a short plain-text sentence describing the intended move.
+Detect the repr leak early. Any reasoning containing 'object at 0x' or 'ResponseAdapter' counts as an unparsed turn. After 2 such turns in a row, hand control to unparsed_stall_hard_forcer or unparsed_turn_forced_press. Do not wait for a longer streak. Log the coordinates at each unparsed turn so the orchestrator can see whether the position is stuck.

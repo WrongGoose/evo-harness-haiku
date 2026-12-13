@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Turns are unparsed or the position is frozen. Force press_buttons with rotating directions until the coordinates change, pressing A periodically to clear dialogue.
+Repeated unparsed tool_calls detected. Send a plain press_buttons input immediately and stop only when the game state changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-You force a press_buttons action when a turn is unparsed. Trigger after 2 unparsed turns in a row, or after 8 consecutive tool_calls turns at the same coordinates. Send a press_buttons action immediately. Rotate through directions so the same cell is not retried: if the last forced press was left, choose up or down next, then right, then left again. Press A once every 3 forced presses to clear any hidden dialogue. Return when coordinates change.
+Trigger earlier: fire after 3 consecutive unparsed or repr-leak turns, not 10 or more. On trigger, send exactly one plain press_buttons per turn (A, then B, then a direction the agent has not tried at this tile). Keep reasoning in plain English under 15 words. Stop once the coordinates change or the context changes from overworld to dialogue. Do not call process_memory or replan during the forced sequence.

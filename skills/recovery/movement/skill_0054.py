@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not break the repeated tool_calls with no reasoning on Route22; the loop continued for about 50 steps.
+Did not break a roughly 30-step no-output loop at Route22 (37,15) in the recent trajectory. Use a code-based bounded position-verified sweep instead.
 
 effectiveness: low
 """
