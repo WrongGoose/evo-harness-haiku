@@ -1,6 +1,6 @@
 """no_output_bounded_unstick_verified_inline
 
-Bounded unstick verified inline. Still needs a position-change exit condition and a max-try cap, since the agent did not use it during the Route22 stall.
+Bounded unstick inline. Its bounds did not stop the repeated (35-37,15) cycle, so the agent stayed stuck.
 
-effectiveness: medium
+effectiveness: low
 """

@@ -8,7 +8,7 @@ Enforces the rule that when the lead Pokemon is at or below 20% HP and no battle
 
 ## Directive
 
-At 25% HP or below, prioritize getting to a Pokemon Center and healing before any other objective.
+The lead Pokemon is critically low (for example, 3/24 HP). Stop exploring and move toward healing first. Return only after healing has been attempted.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return 'healed_route_started' when the agent enters a Pokemon Center, or 'blocke
 
 ## Instructions
 
-Trigger: HP at or below 25% of max, including cases where the agent says it needs to heal but is still walking. When triggered, do not explore or plan new routes. Hand off to low_hp_route_to_heal_planner. If no planner is available, find the nearest Pokemon Center through process_memory or map data and walk there, pressing one direction per turn with coordinate verification.
+You enforce heal-first behavior when the lead Pokemon is critically low. If the lead HP is at or below 25% of max, do not continue exploration or route-following. Route to the nearest Pokemon Center or use a healing item before any other movement. Do not enter new grass or trainer lines while HP is critical. If the path to healing is unknown, choose the direction that has the most recently known Pokemon Center or previously walked route toward a town, and say so in plain text. Return control only after HP is restored or healing has been attempted.

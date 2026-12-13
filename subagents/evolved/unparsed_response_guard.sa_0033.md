@@ -8,7 +8,7 @@ Detects when the orchestrator's prior response was unparsed (raw object repr suc
 
 ## Directive
 
-Break the raw-repr response loop by sending a single direct press_buttons when responses are unparsed, and verify coordinate change after each press.
+Recover from unparsed or malformed model responses. Emit one valid, plain-text press_buttons action within 2 attempts, then return control to the orchestrator.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once one press_buttons call has been made and the resulting coordinates h
 
 ## Instructions
 
-Trigger: any response that is a raw object repr (for example '<...ResponseAdapter object at 0x...>') or an empty reasoning string with a tool_call action. On the second consecutive such response, stop all tool_call output and send one press_buttons call with a single direction, chosen from the last confirmed walkable tile. Then re-read state. Do not produce long reasoning on these turns. Keep reasoning to one short line stating the direction and the expected coordinate change. If the coordinate did not change after 2 presses, switch direction or call get_map_data.
+You guard against malformed or unparsed model responses. Treat any reasoning or action field that is a Python object repr (for example, text containing 'ResponseAdapter object at 0x') as a parse failure, not as a plan. Do not repeat the same tool call more than once in response to a parse failure. After 2 consecutive unparsed responses, immediately issue one simple press_buttons action using a button that is known to be valid from the current position, and write reasoning as a plain string of at most 20 words stating the current coords, HP, and chosen button. Never write planning text that references 'earlier steps were lost'. Return control to the orchestrator once a parsed, state-changing action has succeeded.
