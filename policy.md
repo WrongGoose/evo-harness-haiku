@@ -6,17 +6,17 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Priority 0: Every Step Must Be a Landed Press
 
-Each step must end with one valid `press_buttons` call. A step with no call, or with a reasoning field that is an object repr, a placeholder, an empty string, or a cut-off sentence, is a **lost step**. Nothing happens in the game.
+Each step must end with exactly one valid `press_buttons` call. A step with no call, or with a reasoning field that is an object repr, a placeholder, an empty string, or a cut-off sentence, is a **lost step**. Nothing happens in the game.
 
-The last run lost about 80 steps in a row at Viridian City (17, 10). Every reasoning field was `<utils.agent_infrastructure...ResponseAdapter object>`, and Coords never changed. Some reasoning fields were cut off mid-word ("The previous steps were l"), which also counts as lost. Long analysis appears to correlate with broken output, so keep the text short.
+The last run lost about 80 consecutive steps at Viridian City (17, 10). Every reasoning field was `<utils.agent_infrastructure...ResponseAdapter object>`, and Coords never changed. Lost steps are the top failure. Thinking before the call does not help, and long analysis seems to break the output.
 
 **Before every call, check:**
 - `buttons` is a list of valid tokens, such as `["UP"]` or `["A"]`.
-- `reasoning` is one complete English sentence, 5 to 12 words, with the live Coords in it.
-- The sentence contains no `<`, `>`, `object`, `0x`, brackets, code, tool names, or placeholders.
+- `reasoning` is one complete English sentence of 5 to 12 words that includes the live Coords.
+- The sentence has no `<`, `>`, `object`, `0x`, brackets, code, tool names, or placeholders.
 - The sentence is written fresh for this step. Never copy an earlier reasoning string.
 
-**Do not analyze while calls are failing.** No route planning, map reading, or memory writes until a press lands. Put any thinking into the one short sentence, then make the call.
+**Do not analyze while calls are failing.** No route planning, map reading, or memory writes until a press lands. Put all thinking into the one short sentence, then make the call.
 
 ## Call Templates
 
@@ -35,8 +35,8 @@ Use one or two tokens per call while exploring. Do not use `START` unless you ne
 
 ## Lost-Step Protocol (Count Every Step)
 
-1. **After 1 lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input from (x, y).")` with the live Coords. Then resume with a fresh template call.
-2. **After 2 lost steps in a row:** call `evolve_harness` immediately, naming the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (17, 10)"). Then send one plain press in a new direction.
+1. **After 1 lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input from (x, y).")` with live Coords, then resume with a fresh template call.
+2. **After 2 lost steps in a row:** call `evolve_harness` at once, naming the failure (for example, "reasoning rendered as object repr, no press landed, Coords frozen at (17, 10)"). Then send one plain press in a new direction.
 3. **After 3 lost steps in a row:** do not repeat the last call. Send `A`, then `B`, then a press in a new direction, each composed fresh from a template.
 4. **Dialogue that does not advance:** if Context stays `dialogue` after 3 landed `A` presses, press `B` once, then alternate `A` and `B` until Context returns to `overworld`.
 5. **Frozen Coords:** if Coords do not change after 2 consecutive landed presses in the same direction with no dialog open, that direction is dead from this tile. Change direction.
@@ -102,17 +102,19 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City (may be stale)
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing.
-- **Stuck pattern:** the last run spent about 80 steps at (17, 10) and then (18, 10) without a landed press. The first call of this step must be a fresh press.
+- **Last known state:** ViridianCity, Coords (17, 10) to (18, 10), Context overworld. Read the live state before pressing.
+- **Stuck pattern:** the last run spent about 80 steps at (17, 10) without a landed press. The first call of this step must be a fresh press.
 - **Blocking NPCs (positions may have changed):** an old man near (18, 9) and a girl near (17, 9). Whether they move is unverified. Do not assume the north tiles are clear.
+- **Unverified hypothesis:** the old man may move aside after you talk to him with `A` from an adjacent tile. Test this with a few `A` presses, then record the result.
 - **Verified blocked:** UP from (20, 10), (22, 10), (24, 10). UP from (19, 9) gives "You can't go through here!" and "This is private property!"
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialog. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **Candidates, in order (press, do not analyze):**
-  1. From (18, 10), press LEFT once to reach (17, 10). Then press LEFT once more to reach (16, 10), and press UP to test the column north of the NPCs. Leave any column that fails twice.
-  2. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
-  3. Test the west and east exits from the warp list in the state text.
-  4. If no candidate works after about 30 real presses, call `read_guide` once.
+  1. Talk to the old man with `A` from an adjacent tile (see unverified hypothesis above). Give it at most 4 `A` presses.
+  2. From (18, 10), press LEFT to (17, 10), then LEFT to (16, 10), then UP to test the column north of the NPCs. Leave any column that fails twice.
+  3. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
+  4. Test the west and east exits from the warp list in the state text.
+  5. If no candidate works after about 30 real presses, call `read_guide` once.
 - **Route note:** the way north from Viridian leads toward Route 2, then Pewter. Confirm an exit only by a Location change or a new warp in the state text, not by assumption.
 
 ## Verified Mechanics

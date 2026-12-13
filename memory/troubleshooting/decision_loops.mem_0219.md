@@ -1,0 +1,3 @@
+# Viridian (17,10) repr stall steps 18451-18500+: recovery entries are not firing
+
+Active stall at ViridianCity (17,10), steps 18451-18500 and continuing. Every reasoning field is an unparsed ResponseAdapter repr. Existing recovery entries (mem_0204, mem_0208, mem_0191) have not broken the loop. Do not re-read memory or deliberate. Send one concrete press_buttons call in a direction that is known walkable from (17,10) (for example the cell opposite the blocking NPC), then confirm position changed before planning again. If position is unchanged after 3 attempts, change the input type instead of repeating it.

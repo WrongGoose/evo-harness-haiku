@@ -8,7 +8,7 @@ Detects when the agent repeats the same movement input without changing coordina
 
 ## Directive
 
-The agent is stalled at the current coordinates with repeated identical inputs. Read the game state and map, choose a different action than the one that has been failing, break the loop, and confirm that coordinates change.
+Detect stuck loops early (3 same-coordinate steps). Hand off to the escape subagent and rotate actions so the same failed input is never repeated.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the stall position, or 15 turns have elapsed. Retu
 
 ## Instructions
 
-You are triggered when the main agent has produced the same input (or the same reasoning/tool call) for several consecutive steps while its coordinates and location are unchanged. Procedure: (1) Call get_game_state and record Location and Coords. (2) Call get_map_data and identify which of the four neighboring tiles are walkable, blocked, a door/warp, an NPC, or a sign. (3) If the reasoning field is an unparsed object repr (e.g. '<...ResponseAdapter object at 0x...>'), treat it as a harness fault: do not try to interpret it; instead act on the map data directly. (4) Do NOT press the same direction more than twice in a row without a coordinate change. If the blocked tile is a door or warp, step onto it from an adjacent walkable tile rather than pressing into it from the same cell; if it is an NPC or sign, press A once to interact, then B to clear dialogue. (5) Try at least two alternative directions or actions before returning. (6) Once coordinates change, or after 15 turns, return with a summary: starting coords, actions tried, final coords, and whether the loop was broken. If the loop persists, call replan_objectives to request a different target, and note in the summary that the same tile was blocked for N steps.
+Trigger: the same coordinates appear in 3 or more consecutive steps, or the reasoning field is an unrendered object repr. On trigger, immediately hand off to repr_leak_loop_escape rather than attempting free-form recovery. Do not issue the same action sequence twice in a row at a stuck position. Track a per-position counter of failed actions and rotate to an untried action once a counter reaches 2.

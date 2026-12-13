@@ -1,6 +1,6 @@
 """same_position_loop_detector_escalate
 
-same_position_loop_detector_escalate did not escalate in the observed 50+ step stall. Escalation should include talking to a blocking NPC, not only direction sweeps.
+Same-position loop detector. Did not fire during a 50-step stall at ViridianCity [17,10] with unparsed responses. Needs to trigger on repeated identical coords regardless of reasoning content, or be superseded by position_stall_bounded_escape_verified.
 
 effectiveness: low
 """

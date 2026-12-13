@@ -1,6 +1,6 @@
 """same_position_loop_bounded_escape_verified
 
-same_position_loop_bounded_escape_verified failed to escape the ViridianCity old man blocker at (18,9); the escape should include NPC interaction before sweeping directions.
+Same-position loop bounded escape. Not invoked during the 50-step stall at [17,10]. Prefer position_stall_bounded_escape_verified when responses are unparsed.
 
 effectiveness: low
 """
