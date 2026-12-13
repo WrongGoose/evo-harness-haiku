@@ -1,6 +1,6 @@
 """forced_direction_cycle_until_moved
 
-Deterministic stall breaker. Records the current position, then presses directions in order (default LEFT, DOWN, RIGHT, UP) one at a time, checking the position after each press. Stops as soon as the position changes. Use when the agent is idle or stuck on one tile and the preview shows the intended direction blocked. Returns which direction moved and the trial log.
+forced_direction_cycle_until_moved: failed to break the 50-step stall at [17, 11]. Prefer position_stall_guard_code_escape, which checks position after every press and exits on change.
 
-effectiveness: high
+effectiveness: low
 """
