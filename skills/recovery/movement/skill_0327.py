@@ -1,6 +1,6 @@
 """unparsed_stall_bounded_escape_position_verified
 
-When the agent is stuck at the same coordinates with unparsed or missing reasoning, clear any open dialogue with B, then cycle through directions one press at a time and stop as soon as the player's position changes. Bounded to a fixed number of attempts so it cannot loop forever.
+unparsed_stall_bounded_escape_position_verified: the bounded escape did not fire or did not succeed in the observed 50+ step stall.
 
-effectiveness: medium
+effectiveness: low
 """

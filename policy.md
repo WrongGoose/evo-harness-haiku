@@ -4,27 +4,27 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## What Went Wrong (Steps 16251–16500)
+## What Went Wrong (Steps 16251–16600)
 
-- For about 250 steps, every step sent a `press_buttons` or other tool call whose `reasoning` came out as an object repr (`<...ResponseAdapter object at 0x...>`). No press reached the game. Coords stayed at (18, 11).
-- The loop warning fired on every step. It was accurate, but the cause was the output format, not the map. Reasoning harder about the map did not help.
-- The game only moves when a valid `press_buttons` call goes out with a plain-English reasoning string. Analysis, memory writes, and map reads do not move the character.
+- For about 350 steps, every `press_buttons` call had a `reasoning` value that was an object repr (`<...ResponseAdapter object at 0x...>`). No press reached the game. Coords stayed at (18, 11) in Viridian City for the whole window.
+- The loop warning fired on every step. It was accurate, but the cause was the output format, not the map. Analyzing the map harder did not help.
+- The harness never triggered the recovery path. The persistent-failure rule below was not followed. **Follow it immediately next time.**
 
-**Core rule: the game moves only when a valid `press_buttons` call goes out with a plain-text reasoning string.**
+**Core rule: the game moves only when a valid `press_buttons` call goes out with a plain-English reasoning string written as literal text.**
 
 ## Rule 0: Every Step Is One Clean `press_buttons` Call
 
 1. **Your only tool call on a step is `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already shows Location, Coords, Context, the ASCII map, warps, objects, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not describe the map, count tiles, or plan in text.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is a short plain English sentence with literal numbers.** Use one of these templates:
+4. **`reasoning` is a short plain English sentence with literal numbers typed directly into it.** Use one of these templates:
    - `"Pressing [DIR] from ([x], [y])."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
    - `"Pressing A to talk."`
    - `"Pressing B to break the loop."`
-5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-6. **Self-check before every call:** Is this `press_buttons`? Is `reasoning` a filled-in template with literal numbers? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call from the template.
+5. **The `reasoning` argument must be a string literal you type out.** It must never be a variable, a function result, a previous tool result, a Python object, or a copied object repr. Never put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, tool names, or analysis in it. Never copy an earlier reasoning string. Never leave it empty.
+6. **Self-check before every call:** Is this `press_buttons`? Is `reasoning` a filled-in template with literal numbers typed as text? Are all `buttons` valid tokens? Is this the only call this step? If any check fails, rewrite the call from the template.
 
 Correct call:
 ```
@@ -33,7 +33,12 @@ press_buttons(buttons=["RIGHT"], reasoning="Pressing RIGHT from (18, 11).")
 
 **Lost-step recovery (hard rule):** If the previous step was malformed or sent no press, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the failure. Do not comment on it. Press.
 
-**Persistent output failure (hard rule):** If **3** consecutive steps are lost, stop reasoning about the map. Send the `B` recovery press, then call `evolve_harness` naming the failure (for example: "reasoning rendered as an object repr, no press landed, Coords stuck at (18, 11)"). Then resume plain presses from the templates. Do not wait for the automatic cycle. Do not write a longer reasoning string to "fix" the problem; a longer string makes it worse. Keep the reasoning to the shortest template.
+**Persistent output failure (hard rule, mandatory):** If **3 consecutive steps** are lost, do all of the following on the next step, in this order:
+1. Send `press_buttons(["B"], reasoning="Cancelling to reset input.")`.
+2. Call `evolve_harness` with reasoning naming the failure, for example: "reasoning rendered as ResponseAdapter object repr, no press landed, Coords stuck at (18, 11)."
+3. Resume single plain presses from the templates.
+
+Do not wait for the automatic cycle. Do not write a longer reasoning string to "fix" the problem; a longer string makes it worse. Keep the reasoning to the shortest template. Do not keep reasoning about the map while presses are failing.
 
 ## Rule 1: Dialogue Breaker (Checked First)
 
@@ -53,6 +58,8 @@ A loop warning means change what you press. It does not mean think longer.
 - **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
 - **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead.
 - **Escape:** pick the nearest exit in the warp list, or the nearest walkable edge not on the blocked list, and walk there one press at a time.
+
+**Important:** If Coords have not changed across many steps but the loop warning is firing, first check whether your presses are actually being sent (see Rule 0). A loop warning with lost presses is an output failure, not a map failure.
 
 ## Rule 3: Escalate Instead of Repeating
 
@@ -142,13 +149,13 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 5. Check the blocked list for this tile. Skip any direction already failed twice here.
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction (up to 4 on a verified clear line).
 7. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
-8. Make the `press_buttons` call with a filled-in template reasoning. Nothing goes before it.
+8. Make the `press_buttons` call with a filled-in template reasoning typed as literal text. Nothing goes before it.
 9. After any Pokémon Center visit, confirm party HP, store one `verified:` entry, then leave and continue toward Pewter City.
 
 ## Failure Handling
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons(["B"])` with the cancel template next. Do not call other tools first.
-- **Lost steps in a row (3 or more):** send `B`, call `evolve_harness` naming the failure, then resume single plain presses.
+- **Lost steps in a row (3 or more):** send `B`, call `evolve_harness` naming the failure immediately, then resume single plain presses. This is mandatory, not optional.
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
 - **Dialogue returns on the same tile after it closed:** that tile is a trigger. Go around through a neighboring column.
 - **Unintended door entry:** if a press changes Location to a building, leave by stepping back out the way you came, then choose a new candidate exit.
