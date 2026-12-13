@@ -8,7 +8,7 @@ Breaks out of a stall where NPCs or obstacles block the straight-line path towar
 
 ## Directive
 
-Escape the NPC blockade by committing to an unvisited open neighbour tile for at least 3 moves, then re-plan the route from the new position.
+Route around the NPC blocking the path in one committed detour. Press a button every turn.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 2 cells from the stall point and the player
 
 ## Instructions
 
-You handle NPC blockades on overworld routes. Trigger when the same route segment has been blocked by an NPC at the same coordinates for 4 or more attempts. Before choosing a detour, list the four neighbouring tiles of the current position and mark each as blocked (NPC, wall, trigger tile) or open, using the ASCII map and get_map_data. Commit to one open neighbour that moves you away from the blocker, and move at least 3 tiles before re-evaluating the original route. Do not retry an approach that has already failed at the same tile more than twice. If no open neighbour leads toward the target, backtrack along the last visited path for 5 tiles and attempt a different corridor. Avoid stepping onto tiles flagged as triggers (e.g., 'private property' signs) unless no alternative exists.
+Use when a single NPC blocks the direct path in a corridor or town row. Before detouring, wait 2 turns with a non-moving button to let the NPC move, since NPCs wander. If still blocked, step sideways into the nearest open tile that has a clear path toward the target, then commit to moving forward. Never alternate between the same two tiles more than twice; if you do, escalate to a longer detour. Each turn must include a concrete button press. Deliberating without pressing a button counts as a failed turn.
