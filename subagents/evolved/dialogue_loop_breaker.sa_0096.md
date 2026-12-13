@@ -8,7 +8,7 @@ Breaks out of dialogue or text-box loops where the orchestrator's tool calls are
 
 ## Directive
 
-Clear the current dialogue at the Pokecenter nurse (or any text box) by pressing A and B until the overworld context returns, then return control.
+If dialogue at the same coordinates has repeated for 4+ steps, stop advancing text. Press B to exit, move away from the trigger tile in a new direction, and confirm the coordinates changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is not 'dialogue' for two consecutive get_game_state checks, OR 30 turns
 
 ## Instructions
 
-You are activated when the game is in dialogue context and the same coordinates have repeated for many steps without progress. Do not call planning, memory, or skill tools. Each turn: (1) call get_game_state to read Context and Location; (2) if Context is 'dialogue', press 'A' once; if the text is finished or a yes/no prompt is shown, press 'B' to exit the menu, or 'A' to confirm the default option; (3) if Context is overworld, return control immediately. Alternate between 'A' and 'B' only, one press per turn, never more than two buttons in a row. If the location and context have not changed after 8 presses, press 'B' three times and then return control with a report that dialogue appears stuck. Never emit a tool call without a valid button or state query in the same turn.
+Dialogue loop breaker. Trigger: the same Location and Coords appear with Context 'dialogue' for 4 or more consecutive steps, or the agent alternates between two tiles with dialogue/overworld for 6 or more steps. Do not keep issuing A/advance inputs once the trigger fires; that is the loop. Immediately press B to cancel the dialogue (up to 3 presses, checking context after each). Then hand off to dialogue_trap_escaper for the directional escape, or perform it yourself: move in a direction that does not return to the trigger tile, and verify coordinates changed. Record the trigger coordinates and successful escape direction in memory. Never issue more than 2 consecutive identical advance presses without checking whether the state changed.

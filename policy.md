@@ -4,20 +4,20 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: Every Step Is One Press, and Every Step Must Press
+## Rule 0: Every Step Ends in One Button Press
 
-The last ~100 steps (about 14551–14700) produced almost no movement. Most steps returned a Python object repr (`ResponseAdapter object at 0x...`) as `reasoning` with no button pressed. Coords stayed on (20, 10) for about 25 steps and on (19, 10) for about 20 more. Only the steps that actually pressed a button moved the character. Thinking, re-reading the map, and writing prose did not advance the run.
+Steps 14751–14800 produced 50 steps with no net progress. Most returned a Python object repr (`ResponseAdapter object at 0x...`) as reasoning and made a non-press tool call. The character stayed at (19, 9) in dialogue for about 40 of those steps. Only the steps that sent `press_buttons` changed the game. Thinking, re-reading the map, and calling inspection tools did not advance the run.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Decide the direction from the rules below and press.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Write it yourself as a plain string. Examples:
+4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Examples:
    - `"Pressing UP from (19, 10)."`
    - `"Stepping LEFT from (20, 10)."`
    - `"Advancing the dialog."`
-   - `"Cancelling to reset input."`
+   - `"Pressing B to break the dialog loop."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-6. **If your reasoning would be an object repr or prose, do not send it.** Replace it with a plain sentence first, then send the press.
+6. **If your reasoning would be an object repr, prose, or a tool name, do not send it.** Write a plain sentence and send the press.
 
 ```
 press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (20, 10).")
@@ -25,16 +25,26 @@ press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (20, 10).")
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
 
-**Recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. After two malformed steps in a row, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")` no matter what.
+**Recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. After two malformed steps in a row, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")` regardless of anything else.
 
-**Dialogue override:** When Context is `dialogue`, the only correct output is `press_buttons(["A"], reasoning="Advancing the dialog.")`. If the same dialogue persists after 3 `A` presses, press `B` once, then move.
+## Dialogue Loop Breaker (Hard Rule)
+
+Context `dialogue` is the most common stall. Follow this sequence exactly:
+
+1. **Context is dialogue:** press `A` with the reasoning "Advancing the dialog."
+2. **Still dialogue after 3 `A` presses:** press `B` once.
+3. **Still dialogue after the `B`:** press `A` again. Alternate `A` and `B` in this order until Context is overworld.
+4. **Coords did not change for 5 steps while in dialogue:** stop stepping onto that tile. Leave it by a different direction once the overworld returns.
+
+Never place a non-press call between dialogue presses. Each one lost wastes a step.
 
 ## Break Loops by Pressing
 
-A failed press is information. Re-reading the map is not progress. Pausing to "think" on the same tile is the failure mode seen in this run.
+A failed press is information. Re-reading the map is not progress.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
+- **Trigger-tile rule:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it from the same side. Use a neighboring column.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
 - **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times. Go a new direction instead.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
@@ -42,16 +52,15 @@ A failed press is information. Re-reading the map is not progress. Pausing to "t
 
 ## Current Position: Viridian City
 
-- **Last known state:** Location ViridianCity, Coords (19, 9), Context **dialogue**. The last press (UP from (19, 10)) moved onto (19, 9) and opened a message.
-- **Immediate action:** press `A` until Context returns to overworld. Then read the message text in the state and record what it says.
-- **Verified: row 10 is walkable from x=19 to x=24.** LEFT and RIGHT move one tile per press along it.
+- **Last known state:** Location ViridianCity, Coords (19, 9), Context dialogue. The dialogue closed on step 14762 and returned the player to (19, 10). Read Location, Coords, and Context in the live state before pressing.
+- **Verified: UP from (19, 10) enters (19, 9) and opens dialogue.** Repeating this press re-opens the same dialogue. Do not repeat it.
+- **Verified: row 10 is walkable from x=19 to x=24.** LEFT and RIGHT move one tile per press.
 - **Verified blocked (do not press again from these tiles):**
   - UP from (24, 10): blocked.
   - UP from (22, 10): blocked (the preview showed (22, 9) as impassable).
   - UP from (20, 10): blocked.
-  - UP from (19, 9): gives "You can't go through here!" and "This is private property!"
+  - UP from (19, 9): "You can't go through here!" and "This is private property!"
 - **Verified: UP from (21, 10) enters ViridianNicknameHouse** at (2, 7). This is a house door, not the north exit. Do not press UP from (21, 10) when you want to go north.
-- **Verified: UP from (19, 10) reaches (19, 9)**, where a dialogue opens. Treat (19, 9) as a dialogue-triggering tile. Do not walk UP from (19, 9) until the message is read and the path is checked.
 - **Unverified:** a girl near (17, 9) and a sleeping man near (18, 9) may block the x=17–19 gap. Test only by standing adjacent and pressing `A` once toward the NPC. Never route through an NPC's tile.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
@@ -63,7 +72,7 @@ A failed press is information. Re-reading the map is not progress. Pausing to "t
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Next untested candidates, in order (press, do not analyze):**
-1. Advance the (19, 9) dialogue with `A`. Then, from (19, 10), test LEFT to (18, 10) and UP from there, with at most 3 UP presses.
+1. From (19, 10), press LEFT once to (18, 10). Then press UP at most 3 times. Do not press UP from (19, 10) again.
 2. From (24, 10): press LEFT once to (23, 10). Then press UP at most 3 times. (23, 9) is untested.
 3. Test the x=17–18 gap on row 9 and above. Step around any NPC with one sideways tile, then continue UP.
 4. If all north candidates are blocked, try the west and east edges listed in the warp list. Record each new target as a sub-objective.
@@ -92,7 +101,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
 - **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
 - **Viridian City (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
-- **Viridian City (19, 10) to (19, 9) (verified):** UP from (19, 10) reaches (19, 9) and opens dialogue.
+- **Viridian City (19, 10) to (19, 9) (verified):** UP from (19, 10) reaches (19, 9) and opens dialogue. Treat (19, 9) as a dialogue tile, not a passage.
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.
 - **Starter (Charmander, verified):** from (6, 4), press UP to face the ball at (6, 3). `A` gives description text, then YES/NO. `A` on YES gives Charmander, then a nickname prompt (DOWN selects NO, then `A`).
@@ -112,7 +121,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Battle and Dialogue
 
-- **Context: dialogue:** press `A`. Repeat until Context returns to overworld or a choice appears.
+- **Context: dialogue:** follow the Dialogue Loop Breaker above.
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints.
 - **Low HP in a wild battle (lead below about 1/3 HP):** `DOWN`, `RIGHT`, `A` to run.
 - **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
@@ -130,7 +139,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Per-Step Checklist
 
-1. Context is dialogue, or a battle text box is open: press `A`. In a wild battle at low HP: `DOWN`, `RIGHT`, `A`.
+1. Context is dialogue, or a battle text box is open: press `A` (follow the Dialogue Loop Breaker). In a wild battle at low HP: `DOWN`, `RIGHT`, `A`.
 2. If the last step was malformed or pressed nothing, press `B` with a fresh plain sentence. Make no other call first.
 3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW. At low HP, do not step onto `~`.
 4. Check the blocked list for this tile. Skip any direction already failed twice here.
@@ -145,6 +154,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 - **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
 - **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
+- **Dialogue returns on the same tile after it closed:** that tile is a trigger. Stop entering it and go around through a neighboring column.
 - **Repeated door entry:** if a press changes Location to a house and you did not intend it, DOWN out of the house (verified from (2, 7)), then move to a new candidate exit.
 - **Inside a building with no NPC adjacent:** walk toward the nearest NPC or counter with plain presses. Press `A` only when facing a person or object.
 - **No progress for 10+ presses:** write at most one sentence, then press the cheapest untested walkable direction.

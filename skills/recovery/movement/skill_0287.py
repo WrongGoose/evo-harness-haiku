@@ -1,6 +1,6 @@
 """unparsed_response_direct_move_verified
 
-Bypasses unparsed model output. Issues direct press_buttons from a fixed priority list, checks get_game_state after each press, and stops as soon as the player position changes. Hard-capped by max_tries so it cannot loop indefinitely.
+Direct move after unparsed response led to walking back into the dialogue trigger tile (19,9). Should first exit dialogue and then move away from the trigger.
 
 effectiveness: low
 """

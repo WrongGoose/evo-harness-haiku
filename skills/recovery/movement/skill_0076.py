@@ -1,6 +1,6 @@
 """no_tool_response_direct_press_fallback
 
-no_tool_response_direct_press_fallback. Did not trigger during repeated unparsed tool_calls in ViridianCity.
+No-tool-response direct press fallback did not fire during a long no-output dialogue loop. Use an explicit bounded A/B alternation with state checks instead.
 
 effectiveness: low
 """
