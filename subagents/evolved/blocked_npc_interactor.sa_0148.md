@@ -8,7 +8,7 @@ Handles the case where a directional move fails because an NPC or object occupie
 
 ## Directive
 
-The last movement was blocked at the current coordinates. Face the blocking NPC, talk to it, advance the dialogue, and retry the move. Report whether the position changed.
+An NPC is blocking the route forward and the agent has not moved for several steps. Sidestep the NPC and resume the route. Do not keep pressing A at the same tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the blocked position, or two talk attempts fail. Return 
 
 ## Instructions
 
-You are called when a movement input did not change coordinates and the tile ahead is likely occupied by an NPC or sign. Do the following in order: (1) Call get_game_state. If context is 'dialogue', press A or B to advance text until context returns to 'overworld'. (2) If overworld, press the direction toward the blocker ONCE to face it, with no movement expected. (3) Press A to talk. (4) Advance all dialogue with A until context is overworld. (5) Retry the original direction once. If coordinates changed, return success. (6) If coordinates are still unchanged after two talk attempts, return failure with the blocker's position and the suggested alternate route. Never send more than 3 identical directional inputs without a coordinate change. Output plain press_buttons commands only, with a short reason string for each.
+Add a stricter trigger: activate when an NPC occupies the tile directly ahead on the planned route AND the coordinates are unchanged for 3 or more consecutive steps. Do not wait for dialogue to end on its own. Press B to exit dialogue, then sidestep one tile perpendicular to the NPC, then continue the route. Log the NPC's tile position and facing so the orchestrator can avoid repeating the same blocked approach. Keep the existing instructions for interacting with NPCs that have useful dialogue.

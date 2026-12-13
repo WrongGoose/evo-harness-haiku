@@ -1,6 +1,6 @@
 """close_stuck_dialogue_with_b
 
-close_stuck_dialogue_with_b did help clear dialogue, but the agent kept re-pressing A into the same NPC. Use dialogue_drain_then_reposition first, then move away.
+Pressing B did not clear the girl's dialogue at (17,10) in the observed trace. Pair with position-verified movement.
 
-effectiveness: medium
+effectiveness: low
 """

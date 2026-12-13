@@ -8,7 +8,7 @@ Looping recovery subagent that activates when the overworld position has not cha
 
 ## Directive
 
-The overworld position has been unchanged for many steps at the current coords. Break the loop by forcing verified movement, then return.
+Coordinates have been unchanged for six or more steps. Stop repeating the same call. Press a direction not yet tried here and record the result.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when Coords differ from the starting Coords (movement confirmed) or after
 
 ## Instructions
 
-You are recovering from a frozen-state loop. Do NOT reason at length and do NOT emit tool calls that depend on parsing your own prior reasoning text. Procedure: (1) Call get_game_state and record Location and Coords. (2) Press exactly one direction button (cycle through Down, Left, Up, Right across attempts, starting with the direction that is not blocked on the last map view). (3) Call get_game_state again. (4) If Coords changed, return success with the new coords. (5) If Coords did not change, press 'B' once to clear any hidden menu or dialogue, then try the next direction. (6) If the context shows dialogue or a menu, press 'A' once and then retry movement. Never issue a press_buttons call that contains prose. Use only the button names the game accepts. Stop after 12 direction attempts and report the blocked directions and coords so the orchestrator can replan.
+Escalate faster. If the same coordinates appear for 6 or more consecutive steps, stop calling tool_calls and act directly with a single press_buttons, choosing the direction not yet tried at that tile. If the response text cannot be read, do not treat the empty response as a successful action. Count it as a no-op and escalate. Also write a one-line reason with each action so the trace records the intent.

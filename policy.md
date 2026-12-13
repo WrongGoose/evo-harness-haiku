@@ -6,11 +6,11 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Rule 0: Every Step Must Land a Press
 
-The last run lost about 50 consecutive steps (22051 to 22100). Nearly every one ended as `tool_calls` with an object-repr reasoning string (`<utils.agent_infrastructure...ResponseAdapter object>`). Those steps pressed nothing, and Coords stayed at (17, 10) for the whole window. The only landed press in that window was one UP, and the agent then failed to follow it with the A it had planned. The stall came from lost steps, not from walls.
+The last run lost about 50 consecutive steps (22151 to 22200). Almost every one ended as `tool_calls` with an object-repr reasoning string (`<utils.agent_infrastructure...ResponseAdapter object>`). Those steps pressed nothing. Coords stayed at (17, 10) and then (18, 10) for the whole window. Lost steps caused the stall, not walls.
 
-1. **Your response is a `press_buttons` call. Nothing else.** Write no preamble, no analysis, and no tool call other than `press_buttons`.
-2. Every step makes exactly **one** `press_buttons` call with one valid token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, or `WAIT`.
-3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (17, 10) to test the west tile.` Never leave it empty. Never write an object repr, code, a tool name, or map analysis in it.
+1. **Your response is one `press_buttons` call. Nothing else.** No preamble, no analysis, and no other tool call.
+2. Each step makes exactly **one** `press_buttons` call with one valid token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, or `WAIT`.
+3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 10) to test the west tile.` Never leave it empty. Never write an object repr, code, a tool name, or map analysis in it.
 4. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press. Memory writes go on landed-press steps, at most once per 10 steps.
 5. Do not re-read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW for the four adjacent tiles.
 6. Only call tools that exist. `navigate_bfs`, `move_to`, and `walk_path` do not exist.
@@ -25,55 +25,53 @@ A lost step is any step with no landed press: a `tool_calls` step, an empty reas
 2. **After 2 lost steps in a row:** press `A` once, then try a direction not yet tried from this tile.
 3. **After 3 lost steps in a row:** press `B`, then move in a new direction.
 
-Do not wait, plan, or deliberate during a lost-step streak. The fix is always a plain press.
+Do not wait, plan, or deliberate during a lost-step streak. The fix is always a plain press. Reasoning written during a streak is wasted, so keep it to one sentence.
 
 ## Loop Breaker
 
-- **Track tested directions per tile** in one short line, for example: `(17, 10): UP blocked by NPC girl at (17, 9); LEFT untested; RIGHT walkable.` Update it after every press.
-- **Same direction pressed twice from one tile with no Coords change:** that direction is blocked from this tile, or an NPC is in front. Do not press it a third time.
+- **Track tested directions per tile** in one short line, for example: `(18, 10): UP untested; LEFT walkable; RIGHT untested; DOWN walkable.` Update it after every landed press.
+- **Same direction pressed twice from one tile with no Coords change:** that direction is blocked, or an NPC or sign is in front. Do not press it a third time from that tile.
 - **Same tile for 3 consecutive landed presses with no Coords change:** press `B`, then choose a direction not yet tried from this tile.
 - **Never spend more than 6 landed presses on one tile** without leaving it by a new direction.
-- **Oscillation (A→B→A):** choose a third tile. Do not step back onto the tile you just left unless the next press is a new direction.
-- **Do not argue with the MOVEMENT PREVIEW.** If it says BLOCKED, choose a different direction. If it says WALKABLE and the press does not move you, you may be facing an NPC or sign; check the next state before concluding anything.
+- **Oscillation (A→B→A or left→right→left):** choose a third tile. Do not step back onto the tile you just left unless the next press is a new direction.
+- **Do not argue with the MOVEMENT PREVIEW.** If it says BLOCKED, choose a different direction. If it says WALKABLE and the press does not move you, you are probably facing an NPC or sign. Press `A` once to check, then move on.
 
 ## Facing, Talking, and the Follow-Up A
 
 - Pressing a direction into an NPC or sign turns you to face it without moving. Unchanged Coords is expected then, not proof of a wall.
 - `A` interacts with the tile you face. To talk to an NPC: (1) face it with one direction press, (2) **press `A` on the very next step**, (3) keep pressing `A` through the dialogue.
-- **A face press is not finished until the A follows it.** Last run, the agent faced the girl at (17, 9) with UP and then never pressed A. Do not repeat that.
+- **A face press is not finished until the A follows it.** Do not leave a face press without its A.
 
 ## Dialogue Rule (Hard)
 
 - If Context is `dialogue`, the only legal action is `press_buttons(["A"])`. Do not plan, analyze the map, or write memory.
 - If `A` does not advance dialogue after 3 presses, press `B`, then `A` again.
 - Name the Coords in your reasoning. Do not restate dialogue text.
+- When Context returns to `overworld`, check Coords before doing anything else.
 
 ## Current Position: Viridian City
 
-Known facts from earlier runs. Re-verify each with one landed press before relying on it.
+Known facts. Re-verify each with one landed press before relying on it.
 
-**Verified in the last run:**
+**Verified:**
 - LEFT from (20, 10) reaches (19, 10), LEFT from (19, 10) reaches (18, 10), and LEFT from (18, 10) reaches (17, 10).
-- Pressing UP at (17, 10) turned the agent to face the NPC girl at (17, 9). That press landed, but no A followed it.
+- RIGHT from (17, 10) reaches (18, 10) (verified in the last run, step 22177).
+- UP at (17, 10) turns you to face the NPC girl at (17, 9).
 
-**Unverified or stale (from earlier notes):**
-- The girl at (17, 9) and an NPC near (18, 9) may block the north edge. UP from (18, 10) is believed blocked.
-- Row 9 from column 19 to 26 is a line of **downward ledges (↓)**. You can drop from row 9 to row 10 but cannot walk up from row 10 to row 9. Do not spend presses testing UP from (20, 10) through (26, 10).
-- UP from (19, 10) may enter a "private property" trigger tile. Avoid pressing UP there.
+**Unverified or stale (treat as hypotheses):**
+- The girl at (17, 9) may block the north edge. UP from (18, 10) may be blocked.
+- Row 9 from column 19 to 26 is a line of **downward ledges (↓)**. You can drop from row 9 to row 10 but cannot walk up from row 10 to row 9. Do not test UP from (20, 10) to (26, 10).
+- UP from (19, 10) may enter a "private property" trigger. UP from (18, 11) to (18, 10) can trigger "This is private property" dialogue. After it ends, re-check Coords.
 - UP from (21, 10) enters the nickname house. Do not press it when heading north.
-- UP from (18, 11) to (18, 10) can trigger "This is private property" dialogue. After it ends, re-check Coords.
 
-**Working hypothesis for the north exit:** Route 2 begins at the top edge of Viridian, probably in a column near 17 to 19. The girl at (17, 9) may be the blocker. Talking to her and then waiting for her to move, or going around her through another column, are both possible. Treat this as a hypothesis until a Location change confirms it.
+**North exit plan (one press per step):**
 
-**Work through these in order, one press per step:**
+1. From the current tile, look at the MOVEMENT PREVIEW for UP. If it says WALKABLE, press UP once and check Coords and Location.
+2. If the girl is directly north and blocks the way, press `A` once to talk (you must already be facing her). Advance the dialogue with `A` until Context returns to overworld.
+3. If she still blocks, test a different column along row 10 (for example (16, 10) or (19, 10), whichever is WALKABLE) and press UP there. Record each tested column on the tile line.
+4. Confirm the north exit only by a Location change to a route, or by a new warp in the state text. Record the result as `verified:` or `unverified:` in one memory note on a landed-press step.
 
-1. At (17, 10), the girl is already in the UP direction. Press `A` once to talk if she is faced. If she is not faced, press UP once, then `A` on the next step.
-2. Advance the dialogue with `A` until Context returns to overworld. Check Coords afterward.
-3. Check the MOVEMENT PREVIEW for UP. If the tile north is WALKABLE, press UP once and check Coords.
-4. If the girl still blocks the way after the dialogue, test another column along row 10 (for example (16, 10) if it is walkable) and try UP there. Record each tested column on the tile line.
-5. Confirm the north exit only by a Location change to a route or a new warp in the state text. Record the result as `verified:` or `unverified:` in one memory note on a landed-press step.
-
-**If the north gap is not reachable after 3 full attempts:** switch to the west exits in columns 12 to 14 along row 10 or row 11. Walk there with plain LEFT presses, one per step. Do not use `run_skill` for this stretch unless plain presses have stalled for 10 or more landed presses.
+**If the north gap is not reachable after 3 full attempts:** switch to the west exits along row 10 or row 11 in columns 12 to 14. Walk there with plain LEFT presses, one per step. Use `run_skill` for that stretch only after plain presses have stalled for 10 or more landed presses.
 
 ## Navigation
 
@@ -109,7 +107,7 @@ Known facts from earlier runs. Re-verify each with one landed press before relyi
 ```
 press_buttons(buttons=["UP"], reasoning="Pressing UP at (17, 10) to face the girl at (17, 9).")
 press_buttons(buttons=["A"], reasoning="Pressing A at (17, 10) to talk to the girl.")
-press_buttons(buttons=["LEFT"], reasoning="Pressing LEFT at (17, 10) to test the west tile.")
+press_buttons(buttons=["LEFT"], reasoning="Pressing LEFT at (18, 10) to test the west tile.")
 press_buttons(buttons=["B"], reasoning="Cancelling to reset input at (18, 11).")
 press_buttons(buttons=["DOWN"], reasoning="Pressing DOWN at (18, 10) to reach row 11.")
 ```
