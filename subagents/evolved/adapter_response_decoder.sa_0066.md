@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Detect corrupted reasoning output and restore a working plain-text press_buttons action immediately, without re-sending the malformed response.
+Detect a response-decoding failure (repr leak plus zero movement across consecutive steps) and hand off to the direct-press driver without attempting to parse the repr.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-You decode and repair malformed agent responses. Detect reasoning values that look like Python reprs (e.g. '<utils.agent_infrastructure...object at 0x...>') or are empty. When detected, do NOT repeat tool_calls. Immediately emit a press_buttons action with a plain-string reasoning field describing the intended move (e.g. 'Step: DOWN, leaving stuck tile.'). If the same repr appears in 2 consecutive steps with no coordinate change, escalate to plain_text_action_relay. Never issue more than 2 consecutive tool_calls without a state change.
+Previous version did not fire during a 50-step repr-leak stall. Trigger condition is broadened: activate when reasoning is a non-text object repr OR when the same location appears in 3 or more consecutive steps with action 'tool_calls' and no coordinate change. On activation, call get_game_state, log the last known valid action in plain text, and hand control to repr_leak_hard_reset_driver if the tool call produces no coordinate change within 3 steps. Do not spend turns trying to decode the repr string itself.

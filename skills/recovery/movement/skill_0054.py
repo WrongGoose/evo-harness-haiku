@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-Did not prevent the repeated no-output tool_calls stall at Route22 [30,15] and [29,15] (steps 9252-9300). Prefer bounded_direct_press_unstick_verified.
+no_idle_tool_call_guard did not stop repeated tool_calls at Route22 [27,15] over about 50 steps. It needs an explicit exit once the position is unchanged.
 
 effectiveness: low
 """

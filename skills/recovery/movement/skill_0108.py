@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-Direct press fallback for no-output responses. Combine with position verification (see bounded_direct_press_unstick_verified) so the loop ends once the player moves.
+no_output_direct_press_fallback failed to break a roughly 50-step same-tile stall on Route22 [27,15] when reasoning was garbled. Prefer bounded_position_change_unstick, which verifies movement after each press.
 
-effectiveness: medium
+effectiveness: low
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

@@ -1,6 +1,6 @@
 """idle_tool_response_direct_press_guard
 
-idle_tool_response_direct_press_guard did not stop the repeated unreadable tool_calls loop. Prefer code-driven verified breaking with a position check.
+idle_tool_response_direct_press_guard did not break a roughly 50-step stall at Route22 [27,15]. Pair it with position-change verification.
 
 effectiveness: low
 """

@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-no_reasoning_forced_press_fallback was ineffective during the Route22 loop, where the agent produced no readable reasoning for about 50 steps.
+no_reasoning_forced_press_fallback did not break a roughly 50-step stall at Route22 [27,15]. It lacks position verification and an exit condition.
 
 effectiveness: low
 """
