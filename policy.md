@@ -6,20 +6,20 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Rule 0: Every Step Ends in a Real Button Press
 
-Most of the recent loss came from steps that never pressed. In steps 14351–14384, 34 consecutive steps produced a Python object repr as `reasoning` and pressed nothing. Coords stayed at (21, 10) for that whole stretch. Steps that did press (14354, 14385, 14389, 14398) produced movement or a warp, so pressing is what makes progress.
+Recent steps 14451–14466 and 14468–14490 produced a Python object repr (`ResponseAdapter object at 0x...`) as `reasoning`, called non-press tools, and pressed nothing. Coords stayed on (21, 10), then (22, 10), for about 40 steps. Steps that pressed (14467, 14491, 14496) were the only ones that moved the character.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Prose in step 14396 cost a full step with no press.
+2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Thinking about the map has never produced progress in this run.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. **`reasoning` is one plain English sentence, under 10 words, with literal coordinates.** Examples:
-   - `"Pressing UP from (21, 10)."`
-   - `"Stepping right from (20, 10)."`
+4. **`reasoning` is one plain English sentence, under 10 words, with literal coordinates.** Write the sentence yourself as a string. Examples:
+   - `"Pressing UP from (22, 10)."`
+   - `"Stepping right from (21, 10)."`
    - `"Advancing the dialog."`
    - `"Cancelling to reset input."`
-5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
+5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty. If you are about to write a Python object or repr, stop and write the plain sentence instead.
 
 ```
-press_buttons(buttons=["UP"], reasoning="Pressing UP from (21, 10).")
+press_buttons(buttons=["UP"], reasoning="Pressing UP from (22, 10).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
@@ -35,19 +35,22 @@ A failed press is progress, because it tells you something. Re-reading the map i
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
+- **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles. If you have moved between the same two tiles 3 times, go in a new direction (UP or DOWN from the current tile, or a tile you have not stood on).
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
 - **Loop warning:** if the "possible loop" marker appears for more than 2 steps, the cause is a non-press output. Fix the output (Rule 0), then press. Do not keep re-reading the same state.
 
 ## Current Position and Known Blocks: Viridian City
 
-- **Last known state:** Coords (21, 10), Context overworld, Location ViridianCity. The last recorded steps were a repeated door loop (see below).
+- **Last known state:** Coords (22, 10), Context overworld, Location ViridianCity. Last press: LEFT from (23, 10) back to (22, 10).
+- **Verified: row 10 is walkable from x=19 to x=23.** LEFT and RIGHT move one tile per press between (19, 10) and (23, 10).
 - **Verified: UP from (21, 10) enters ViridianNicknameHouse** (arrival at (2, 7)). This is a house door, not the north exit. Do not press UP from (21, 10) when you want to go north.
 - **Verified: DOWN from (2, 7) leaves the house** and returns you to Viridian City at (21, 10).
-- **Verified:** UP from (20, 10) does not move you. Treat (20, 9) as blocked.
-- **Verified:** UP from (19, 10) reaches (19, 9). From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
-- **Two-strike limit:** do not press UP from (19, 10), (19, 9), or (20, 10) again until a different route has been tried.
-- **Observed NPCs on the north path:** a girl at about (17, 9) and a sleeping man at about (18, 9). **Unverified:** they may block the gap at x=17–19 until spoken to. Test only by standing adjacent and pressing `A` toward one NPC once, then reading the result. Do not route through an NPC's tile.
-- **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there. Entering it again wastes steps.
+- **Verified: UP from (20, 10) does not move you.** Treat (20, 9) as blocked.
+- **Verified: UP from (19, 10) reaches (19, 9).** From (19, 9), further UP gives "You can't go through here!" and "This is private property!"
+- **Verified: UP from (22, 10) does not move you** (the preview showed (22, 9) as impassable). Treat (22, 9) as blocked. Do not press UP from (22, 10) again.
+- **Two-strike limit:** do not press UP from (19, 10), (19, 9), (20, 10), or (22, 10) again until a different route has been tried.
+- **Unverified:** a girl near (17, 9) and a sleeping man near (18, 9) may block the x=17–19 gap. Test only by standing adjacent and pressing `A` toward one NPC once, then reading the result. Do not route through an NPC's tile.
+- **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
 
@@ -57,8 +60,8 @@ A failed press is progress, because it tells you something. Re-reading the map i
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Finding the north exit (presses, in order):**
-1. Use the warp and connections list in the state text, read **once** for this area. If a north-edge connection or warp is listed, walk to the nearest walkable tile to it and press into it.
-2. From a column other than x=21, test UP on x=22 and x=23 on rows 10 and 9, at most 3 UP presses per column. Skip (21, 9), which is the nickname-house door.
+1. Check the warp and connections list in the state text **once** for this area. If a north-edge connection or warp is listed, walk to the nearest walkable tile to it and press into it.
+2. Test UP on x=23 and x=19 (not 21 or 22, which are already tested). Use at most 3 UP presses per column, then move on. Skip (21, 9), the nickname-house door, and (22, 9), which is blocked.
 3. Test the gap at x=17–19 on row 9 and above. Step around any NPC with one sideways tile, then continue UP.
 4. If all north candidates are blocked, try the west and east edges on the warp list. Record each new target as a sub-objective.
 5. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume. Do not push into an NPC.
@@ -81,12 +84,12 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian Pokémon Center door (verified):** from (20, 26), RIGHT ×3 to (23, 26), then UP enters the door at (23, 25).
 - **ViridianNicknameHouse entry (verified):** from (21, 10), UP enters the house at (2, 7).
 - **ViridianNicknameHouse exit (verified):** at (2, 7), DOWN leaves the house to Viridian City (21, 10).
+- **Viridian City row 10 (verified):** RIGHT from (21, 10) reaches (22, 10), RIGHT again reaches (23, 10), LEFT from (23, 10) returns to (22, 10).
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
 - **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
 - **Viridian City (19, 9) (verified):** UP from (19, 10) reaches (19, 9). Further UP is blocked with a private-property message.
 - **Viridian City (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
-- **Viridian City row 10 (verified):** LEFT and RIGHT move one tile per press between (21, 10), (20, 10), and (19, 10).
 - **Viridian City (20, 10) UP (verified):** UP is blocked; Coords stay at (20, 10).
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.
@@ -114,7 +117,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Memory, Skills, and Objectives
 
-- Do not write or test skill code during a movement run. Use `run_skill` only for a skill that already has executable code, and only when plain presses have stalled.
+- Do not write or test skill code during a movement run. Use `run_skill` only for a skill that already has executable code, and only when plain presses have stalled for 10 or more real presses.
 - Write memory only on a step that already pressed, never during battle or a stall, and never in place of a press.
 - At most one memory write per 10 steps. Keep one running entry per map: current objective, location, party HP, and known exits. Update it instead of creating duplicates.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.

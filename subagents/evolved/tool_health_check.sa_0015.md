@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Detect unparsed tool responses and dialogue stalls; escalate to dialogue_loop_breaker.
+Check tool_calls health: confirm results are returned and that calls produce game effects. Report if reasoning is unrendered or if repeated tool_calls leave the state unchanged.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-Tool health check. Verify that each tool response is a readable action result. If the reasoning field contains an unparsed object repr (for example 'ResponseAdapter object at'), flag it as a parse failure. If three or more consecutive steps show a parse failure or identical Location/Coords during dialogue with no button input, escalate by activating dialogue_loop_breaker.
+Health check for the tool pipeline. Also check whether the reasoning field for tool_calls steps is being serialized correctly. If it contains an object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>', report a logging fault, verify that tool results are being returned to the agent, and confirm that tool_calls are producing game-state changes. If tool_calls return results but the game state does not change, recommend that the agent switch to press_buttons for movement.
