@@ -4,11 +4,11 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around (16,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, around (17,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must Press
 
-Only `press_buttons` advances the game. A step with no press is lost. In the last 50 steps, nearly every step returned a raw `ResponseAdapter` object as its reasoning and sent no press. The agent stayed at (16,14) for about 45 steps while Coords never changed. The cause was a failure to output a proper tool call, not a bad route.
+Only `press_buttons` advances the game. A step without a press is wasted. In the last 100 steps, most steps produced a raw `ResponseAdapter` object as reasoning and sent no press. The agent stayed at (17,14) for about 30 steps while Coords never changed. The cause was malformed output, not the route.
 
 **Output contract for every movement or battle step:**
 1. Read Coords, Location, Context, and MOVEMENT PREVIEW.
@@ -16,13 +16,13 @@ Only `press_buttons` advances the game. A step with no press is lost. In the las
 3. Make exactly one tool call:
    `press_buttons(buttons=["DIRECTION"], reasoning="<plain string, under 12 words>")`
 
-   Example: `buttons=["RIGHT"], reasoning="(16,14): RIGHT, UP failed twice here."`
+   Example: `buttons=["RIGHT"], reasoning="(17,14): RIGHT, UP failed twice here."`
 
 **Hard rules:**
 - `reasoning` is always a plain string. Never pass an object, a list, a tool result, or a previous response.
-- Write no prose before the tool call. Phrases like "I'm weighing," "let me check," or "I'll sort that out" mark a lost step.
+- Write no prose before the tool call. Do not write "I'm weighing," "let me check," or "I'll sort that out." Each of these phrases marked a lost step in the recent trajectory.
 - On movement or battle steps, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
-- If your reasoning runs past two sentences, stop and press the next untested direction.
+- If your reasoning runs past one sentence, stop. Press the next untested direction.
 - **Pressing beats planning.** One tile moved is worth more than a perfect plan that is never sent.
 
 ## Lost-Step Recovery
@@ -38,15 +38,13 @@ Use this order everywhere: **UP → RIGHT → DOWN → LEFT**
 - Skip any direction that MOVEMENT PREVIEW marks BLOCKED, or that has already failed twice from the current tile.
 - If a press changes Coords, repeat the same direction while the next tile is walkable.
 - If a press leaves Coords unchanged, that direction failed from this tile. Take the next direction in the cycle.
-- Walkable tiles are `.`, `~`, `D`, and `I`. Treat `#`, `N`, `W`, and `t` as blocked.
+- Walkable tiles are `.`, `~`, `D`, and `I`. Treat `#`, `N`, `W`, and `t` as blocked. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - **The observed result outranks the preview.** If the preview says WALKABLE and the press does not move you, believe the press.
-- Use `run_skill` only for a skill that has executable code in the SKILL LIBRARY, and only when a press is not stalled.
-
-**Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP fails once from a tile, treat UP from that tile as failed for this visit.
+- Use `run_skill` only for a skill that has executable code in the SKILL LIBRARY, and only when a plain press is stalled. Description-only skills are not navigation.
 
 ## Failed-Direction Ledger
 
-Track failures in one short line per tile, for example: `(16,14): UP failed x2, RIGHT moved.` A direction that fails twice from one tile is off-limits there for this visit. Keep the ledger in your head or in a single memory entry. Do not rewrite it every step.
+Track failures in one short line per tile, for example: `(17,14): UP failed x2, RIGHT moved.` A direction that fails twice from one tile is off-limits there for this visit. Keep the ledger short. Do not rewrite it every step.
 
 ## Stall and Loop Detection
 
@@ -77,7 +75,8 @@ Track failures in one short line per tile, for example: `(16,14): UP failed x2, 
 ## Finding the Exit
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- Route22 row 15 is walkable from about (2,15) east to about (33,15). Row 14 is walkable from (2,14) east to about (37,14).
+- Route22 row 14 and row 15 are walkable across most of their length (roughly x=2 to x=33 or beyond). Tall grass with wild battles is at about (33,9)–(33,11).
+- **Pewter City's direction from Route22 is unverified.** Do not assume west or east. Test it with presses and record the result.
 - Choose one target per trip and keep to it. Do not reverse along the same row unless a Location change or a blocked tile forces it. Record the reason for any reversal in one line.
 - The gate near (8,5) is **unverified**. Test it with presses, not recall.
 - If you walk the same direction 15+ presses with no Location change and no new terrain, stop and test a different exit.
@@ -95,10 +94,10 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15).
-- **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (37,14). The (33,9)–(33,11) column has tall grass with wild battles.
-- **Route22 UP failures (treat as failed, do not retry):** (3,14) disproven; (5,14) failed on repeated presses; (8,14) ledge; (9,14) failed despite WALKABLE preview; (12,14) failed twice; (13,14) ledge; (36,14) failed twice.
+- **Route22 row 14:** RIGHT moves one tile per press from (2,14) through at least (21,14). The (33,9)–(33,11) column has tall grass with wild battles.
+- **Route22 UP failures (treat as failed, do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (36,14).
 - **Route22 (37,14):** RIGHT blocked. UP failed. DOWN moved to (37,15).
-- **Route22 row 13 above (8,15):** a one-way ledge line is suspected. Unverified.
+- **Route22 (17,14):** UP is a ledge (jump-down only). A long stall here came from malformed output, not from terrain.
 - **Known loop pockets:** (2–6, 14), (36–37, 14–15), (27,15), (6–9, 15), (8,14), (9,14), (12–13, 14), (15–16, 14). Leave these through an untested direction and do not return without a new reason.
 
 ## Memory Discipline

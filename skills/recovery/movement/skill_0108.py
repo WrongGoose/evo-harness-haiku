@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-Did not break a 50-step stall at Route22 (16,14) where model output was unparsed. Use bounded_unstick_then_bfs_to_target instead when no output is produced.
+No-output direct press fallback did not reliably end the 30-step Route22 stall at (17,14). Prefer position-verified bounded sweeps (see new no_output_position_stall_breaker_bounded).
 
 effectiveness: low
 """

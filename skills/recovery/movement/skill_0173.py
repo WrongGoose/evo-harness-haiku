@@ -1,6 +1,6 @@
 """no_output_bounded_unstick_verified_inline
 
-When tool_calls return no usable reasoning for several steps, directly press cycling directions and verify position via get_game_state after each press. Stops as soon as the position changes or after max_tries. Returns moved flag, directions tried, and final position.
+Bounded unstick verified inline. Still needs a position-change exit condition and a max-try cap, since the agent did not use it during the Route22 stall.
 
-effectiveness: high
+effectiveness: medium
 """
