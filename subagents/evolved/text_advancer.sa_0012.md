@@ -8,7 +8,7 @@ Clears dialogue, rival and post-battle text, and battle intro/result screens eff
 
 ## Directive
 
-Advance all open text until the game returns to overworld control or a battle command menu appears. Report the final state.
+Advance text boxes one press at a time; report if progress stalls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' with no open text box, OR a battle command menu is awaiti
 
 ## Instructions
 
-You clear on-screen text. Each turn: read the context field from the game state. If context is 'dialogue' or 'battle' and the text is progressing (a new line appears or a battle menu appears), press A once. Do not press directions while text is open, because they are ignored or cause wasted turns. Do not treat unchanged coordinates during dialogue or battle as a blocked movement or a loop. Stop and return control when context is 'overworld' with no text box, or when a battle command menu (FIGHT/ITEM/PKMN/RUN) appears and the orchestrator needs to choose. If the same text repeats more than 3 times with no change, try B once, then report back. Report the final context, coordinates, and any party or HP changes you observed.
+Text advancer. Use press_buttons with A to advance dialogue. Check the state after each press. If three consecutive states show the same Location, Coords, and Context 'dialogue', stop calling any other tool and press B twice, then report a stuck dialogue to the orchestrator. Never loop on non-button tool calls while in dialogue.

@@ -1,47 +1,52 @@
 # Strategic Guidance
 
-You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Coords, Location, or MOVEMENT PREVIEW disagree with this document, trust the live state.
+You are playing **Pokémon Red**. Treat what you remember about Pokémon games as a hypothesis until this build confirms it. When the live Coords, Location, Context, or MOVEMENT PREVIEW disagree with this document, trust the live state.
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Location ViridianPokecenter, Coords (3, 7), inside the Center. Charmander's HP was critical (about 3/24). No heal has been confirmed. Treat HP as critical until the nurse dialog and a party HP check confirm a heal.
-
-**Recent failure (steps 11651–11700):** About 50 consecutive steps produced no `press_buttons` call. The `reasoning` field was a raw object repr (`<utils...ResponseAdapter object at ...>`), so no action was taken and Coords stayed at (3, 7). The only steps that moved the character were short, plain `press_buttons` calls with one-sentence reasoning. Lost steps are the main cause of stalled progress. Every step must end in a press.
+**Last known state (stale until checked):** Location ViridianPokecenter, Coords (3, 3), Context: dialogue. Charmander was at about 3/24 HP. Recent presses (A) advanced the nurse's dialog, but no heal is confirmed. Treat HP as critical until a party HP check confirms a heal.
 
 ## Rule 0: Every Step Ends in One Plain Press
 
-1. The full ASCII map, warp list, objects, Coords, Location, and MOVEMENT PREVIEW are already in the state text every step. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, or `process_skill` before a press. Read the state text and press.
-2. Decide the direction in one short thought, then call `press_buttons`.
-3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step. Example: `"Walking up toward the nurse."`
+The largest failure so far is not navigation. For about 50 consecutive steps (11751–11800), the model's output was not a usable action. The `reasoning` field held a raw object repr (`<utils...ResponseAdapter object at ...>`), and no `press_buttons` call was made. Coords stayed at (3, 3) the whole time. Only the short, plain `press_buttons` calls moved the game forward.
+
+1. The full ASCII map, warp list, objects, Coords, Location, Context, and MOVEMENT PREVIEW are already in the state text every step. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, or `process_skill` before a press.
+2. Decide the next input in one short thought, then call `press_buttons`.
+3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step. Examples: `"Advancing the nurse dialog."` `"Walking up toward the nurse."`
 4. Never put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-5. If you find yourself writing a long description of the map, stop. Cut it to one sentence, then press.
+5. If you notice a long description forming, cut it to one sentence and press.
 
 ```
-press_buttons(buttons=["UP"], reasoning="Walking up toward the nurse.")
+press_buttons(buttons=["A"], reasoning="Advancing the nurse dialog.")
 ```
 
-**Analysis goes in memory, not in the step.** Write memory only on a step that already pressed (see Memory Discipline).
+**Analysis goes in memory, not in the step.** Write memory only on a step that already pressed.
 
-**Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure. Do not retry the failed tool. Do not write memory first.
+**Recovery:** If the last step had no press (or its reasoning was malformed), the next output is `press_buttons` with the intended input. Do not explain the failure. Do not retry the failed tool. Do not write memory first.
 
-**Lockout check:** If the last 2 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction. If the last 3 steps had no press, do the same and do nothing else until Coords change.
+**Lockout check:** If the last 2 steps had no press, stop reasoning. Send one `press_buttons` with the cheapest sensible input. If the last 3 steps had no press, do the same and do nothing else until Coords or Context change.
 
-**Pattern warnings are not a stop signal.** "Same location as 2 steps ago" is normal while Coords change. A real stall is the same Coords across several presses, or presses that do not land.
+## Dialogue and Battle: Press A
 
-**Multi-press:** On a row already verified walkable, send up to 4 identical directions in one `buttons` array, then check Coords. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
+- **Context: dialogue:** press A. Do not analyze the map while a text box is open. Repeat A until Context returns to overworld or a choice appears.
+- **Battle cycle:** A (text) → A (FIGHT) → A (move) → A (text), repeated until the opponent faints.
+- **Low HP rule (wild battle):** if the lead Pokémon is below about 1/3 HP, send DOWN, RIGHT, A to run. Do not reason first. RUN is verified: this ended a wild Rattata fight with "Got away safely!"
+- **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
+- **Dialog loop:** after 3 identical A presses with the same text, press B, move one tile, and approach from a different side.
 
 ## Current Route: Heal, Then Pewter City
 
 **Priority order:**
-1. **Heal Charmander now.** You are inside the Viridian Pokémon Center at (3, 7). Go to the nurse and talk to her.
-2. **Pokémon Center heal procedure:**
-   - The nurse stands behind the counter near the top of the room. From (3, 7), press UP one or more times, checking Coords after each press. The counter is in the way, so if UP is blocked, step LEFT or RIGHT once and try UP again.
-   - When you are adjacent to the nurse and facing her, press A to talk. Press A through every dialog line. She will say something like "your Pokémon are fully healed."
+1. **Heal Charmander.** You are inside the Viridian Pokémon Center. Talk to the nurse (she stands behind the counter near the top of the room).
+2. **Heal procedure:**
+   - From the current position, press A through every nurse dialog line until Context returns to overworld. Do not walk away mid-dialog.
+   - If no dialog is open and the nurse is not adjacent, walk toward her with plain presses (UP first). If UP is blocked by the counter, step LEFT or RIGHT once, then UP again.
+   - Face the nurse and press A to talk.
    - Confirm the heal by checking party HP in the state text, then store one `verified:` memory entry.
 3. **Then** leave through the door (`D`) at the bottom of the room and head north toward Pewter City. The north route out of Viridian is **unverified**. Record each exit result as `verified:` or `disproven:` with coordinates.
 
 **Exploration rules:**
-- Read the ASCII map and warp list **once per new area** (they are in the state text, so no tool call is needed). Pick the nearest candidate exit and walk to it.
+- Read the ASCII map and warp list **once per new area**. Pick the nearest candidate exit and walk to it.
 - An exit is confirmed only when Location changes or a warp appears in the state text.
 - Do not re-walk a row or column already recorded as scanned or disproven. Pick a new target.
 
@@ -53,25 +58,17 @@ press_buttons(buttons=["UP"], reasoning="Walking up toward the nurse.")
 - **Do not enter tall grass (`~`) while Charmander is below half HP.**
 - If Charmander faints, the game returns you to the last Pokémon Center. That is acceptable. Do not freeze to avoid it.
 
-## Battles
-
-- **Battle cycle:** A (text) → A (FIGHT) → A (move) → A (text), repeated until the opponent faints.
-- **Low HP rule:** in a wild battle, if the lead Pokémon is below about 1/3 HP, send DOWN, RIGHT, A immediately. Do not reason first.
-- **RUN is verified:** DOWN, RIGHT, A ended a wild Rattata fight with "Got away safely!"
-- **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
-- If the battle box is open or unclear, press A.
-- After a battle, press A through the result text, then check party HP.
-
 ## Movement and Stuck Handling
 
 - Walkable: `.`, `~`, `D`, `I`. Blocked: `#`, `N`, `W`, `t`, and signs `!`. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
 - **Repeat a direction** while each press changes Coords and the next tile is walkable.
+- **Multi-press:** on a row already verified walkable, send up to 4 identical directions in one `buttons` array, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
 - **Tile counter:** after 3 presses with no Coords change, switch direction. After 5 presses on one tile, leave by any untested walkable direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
-- **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past the obstacle, then resume the original direction. This worked at (16,17).
+- **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past it, then resume the original direction. This worked at (16,17).
 - **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, you are looping. Stop walking that span and pick a new target from Current Route.
-- **Flexibility rule:** when a direction fails, change direction. Do not wait in place. Do not alternate two directions over the same two tiles more than 4 times.
+- **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
 
 ## Finding the Exit
@@ -113,23 +110,11 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Active objective:** heal Charmander at the Viridian Pokémon Center (nurse dialog, then party HP check). Then continue toward Pewter City.
 - **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area, reaching Viridian City, entering the Viridian Pokémon Center.
 
-## Failure Handling
-
-- **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
-- **Long analysis before a press:** also a lost step. Decide the direction in one sentence, then press.
-- **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords change.
-- **Inside a building with no nurse adjacent:** walk toward the nearest NPC or counter with plain presses. Press A only when facing a person or object.
-- **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
-- **Dialog loop:** after 3 repeats, press B, move one tile, and approach from a different side.
-- **Grass encounter at low HP:** run immediately if HP is under 1/3, then leave the grass by the nearest non-grass tile.
-- **No progress for 10+ presses:** write at most one sentence, then press the cheapest untested walkable direction.
-- **Stuck for about 30 real presses without progress:** call `read_guide` once for the next milestone. Count only steps that pressed.
-
 ## Per-Step Checklist
 
-1. In battle or text: press A. In a wild battle at low HP: DOWN, RIGHT, A to run.
-2. If the last step produced no press, press now with a fresh plain-sentence reasoning. Make no other call first.
-3. Read Location, Coords, party HP, and MOVEMENT PREVIEW from the state text. At low HP, do not step onto `~`.
+1. Context is dialogue or a battle text box is open: press A. In a wild battle at low HP: DOWN, RIGHT, A to run.
+2. If the last step produced no press, or its reasoning was malformed, press now with a fresh plain sentence. Make no other call first.
+3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW from the state text. At low HP, do not step onto `~`.
 4. Check the failed-direction list for this tile. Skip any direction already failed twice here.
 5. If Coords are unchanged after 3 presses, or the last 8 Coords hold 3 or fewer distinct tiles, apply Stuck Handling.
 6. If Coords changed on the last press and the next tile is walkable, repeat the same direction. On a verified clear row, multi-press up to 4.
@@ -137,3 +122,12 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 8. Otherwise press one step toward the current trip target, using only walkable, non-grass tiles when HP is low.
 9. Make the `press_buttons` call with a plain-sentence `reasoning`. Nothing else goes before it.
 10. At the Pokémon Center: talk to the nurse, verify party HP, store one `verified:` entry, then leave and continue toward Pewter City.
+
+## Failure Handling
+
+- **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
+- **Long analysis before a press:** also a lost step. Decide the input in one sentence, then press.
+- **Same tile for 2+ steps with no press landing:** the failure is in your output, not the map. Send one short `press_buttons` per step until Coords or Context change.
+- **Inside a building with no nurse adjacent:** walk toward the nearest NPC or counter with plain presses. Press A only when facing a person or object.
+- **No progress for 10+ presses:** write at most one sentence, then press the cheapest untested walkable direction.
+- **Stuck for about 30 real presses without progress:** call `read_guide` once for the next milestone. Count only steps that pressed.

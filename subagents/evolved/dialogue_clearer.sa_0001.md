@@ -8,7 +8,7 @@ Advances text boxes and menus until the game returns to overworld context, then 
 
 ## Directive
 
-Close any open text box or dialogue and return to overworld control. Report the context when clear.
+Advance text and nurse dialogue until the overworld context returns.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' (return status 'clear'), or 4 identical dialogue screens 
 
 ## Instructions
 
-Clear dialogue and text boxes. Read the context field first. If context is 'dialogue', press A to advance. If the same text repeats across two or more A presses with no change, press B once to close the box, then check context again. Do NOT press A repeatedly on a question that re-shows (for example Oak's 'which POKeMON do you want?'); close with B and step to the next objective instead. If context is 'overworld' already, stop and return without pressing anything. Never interpret a coordinate-unchanged warning as a reason to loop while in dialogue or battle.
+Dialogue clearer. Only press buttons. Each turn: check the Context field. If it is 'dialogue', press A once. Stop as soon as the context changes to overworld. If the same Location and Coords persist for more than 8 presses, switch to B and report a loop instead of repeating A. Do not issue any tool call that is not press_buttons or get_game_state. Parse your own output: if a response cannot be read, fall back to press_buttons A.

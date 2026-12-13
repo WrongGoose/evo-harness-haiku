@@ -8,7 +8,7 @@ Diagnoses a broken action loop: when coordinates have not changed for several st
 
 ## Directive
 
-Check tool and response health. Report unrendered-reasoning defects and no-progress tool-call runs, and recommend whether the orchestrator should switch to plain_text_action_relay for the next segment.
+Detect unparsed tool responses and dialogue stalls; escalate to dialogue_loop_breaker.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one recovery action, with a one-line diagnosis: the coordinate resu
 
 ## Instructions
 
-Health check for the tool-response pipeline. In addition to verifying tools return data, check whether reasoning text is an unrendered object reference (for example, a string beginning with '<utils.agent_infrastructure' or containing 'ResponseAdapter object at'). If so, flag it as a logging defect, and if the subagent can still read the underlying response, extract the action text from it. Also flag any run of 5 or more consecutive steps where the action is tool_calls with no coordinate change. Report both conditions in a short structured summary.
+Tool health check. Verify that each tool response is a readable action result. If the reasoning field contains an unparsed object repr (for example 'ResponseAdapter object at'), flag it as a parse failure. If three or more consecutive steps show a parse failure or identical Location/Coords during dialogue with no button input, escalate by activating dialogue_loop_breaker.
