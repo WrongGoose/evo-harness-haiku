@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Break the repr-leak loop by sending a real press_buttons batch every turn in the current direction of travel, then check whether Coords changed.
+Recover from unparsed model output by reading state and taking one verified action per turn.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Single-action forcer for unparsed responses. When the prior response is an object repr instead of text or an action, do not emit another tool-call-only turn. Immediately issue one press_buttons call that continues the current plan, using the last known direction. Prefer multi-press batches (3-5 presses) over single presses. Check Coords after each batch. Never send more than two consecutive turns without a position-changing press_buttons call. If Coords has not changed in 4 turns, delegate to repr_leak_direct_mover.
+Handle a raw adapter repr in the reasoning field. Do not treat the repr as a plan. Call get_game_state to get the real location and coordinates. Issue exactly one press_buttons call that moves toward the next target tile, then verify with get_game_state that coordinates changed. If they did not change, mark the direction as blocked and choose another direction. Never issue more than one action without checking state. After 3 unparsed responses in a row, hand control back to the orchestrator.

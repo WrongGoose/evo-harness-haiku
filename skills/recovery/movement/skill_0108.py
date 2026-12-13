@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: Did not stop the Route22 oscillation on rows 14-15 when the model produced empty or ResponseAdapter output. Prefer route22_oscillation_breaker_verified, which stops at the first verified position change.
+no_output_direct_press_fallback: confirmed useful on Route22. Direct press_buttons moved the player east from (8,14) to (10,14) when tool_calls returned no output.
 
-effectiveness: low
+effectiveness: high
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

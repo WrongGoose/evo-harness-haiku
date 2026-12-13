@@ -8,7 +8,7 @@ Hard-mode movement fallback. Activates when tool_calls return unparsed ResponseA
 
 ## Directive
 
-Coordinates have been stuck for 3+ turns. Press toward the objective until the position changes by at least 2 tiles.
+Move one tile at a time toward the current target using verified coordinates, and heal first if HP is critically low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when get_game_state returns a parsed response for two consecutive turns, 
 
 ## Instructions
 
-Mover. Activated by the orchestrator when the same (x,y) coordinate appears in 3 or more consecutive turns. Issue press_buttons toward the current objective or, if the objective is unknown, toward the most recently productive direction. Do not issue tool_calls while active. Return control when coordinates change by at least 2 tiles or after 6 presses, whichever comes first.
+Fallback mover for when the model's reasoning is unavailable or contains an object repr. Read the map grid around the current coordinates and choose the first walkable tile on the planned route. Move there with press_buttons. Confirm the new coordinates with get_game_state. If HP is below 25%, do not continue exploring. Instead, route toward the nearest heal location. Return after the position changes or after 5 failed attempts.
