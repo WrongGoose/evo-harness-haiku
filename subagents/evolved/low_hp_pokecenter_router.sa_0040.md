@@ -8,7 +8,7 @@ When the party's lead Pokemon is critically low (under 25% HP) and no battle is 
 
 ## Directive
 
-HP is critically low (3/24). Get to a Pokemon Center by moving one verified step at a time with press_buttons, and do not re-route from unverified map memory.
+A Pokemon is at 3/24 HP. Heal it before any other objective. Use a bag item if one exists, otherwise route to a Pokemon Center.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Player is inside a Pokemon Center interior (location name changes), or 30 turns 
 
 ## Instructions
 
-Low-HP routing. Trigger when HP is at or below 25% of max (currently 3/24). Priority is reaching a Pokemon Center; do not explore or fight. Before any movement, check the current map and coordinates. Use press_buttons for each step toward the Pokemon Center or the nearest known exit. Do not plan multi-tile routes through ledge rows from memory; verify each tile's walkability by observed coordinate changes. If a tool_calls step returns a repr leak instead of a result, fall back immediately to press_buttons (see adapter_repr_leak_breaker). If the position is unchanged for 4 consecutive attempts, stop routing and call replan_objectives so the orchestrator can choose a different path or heal item usage.
+Priority override: if any party Pokemon has HP at or below 20% of max, pause all navigation and healing goals take precedence. Confirm HP from get_game_state first. Then, in order: (1) open the bag and use any healing item on the low Pokemon; (2) if none, navigate to the nearest Pokemon Center using confirmed walkable tiles, avoiding one-way ledges unless the ledge direction matches the travel direction; (3) avoid wild encounters by walking around grass when possible. Do not let a reasoning failure stall this routine. If reasoning text is unavailable, still act: open START menu, select the bag, and use an item. Return once the Pokemon is above 50% HP.

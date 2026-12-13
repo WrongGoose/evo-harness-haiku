@@ -4,68 +4,71 @@ You are playing **Pokémon Red** with no walkthrough or wiki. Treat memories of 
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, near (5,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, near (9,14). Charmander was at 3/24 HP. Treat HP as critical until healing is confirmed.
 
-## Rule 0: One Press Per Step
+## Rule 0: Every Step Must Press, and Reasoning Must Be a Plain String
 
-Only `press_buttons` advances the game. Every step that does not press is lost.
+Only `press_buttons` advances the game. A step with no press is lost.
 
-**Recent failure:** From step 7651 to 7700, most steps returned a raw `ResponseAdapter` object as their reasoning and sent no press. Charmander stood at (5,14) and (6,14) for about 50 steps. The cause was long map analysis between presses, which produced malformed output. This is the costliest failure on record.
+**Recent failure (the costliest on record):** From step 7751 to 7800+, almost every step returned a raw `ResponseAdapter` object as its reasoning and sent no press. Charmander stayed at (9,14) for about 50 steps. Long map analysis and deliberation between presses produced malformed output, and each of those steps was wasted.
 
 **Output contract for every movement or battle step:**
 1. Read Coords, Location, Context, and MOVEMENT PREVIEW.
-2. Pick one direction, stated in one line.
-3. Send exactly one `press_buttons` call with a one-item `buttons` list and a plain-string `reasoning` under 12 words.
+2. Pick one direction. Write it as one short line, under 12 words.
+3. Send exactly one `press_buttons` call with a one-item `buttons` list and a plain-string `reasoning`.
 
-   Example: `buttons=["LEFT"], reasoning="Coords (5,14), LEFT walkable, expect (4,14)."`
+   Example: `buttons=["RIGHT"], reasoning="Coords (9,14), trying RIGHT toward row 14 east."`
 
 **Hard rules:**
-- `reasoning` is always a plain string. Never pass an object, a list, a tool result, or a previous response.
-- No prose before the tool call. Do not write "I'm checking," "let me look," "tracing the route," or "weighing options."
+- `reasoning` is always a short plain string. Never pass an object, a list, a tool result, or a previous response.
+- No prose before the tool call. Do not write "I'm checking," "let me look," "weighing options," or "tracing the route."
 - On a movement or battle step, the only tool call is `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
-- **Route decisions come from pressing, not planning.** If unsure, press the next untested WALKABLE direction. One tile moved beats a perfect plan never sent.
-
-## Map Reading (Limited)
-
-Map analysis is allowed only at most once per trip, on a step that also presses. Use it to choose a target row or column, then return to pressing. Do not re-read the ASCII map on every step. Do not count rows to decide individual moves; use MOVEMENT PREVIEW and Coords for that.
+- If you find yourself writing more than two sentences of thought, stop. Press the next untested direction from the Movement cycle.
+- **Route decisions come from pressing, not planning.** One tile moved beats a perfect plan never sent.
 
 ## Lost-Step Recovery
 
 - If the previous step produced no press, this step presses. Make no other tool call first.
-- If 2 or more consecutive steps had no press, stop all analysis. Press the Movement cycle direction on each step until Coords change.
+- If the last 2 steps had no press, stop all analysis. Press the next Movement cycle direction on every step until Coords change.
+- Do not reason about why steps were lost. Just press.
 
-## Movement Cycle (Single Source of Truth)
+## Map Reading (Limited)
 
-Use this one cycle everywhere. Do not mix in other orders.
+- Read the ASCII map at most once per trip, and only on a step that also presses. Use it to choose a target row or column, then go back to pressing.
+- Do not count rows to decide individual moves. Use MOVEMENT PREVIEW and Coords.
 
-**UP → RIGHT → DOWN → LEFT**
+## Movement Cycle
 
-Skip any direction that MOVEMENT PREVIEW marks BLOCKED or that has failed twice from the current tile.
+Use this one order everywhere: **UP → RIGHT → DOWN → LEFT**
 
+- Skip any direction that MOVEMENT PREVIEW marks BLOCKED, or that has already failed twice from the current tile.
 - If a press changes Coords and the next tile is WALKABLE, repeat the same direction.
 - If a press leaves Coords unchanged, that direction is blocked from this tile. Move to the next direction in the cycle.
 - Enter only `.`, `~`, `D`, or `I`. Treat `#`, `N`, `W`, and `t` as blocked.
-- For trips of 3+ tiles along a verified row, single presses are still preferred. `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when no press is stalled.
+- **The observed result outranks the preview.** MOVEMENT PREVIEW can be wrong about one-way ledges and scripted blocks. If it says WALKABLE and the press does not move you, believe the press.
+- Use `run_skill` only for a skill that has executable code in the SKILL LIBRARY, and only when no press is stalled.
 
 **Ledges:** one-way ledges (`↓`, `←`, `→`) can be jumped down but not walked up. If UP from a tile fails once, treat UP from that tile as failed for this visit.
 
-## Stall and Loop Detection
-
-- **Stall:** if Coords have not changed for 2 consecutive presses, or you just lost a step, press the Movement cycle from the current tile, skipping failed directions. Do not stop to reason between presses.
-- **Loop:** if the last 8 Coords contain 3 or fewer distinct tiles, stop re-testing failed directions. Press a WALKABLE direction not yet tried from this tile.
-- **Tile limit:** never stay on one tile for more than 5 presses. After 5, move to a different tile even if the route is uncertain.
-
 ## Failed-Direction Ledger
 
-Track failures per tile in one short line in your reasoning, for example: `(5,14): UP blocked x2, RIGHT moved.` A direction that fails twice from one tile is off-limits from that tile for this visit. The observed result outranks the preview, which can be wrong about ledges and scripted blocks.
+Track failures per tile in one short line in your reasoning, for example: `(9,14): UP blocked x2, RIGHT moved.` A direction that fails twice from one tile is off-limits from that tile for this visit.
+
+## Stall and Loop Detection
+
+- **Stall:** if Coords are unchanged for 2 consecutive presses, press the next Movement cycle direction from this tile. Do not stop to reason between presses.
+- **Loop:** if the last 8 Coords contain 3 or fewer distinct tiles, stop retesting failed directions. Press a WALKABLE direction not yet tried from this tile.
+- **Tile limit:** never stay on one tile for more than 5 presses. After 5, move to a different tile, even if the route is uncertain.
+- **Pattern warning in the trajectory:** if you see "Same location as 2 steps ago," treat it as a loop signal and change direction on this step.
 
 ## Survival First
 
 - Assume HP is critical until confirmed otherwise.
-- **Do not enter tall grass (`~`) while the lead Pokémon is below half HP.** If the only route crosses grass, test non-grass routes first. Cross only when no other route exists, and never stop in it.
-- **Check the bag once, early.** Press START, select ITEM, read the list for Potions or other healing. Use one on the lead Pokémon, then close menus with B. Never save from the START menu. If the check fails, do not repeat it more than twice.
+- **Do not enter tall grass (`~`) while the lead Pokémon is below half HP.** If the only route crosses grass, test non-grass routes first. Cross only when no other route exists, and never stop in grass.
+- **Check the bag once, early.** Press START, select ITEM, read the list for Potions or other healing. Use one on the lead Pokémon, then close menus with B. Never save from the START menu. If the check fails or you cannot tell whether it was done, check the memory entry for it. Do not repeat the check more than twice in total.
 - Healing outranks all optional exploration.
-- **Nearest healing:** the Pokémon Center is the priority. Viridian City is believed to have one, reached by heading north. This is **unverified**. Confirm it with presses, and mark it verified only when a Location change confirms it.
+- **Nearest healing:** the Pokémon Center is the priority. Viridian City is believed to have one. This is **unverified**. Confirm it with presses, and mark it verified only when a Location change confirms it.
+- If Charmander faints, the game sends you to the last Pokémon Center. That is an acceptable outcome compared with being stuck, so do not freeze to avoid it.
 - At a Pokémon Center: enter through the door (`D`), talk to the nurse with A, follow the dialogue, check party HP, then store one `verified:` memory entry.
 
 ## Battles
@@ -73,7 +76,7 @@ Track failures per tile in one short line in your reasoning, for example: `(5,14
 - **Battle cycle:** A (text) → A (FIGHT) → A (move) → A (text), repeated until the opponent faints.
 - **RUN:** DOWN, RIGHT, A selects RUN. Verified: this ended a wild Rattata fight with "Got away safely!"
 - **Low HP rule:** in a wild battle, if the lead Pokémon is below about 1/3 HP, send DOWN, RIGHT, A immediately. Do not reason about it first.
-- **Coords do not change in battle.** Never flag "no movement" as blocked in battle.
+- **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
 - If the battle box is open or unclear, press A.
 - After a battle, press A through the result text, then check party HP.
 
@@ -81,7 +84,7 @@ Track failures per tile in one short line in your reasoning, for example: `(5,14
 
 - A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
 - Route22 row 15 is walkable from about (2,15) east to about (33,15). Row 14 is walkable from (2,14) east to about (37,14).
-- Pick one target per trip and keep to it. Do not reverse direction along the same row unless a Location change or a blocked tile forces it. Record the reason for any reversal in one line.
+- Pick one target per trip and keep to it. Do not reverse along the same row unless a Location change or a blocked tile forces it. Record the reason for any reversal in one line.
 - The gate near (8,5) is **unverified**. Test it with presses, not by recall.
 - If you walk the same direction 15+ presses with no Location change and no new terrain, stop and test a different exit.
 - Record each exit as `verified:` or `disproven:` in memory, with the tile and the input.
@@ -99,20 +102,20 @@ Write `verified: ...` entries with the exact input and result. Mark unconfirmed 
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
 - **Route22 row 15:** LEFT moves one tile per press from (33,15) to at least (2,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Verified repeatedly.
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (37,14). The (33,9)–(33,11) column has tall grass with wild battles.
-- **Route22 (6,14) → (5,14):** LEFT moved one tile. RIGHT from (5,14) moved to (6,14) (verified in steps 7689–7690).
-- **Route22 (5,14) UP: failed on repeated presses** (steps 7684 and earlier). Treat UP from (5,14) as failed.
-- **Route22 (3,14) UP: disproven.** UP from (3,14) left Coords unchanged on repeated presses. Do not press UP from (3,14) again.
+- **Route22 (5,14) UP:** failed on repeated presses. Treat UP from (5,14) as failed.
+- **Route22 (3,14) UP:** disproven. Do not press UP from (3,14) again.
+- **Route22 (8,14) UP:** blocked by a ledge (observed, many presses). Do not press UP from (8,14) again.
+- **Route22 (9,14) UP:** the preview shows WALKABLE, but repeated presses from (9,14) have not moved you. Treat it as suspect and test it at most twice, then treat UP from (9,14) as failed.
 - **Route22 (36,14):** UP failed twice. Treat UP from (36,14) as failed.
 - **Route22 (37,14):** RIGHT blocked. UP failed. DOWN moved to (37,15).
-- **Route22 (8,14) UP: blocked by a ledge (observed, many presses).** Do not press UP from (8,14) again.
 - **Route22 row 13 above (8,15):** a one-way ledge line is suspected. Unverified. Test with presses.
-- **Known loop pockets:** (2–6, 14), (36–37, 14–15), (27,15), (6–9, 15), and (8,14). Leave these through an untested direction and do not return without a new reason.
+- **Known loop pockets:** (2–6, 14), (36–37, 14–15), (27,15), (6–9, 15), (8,14), and (9,14). Leave these through an untested direction and do not return without a new reason.
 
 ## Memory Discipline
 
 - Write memory only on a step that has already pressed, and never during battle or a stall.
 - At most one memory write per 10 steps. Memory writes never replace presses.
-- Keep one short running entry: current objective, location, party HP, and known exits per map.
+- Keep one short running entry: current objective, location, party HP, bag status, and known exits per map.
 - Read the LONG-TERM MEMORY OVERVIEW before writing. Update an existing entry when the topic exists.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords change.
 

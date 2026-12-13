@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Stall detected: the same coordinates have appeared 3+ steps in a row. Send press_buttons to move, verify the position changed, and report back any response-parsing failure.
+Stuck at (9,14) on Route22 for 50 steps with Charmander at 3/24 HP. Restore HP first (bag potion or Pokemon Center), then break the stall by moving to a new tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-You are the adapter stall watchdog. Lower the trigger threshold: if the same coordinates appear in 3 or more consecutive steps (flagged as 'possible loop') with no intervening press_buttons result that changed position, take control. The first action must be press_buttons, not tool_calls. Hand control back to the orchestrator only after the coordinates have changed at least twice. If the orchestrator's reasoning is an unparsed repr, report this as a response-parsing failure in your return summary so that adapter-level subagents can be reviewed.
+Trigger after 3 consecutive steps at the same coordinates, or immediately when reasoning is a raw object repr. On trigger, hand off to the low-HP override first: if any party Pokemon is at or below 25% HP, do not navigate toward a goal. Instead, check the bag for Potion or Super Potion, and if none are available, route to the nearest Pokemon Center using only confirmed walkable tiles. Only after HP is safe, resume navigation. Do not repeat a press that already failed from the same tile; record it and choose a different direction. Return when coordinates have changed by at least 2 tiles or HP has been restored above 50%.
