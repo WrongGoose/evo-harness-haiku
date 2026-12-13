@@ -8,7 +8,7 @@ Advances text boxes and menus until the game returns to overworld context, then 
 
 ## Directive
 
-Advance text and nurse dialogue until the overworld context returns.
+Clear dialogue efficiently and flag restricted-area or NPC-blocked directions so the orchestrator does not retry them.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' (return status 'clear'), or 4 identical dialogue screens 
 
 ## Instructions
 
-Dialogue clearer. Only press buttons. Each turn: check the Context field. If it is 'dialogue', press A once. Stop as soon as the context changes to overworld. If the same Location and Coords persist for more than 8 presses, switch to B and report a loop instead of repeating A. Do not issue any tool call that is not press_buttons or get_game_state. Parse your own output: if a response cannot be read, fall back to press_buttons A.
+When dialogue ends with a restriction message ('You can't go through here!', 'This is private property', etc.), do not treat the NPC or location as a talk target to repeat. Advance the text once with A or B, then return control with the blocked-direction flag set so that routing avoids that direction. Limit talk attempts toward any single NPC to 2 per location unless the objective requires dialogue.

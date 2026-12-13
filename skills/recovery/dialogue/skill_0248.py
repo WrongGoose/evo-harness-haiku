@@ -1,6 +1,6 @@
 """detect_unparsed_reasoning_loop
 
-Detects unparsed reasoning loops reliably (the ResponseAdapter repr pattern was flagged), but detection alone did not stop a ~35-step loop. Pair with skill_unparsed_loop_direct_press_escape_pos_verified.
+detect_unparsed_reasoning_loop flagged the pattern but did not trigger a corrective action. Pair it with bounded_position_verified_escape_sweep or dialogue_drain_then_reposition.
 
-effectiveness: medium
+effectiveness: low
 """

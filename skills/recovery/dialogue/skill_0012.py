@@ -1,6 +1,6 @@
 """close_stuck_dialogue_with_b
 
-Close stuck dialogue with B. Used during the ViridianCity loop; it cleared dialogue but the agent did not follow up with a position-changing move, so pair it with a movement escape.
+close_stuck_dialogue_with_b did help clear dialogue, but the agent kept re-pressing A into the same NPC. Use dialogue_drain_then_reposition first, then move away.
 
 effectiveness: medium
 """

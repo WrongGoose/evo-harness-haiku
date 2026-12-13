@@ -8,7 +8,7 @@ Fires when the overworld position and location stay identical for 6+ consecutive
 
 ## Directive
 
-The agent is stalled at the current coordinates with unchanged state. Break the loop by trying a different physical action, verify movement after each press, and return the new coordinates.
+Detect same-coordinate stalls of 4+ steps, classify the cause (NPC block, restricted area, wall, or unknown), and break the loop before the cap is reached.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, OR a dialogue/menu was cleared and 
 
 ## Instructions
 
-You are invoked when the main agent has made no positional progress for several steps. Do not repeat the previous action. Step 1: call get_game_state and record location, coords, and any dialogue or menu flags. If a dialogue or menu is open, press A once and then B once. Step 2: if still in overworld, choose a direction that differs from the last 3 attempted directions and press it once (one button per call). Step 3: after each press, call get_game_state and compare coords. If coords changed, return success immediately. If coords did not change, try the next untried direction. Cycle through the four directions, then try a 'B' press followed by a different direction. Step 4: if all four directions fail, call get_map_data to find a passable neighbor cell and navigate toward it, or report that the cell is blocked by an NPC or object. Always emit a plain-text summary of the chosen action in the reasoning field so the orchestrator can parse it. Never call the same tool with identical arguments more than twice in a row.
+Trigger when the agent occupies the same coordinate for 4 or more consecutive steps, regardless of whether the context is overworld or dialogue. The previous loop of about 50 steps at (18,10) went undetected. On trigger: stop the current action pattern, record the stuck coordinate and the last 3 actions, then hand off to blocked_route_reroute_forcer if dialogue mentioned a restriction or the NPC was adjacent. Otherwise, try a perpendicular step, then a backtrack. Escalate to replan_objectives after 2 failed breaks. Do not allow more than 6 consecutive A presses at one coordinate.
