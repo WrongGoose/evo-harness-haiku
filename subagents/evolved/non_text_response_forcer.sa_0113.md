@@ -8,7 +8,7 @@ Detects when the agent's reasoning output is a non-text object repr (e.g. Respon
 
 ## Directive
 
-The agent's reasoning output has become unreadable and it is looping. Break the loop with concrete, plain-text button presses and restore normal control.
+Restore parseable reasoning output and issue a concrete single-button action. If reasoning remains unparsed, escalate to the unchanged-state loop breaker.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return success when the agent's reasoning is readable text again and the positio
 
 ## Instructions
 
-You are triggered when 3 or more consecutive agent steps show reasoning that is not readable text (object repr strings, empty reasoning, or tool_calls with no description). Do not attempt to reason about the object. Read the current game state. If the agent is in the overworld, choose a direction that moves toward the most recent known goal, or, if the position has been unchanged for 3 or more steps, choose a perpendicular direction. Issue press_buttons with one or two inputs and write a short plain-text description of the action. Repeat until the position changes, then return control to the orchestrator. Do not repeat the same blocked input more than twice in a row.
+Extended trigger: this subagent should also activate when the reasoning field is a non-string object (e.g. a raw ResponseAdapter repr) on 3 or more consecutive steps, not only when the agent emits non-text output. On activation, first issue one plain press_buttons call (A) to clear any pending prompt, then re-request a short plain-text action plan from the main agent in the form 'DIR:<up|down|left|right|A|B>'. Do not accept a plan that repeats the previous direction more than twice. If the same unparsed reasoning persists after two re-requests, hand control to unchanged_state_loop_breaker.

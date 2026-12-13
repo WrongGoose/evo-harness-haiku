@@ -1,3 +1,3 @@
 # Canonical repr-stall recovery (supersedes overlapping stall entries)
 
-If the reasoning field is a raw object repr (e.g. '<...ResponseAdapter object at 0x...>') for 3+ consecutive steps, this is an output-parse failure, not a map or dialogue problem. Do not re-read the map or deliberate. Immediately send one concrete press_buttons action with a direction not used in the last 5 steps, then continue with normal short turns. If the repr persists after two presses, try a different action type. Prior entries on Viridian (17-21, 9-11) and (18,11) stalls are duplicates of this rule.
+Canonical repr-stall recovery: after 5 consecutive unparsed turns (repr output, same coords), send press_buttons in a different direction from the last successful move, then alternate directions and A. Do not re-read the map. Evidence: Viridian (18,11) stall persisted steps 16851-16900 under the older 10-turn rule. Supersedes mem_0147, mem_0153, mem_0174, mem_0178, mem_0188-mem_0203.
