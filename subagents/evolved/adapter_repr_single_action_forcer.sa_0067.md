@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Force single-action input while the response adapter is leaking. Confirm each move via Coords before continuing.
+Break the repr-leak loop by sending a real press_buttons batch every turn in the current direction of travel, then check whether Coords changed.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-When the orchestrator's tool_calls return an unparsed response adapter object instead of text, do not continue batching tool_calls. Switch to press_buttons with exactly one button per call and verify the Coords shown in the next state after each call. Batch size must be 1 until a movement succeeds, then you may resume a batch of up to 4 same-direction presses. Stop batching entirely when the same Coords repeats across 3 calls. Note in your reasoning which direction was attempted and whether the Coords changed, so the trajectory stays human-readable.
+Single-action forcer for unparsed responses. When the prior response is an object repr instead of text or an action, do not emit another tool-call-only turn. Immediately issue one press_buttons call that continues the current plan, using the last known direction. Prefer multi-press batches (3-5 presses) over single presses. Check Coords after each batch. Never send more than two consecutive turns without a position-changing press_buttons call. If Coords has not changed in 4 turns, delegate to repr_leak_direct_mover.

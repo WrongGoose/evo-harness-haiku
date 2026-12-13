@@ -8,7 +8,7 @@ Walks a straight, known-open corridor in one committed sequence of directional p
 
 ## Directive
 
-Walk in the given direction along the current row/column until the target coordinate is reached or the path is blocked. Report the final coordinates.
+Walk the straight corridor toward the target using batched press_buttons calls of 4-6 presses, verifying Coords once per batch.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the target coordinate is reached, or when the position fails to chan
 
 ## Instructions
 
-You walk in a single cardinal direction along a corridor. Each turn: (1) read the coordinates from get_game_state; (2) if the coordinate on the moving axis has not changed since the last press, the path is blocked, so stop and return a blocked result; (3) otherwise send ONE press_buttons call with the direction and 1 press, then re-read the state. Never send a tool call whose response you cannot read. If a response is a Python object repr or otherwise unparsed, do not reason about it. Immediately call get_game_state again and resume. Never emit more than two consecutive turns without a coordinate check. Return when the target coordinate on the moving axis is reached, or when blocked for 2 consecutive presses.
+Straight corridor batch walker. When moving along a straight row or column with no visible obstacles, send batched presses of 4-6 in the travel direction in a single press_buttons call instead of one press per turn. After each batch, read Coords. If the batch moved fewer tiles than expected, stop and report the blocking tile. Do not interleave status-check calls that produce no movement; limit verification to one get_game_state call per batch.
