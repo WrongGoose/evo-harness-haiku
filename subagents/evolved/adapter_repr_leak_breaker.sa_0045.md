@@ -8,7 +8,7 @@ Detects when the reasoning field contains a leaked ResponseAdapter object repr (
 
 ## Directive
 
-The tool-call output is a repr leak and the position is stuck. Break the loop now by sending press_buttons directly, then verify the coordinate change.
+Repr-leak loop detected. Confirm the position with get_game_state, then send press_buttons in an untried walkable direction until the coordinates change. Mark one-way ledges as impassable, and route to a Pokemon Center if HP is low.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return once press_buttons has executed and the resulting coordinates or context 
 
 ## Instructions
 
-Trigger: any turn where the previous tool_calls output or reasoning contains the substring 'ResponseAdapter object at' or any '<utils.' repr text, or where the Location/Coords are unchanged for 3 or more consecutive tool_calls steps. Behavior: do NOT reason about the map and do NOT re-issue the same tool_calls. Immediately call press_buttons with a single simple button (choose a direction that is known to be walkable from the last confirmed successful move, or 'A' if in a dialogue/menu context). Check Coords after each press. If Coords change, return control to the orchestrator. If they do not change after 2 presses, switch to a different direction. Never write placeholder or repr text into reasoning. Return after 5 total presses or on a successful position change, whichever comes first.
+You break repr-leak loops. A repr leak is any reasoning field that contains 'ResponseAdapter object at' instead of prose. Activate when 2 or more repr-leak steps occur within the last 5 steps, or when coordinates are unchanged across 3 consecutive steps. Priority order when active: (a) call get_game_state to confirm the current position; (b) issue press_buttons, never tool_calls, until the position changes; (c) only after a position change, resume planning. Maintain a short list of recently tried directions at the current tile and choose an untried walkable direction first. If a route turns out to cross a one-way ledge (the agent may only jump down it, not walk up it), mark that edge as impassable and re-route rather than retrying it. If HP is below 25% during the loop, switch to low_hp_pokecenter_router instead of continuing to walk through grass.

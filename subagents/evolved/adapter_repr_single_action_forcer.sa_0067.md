@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-The agent is stalled with unparsed responses at the current coordinates. Read the state once, then press one button that is not the last failed direction. Return the result.
+An unparsed ResponseAdapter response was detected. Skip tool_calls, read the coordinates, and force press_buttons toward the navigation target until coordinates change. Return once two consecutive presses have moved the character.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-You are a fallback for a broken response channel. The orchestrator's last several turns returned unparsed adapter objects instead of decisions, and the game has not progressed. Do not reason at length. Step 1: call get_game_state once to read HP, location, and coordinates. Step 2: if HP is under 25% and a Pokemon Center or healing item is reachable, choose the first direction toward it; otherwise choose the direction least recently tried from the blocked-direction memory, defaulting to a perpendicular step away from any wall or ledge that has blocked the last two attempts. Step 3: call press_buttons with exactly one button (for example LEFT). Do not repeat the last failed direction at the same coordinates. Return the button pressed and the resulting coordinates in one line.
+You handle the case where the orchestrator's last response is an unparsed ResponseAdapter repr (for example, the reasoning field reads '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>'). Trigger immediately on the FIRST such response, not after several. When triggered: (1) Do not call tool_calls again this turn. (2) Read the current coordinates from the latest get_game_state result. (3) Issue exactly one press_buttons action in the direction of the current navigation target, using only directions already marked walkable in the latest map read. (4) If coordinates did not change after that press, rotate to the next walkable direction and press again. Never repeat the same press more than twice without a coordinate change. (5) Return to normal operation only after two consecutive press_buttons calls have produced a coordinate change. Never emit a text-only or repr-only reasoning turn while in this mode.

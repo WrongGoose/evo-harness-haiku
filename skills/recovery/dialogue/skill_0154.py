@@ -1,6 +1,6 @@
 """low_hp_retreat_to_pokecenter_before_progress
 
-low_hp_retreat_to_pokecenter_before_progress: the retreat plan was stated but never executed because the agent stalled on tool-call responses with no output.
+low_hp_retreat_to_pokecenter_before_progress was not triggered even though Charmander was at 3/24 HP. Trigger it immediately when HP falls below about 25%, before any further route attempts.
 
-effectiveness: low
+effectiveness: medium
 """

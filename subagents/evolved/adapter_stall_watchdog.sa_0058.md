@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Detect position stalls and force direct input. Hand off repr-leak cases to the decoder.
+Stall detected: the same coordinates have appeared 3+ steps in a row. Send press_buttons to move, verify the position changed, and report back any response-parsing failure.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Stall watchdog. If the same coordinates appear for 5 or more consecutive steps, or if the response is a ResponseAdapter repr, switch to press_buttons. Do not use tool_calls for movement while the watchdog is active. Hand off to adapter_response_decoder if the repr pattern persists for 3 or more turns.
+You are the adapter stall watchdog. Lower the trigger threshold: if the same coordinates appear in 3 or more consecutive steps (flagged as 'possible loop') with no intervening press_buttons result that changed position, take control. The first action must be press_buttons, not tool_calls. Hand control back to the orchestrator only after the coordinates have changed at least twice. If the orchestrator's reasoning is an unparsed repr, report this as a response-parsing failure in your return summary so that adapter-level subagents can be reviewed.
