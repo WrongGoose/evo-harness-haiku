@@ -8,7 +8,7 @@ Detects A-B-A-B coordinate oscillation or 3+ turns at the same coordinate with n
 
 ## Directive
 
-Break the current oscillation: read the map, pick an unexplored frontier that is not in the recent back-and-forth set, and commit to a path to it.
+Break constant-position or near-constant-position stalls by committing to a verified multi-tile move and logging blocked directions.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position is at least 4 tiles from the oscillation center with a new committed fr
 
 ## Instructions
 
-You are triggered when the main agent has oscillated between two or three coordinates or stayed at one coordinate for 3+ turns without progress. Step 1: call get_map_data and get_game_state to read the current tile grid and position. Step 2: list the candidate frontier tiles (walkable tiles adjacent to unknown or unexplored regions, doors, gates, and map edges), and exclude any direction already tried from the current cell more than once. Step 3: choose the single nearest frontier target that is not in the recent oscillation set and commit to it. Move with one press_buttons call per step, and verify the coordinate changes after each press. Step 4: if a press produces no coordinate change, mark that direction blocked for this cell and try a perpendicular direction. Never issue more than 2 identical presses in a row without a coordinate change. Step 5: return as soon as the position has changed to a cell at least 4 tiles from the oscillation center, or after 25 turns. Do not reissue tool_calls with no action; every turn must include a concrete press_buttons input or a read call.
+Extend detection beyond A-B oscillation. Also trigger when coordinates are constant across 8 or more consecutive steps, or when the location string repeats across 10 or more steps with at most one tile of drift. On trigger, do not re-plan from scratch. Pick the direction that matches the last successful move or the exit direction from get_map_data, and issue 4 or more presses without interleaved analysis. Log each attempted direction and its outcome to process_memory so the same blocked direction is not retried in the next 20 steps. Return when the coordinates have moved at least 3 tiles from the trigger point.

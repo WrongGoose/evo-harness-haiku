@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-Unparsed response tool loop detector. Failed to break a loop of about 45 consecutive unparsed tool_calls. Prefer skill_break_unparsed_tool_loop_direct_press, which issues direct presses and checks position.
+unparsed_response_tool_loop_detector: detection alone did not break a ~35-step tool_calls stall at ViridianCity (22,10). Pair it with a direct-press escape (see unparsed_loop_bounded_direct_press_escape) and trigger after about 3 repeated unparsed steps, not after many.
 
 effectiveness: low
 """

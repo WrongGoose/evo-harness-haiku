@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-When consecutive tool_calls produce unparsed or empty reasoning and the position does not change, stop calling the planner. Issue bounded direct press_buttons from a fixed sequence, checking position after each press, and stop as soon as the position changes.
+break_unparsed_tool_loop_direct_press: direct LEFT presses broke the stall at (22,10) and (21,10), but only after long delays. Trigger earlier and verify position after each press.
 
-effectiveness: high
+effectiveness: medium
 """

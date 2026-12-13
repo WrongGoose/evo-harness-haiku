@@ -1,3 +1,3 @@
 # Consolidated stall rule (unparsed repr output)
 
-Consolidated stall rule: on any repr/unparsed output, press_buttons immediately with the last successful direction. Supersedes the every-3rd-turn and 30-turn variants. Verified failing when applied sparsely (steps 10853-10900, Route22 row 14).
+Consolidated stall rule (unparsed repr output): send press_buttons in the intended direction immediately after an unparsed turn. Confirmed again at steps 12751-12800 in Viridian: each press moved one tile, then stalled ~15 turns. Supersedes the separate per-location stall entries.
