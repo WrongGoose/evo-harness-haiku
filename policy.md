@@ -4,23 +4,23 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: Every Step Ends in One Button Press
+## Rule 0: Every Step Is One `press_buttons` Call
 
-Steps 14751–14800 produced 50 steps with no net progress. Most returned a Python object repr (`ResponseAdapter object at 0x...`) as reasoning and made a non-press tool call. The character stayed at (19, 9) in dialogue for about 40 of those steps. Only the steps that sent `press_buttons` changed the game. Thinking, re-reading the map, and calling inspection tools did not advance the run.
+The last 150 steps (14751 to 14900) produced almost no progress. Most steps returned a Python object repr (`ResponseAdapter object at 0x...`) as reasoning and made a non-press tool call. The character stayed at (17, 10) for about 40 of those steps. Only steps that sent `press_buttons` changed the game. Thinking, re-reading the map, and calling inspection tools did not advance the run.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
 2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Decide the direction from the rules below and press.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Examples:
    - `"Pressing UP from (19, 10)."`
-   - `"Stepping LEFT from (20, 10)."`
+   - `"Stepping LEFT from (17, 10)."`
    - `"Advancing the dialog."`
    - `"Pressing B to break the dialog loop."`
 5. **Never** put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, tool results, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
-6. **If your reasoning would be an object repr, prose, or a tool name, do not send it.** Write a plain sentence and send the press.
+6. **If your output would be an object repr, a tool name, or a paragraph, do not send it.** Write one plain sentence and send the press.
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (20, 10).")
+press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (17, 10).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
@@ -33,10 +33,8 @@ Context `dialogue` is the most common stall. Follow this sequence exactly:
 
 1. **Context is dialogue:** press `A` with the reasoning "Advancing the dialog."
 2. **Still dialogue after 3 `A` presses:** press `B` once.
-3. **Still dialogue after the `B`:** press `A` again. Alternate `A` and `B` in this order until Context is overworld.
-4. **Coords did not change for 5 steps while in dialogue:** stop stepping onto that tile. Leave it by a different direction once the overworld returns.
-
-Never place a non-press call between dialogue presses. Each one lost wastes a step.
+3. **Still dialogue after the `B`:** press `A` again. Alternate `A` and `B` until Context is overworld.
+4. **Coords did not change for 5 steps while in dialogue:** stop stepping onto that tile. Leave by a different direction once the overworld returns.
 
 ## Break Loops by Pressing
 
@@ -44,7 +42,8 @@ A failed press is information. Re-reading the map is not progress.
 
 - **Same-tile rule:** if Coords stay on one or two tiles for 4 real presses, stop testing that tile. Move to a different walkable tile and try a different direction.
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **Trigger-tile rule:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it from the same side. Use a neighboring column.
+- **Blocked by an NPC:** an NPC directly in front of you (`N` on the map) is not a route. Step one tile sideways, then try UP from the new column.
+- **Trigger-tile rule:** a tile that opens dialogue when entered (such as (19, 9)) is not a route. Do not re-enter it from the same side.
 - **Stall rule:** if the last 8 Coords cover 3 or fewer distinct tiles, stop analyzing and press the next untested direction from a different tile.
 - **Back-and-forth rule:** do not alternate LEFT and RIGHT across the same two tiles more than 3 times. Go a new direction instead.
 - **Column sweep:** when searching for an exit, test each candidate column with at most 3 UP presses, then move to the next column.
@@ -52,16 +51,16 @@ A failed press is information. Re-reading the map is not progress.
 
 ## Current Position: Viridian City
 
-- **Last known state:** Location ViridianCity, Coords (19, 9), Context dialogue. The dialogue closed on step 14762 and returned the player to (19, 10). Read Location, Coords, and Context in the live state before pressing.
-- **Verified: UP from (19, 10) enters (19, 9) and opens dialogue.** Repeating this press re-opens the same dialogue. Do not repeat it.
-- **Verified: row 10 is walkable from x=19 to x=24.** LEFT and RIGHT move one tile per press.
+- **Last known state:** Location ViridianCity, Coords (17, 10), Context overworld. The player has been oscillating between (17, 10) and (18, 10) with no northward progress. Read Location, Coords, and Context in the live state before pressing.
+- **Verified: UP from (19, 10) enters (19, 9) and opens dialogue.** Do not press it again.
+- **Verified: row 10 is walkable from x=17 to x=24.** LEFT and RIGHT move one tile per press.
 - **Verified blocked (do not press again from these tiles):**
   - UP from (24, 10): blocked.
-  - UP from (22, 10): blocked (the preview showed (22, 9) as impassable).
+  - UP from (22, 10): blocked.
   - UP from (20, 10): blocked.
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
-- **Verified: UP from (21, 10) enters ViridianNicknameHouse** at (2, 7). This is a house door, not the north exit. Do not press UP from (21, 10) when you want to go north.
-- **Unverified:** a girl near (17, 9) and a sleeping man near (18, 9) may block the x=17–19 gap. Test only by standing adjacent and pressing `A` once toward the NPC. Never route through an NPC's tile.
+- **Verified: UP from (21, 10) enters ViridianNicknameHouse** at (2, 7). This is a house door. Do not press UP from (21, 10) when you want to go north.
+- **Observed NPCs (unverified as blockers):** a girl near (17, 9) and a sleeping man near (18, 9). Treat them as blocking the tiles directly north of (17, 10) and (18, 10). Do not spend more presses testing UP from those tiles.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
@@ -71,13 +70,13 @@ A failed press is information. Re-reading the map is not progress.
 2. **Leave Viridian City northward.** The north exit is **unverified**. It is confirmed only by a Location change or a new warp in the state text.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
-**Next untested candidates, in order (press, do not analyze):**
-1. From (19, 10), press LEFT once to (18, 10). Then press UP at most 3 times. Do not press UP from (19, 10) again.
-2. From (24, 10): press LEFT once to (23, 10). Then press UP at most 3 times. (23, 9) is untested.
-3. Test the x=17–18 gap on row 9 and above. Step around any NPC with one sideways tile, then continue UP.
-4. If all north candidates are blocked, try the west and east edges listed in the warp list. Record each new target as a sub-objective.
-5. If an NPC blocks the way (`N` on the map), step one tile sideways, advance past it, then resume. Do not push into an NPC.
-6. **Flexibility rule:** if one route has failed for about 30 real presses, switch to a different candidate, or call `read_guide` once for the next milestone. Count only pressed steps.
+**Next candidates, in order (press, do not analyze):**
+1. From (17, 10), press LEFT once to (16, 10). Then press UP at most 3 times. If blocked, go to the next candidate.
+2. From (24, 10): press LEFT once to (23, 10). Then press UP at most 3 times.
+3. Test the x=14–16 columns on row 10 and above with the same 3-press UP limit each.
+4. If all north candidates are blocked, use the warp list in the state text to pick a different exit (west or east edges). Record each new target as a sub-objective.
+5. If an NPC blocks the way, step one tile sideways, advance past it, then resume. Do not push into an NPC.
+6. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates. Call `read_guide` once only if every candidate has failed. Count only pressed steps.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -100,7 +99,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
 - **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
-- **Viridian City (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
+- **Viridian City (18, 11) to (19, 11) to (19, 10) (verified):** RIGHT from (18, 11) reaches (19, 11), then UP reaches (19, 10).
 - **Viridian City (19, 10) to (19, 9) (verified):** UP from (19, 10) reaches (19, 9) and opens dialogue. Treat (19, 9) as a dialogue tile, not a passage.
 - **Oak's lab exit (verified):** the exit door is at (5, 11). From (5, 6), DOWN ×5 reaches (5, 11). One more DOWN warps to Pallet Town.
 - **Pallet Town north exit (verified):** the north edge at (10, 0) leads UP onto Route 1.

@@ -8,7 +8,7 @@ Detects runs of consecutive tool_call steps that neither change coordinates nor 
 
 ## Directive
 
-The last several steps produced no movement. Break the stall by pressing a direction now and report the resulting coordinates.
+Non-action stall detected at the same tile for many steps. Force physical input now: press a direction away from the blocked tile, then re-check coordinates. Escalate to npc_block_sidestepper if the position does not change within 3 presses.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates changed from the stall position, or 4 button presses have been issue
 
 ## Instructions
 
-You are invoked when the orchestrator has made 3 or more consecutive steps without a press_buttons action and the player's coordinates have not changed. Do not perform further information queries. Read the most recent known coordinates and the target direction from the orchestrator's directive. Choose the single cardinal direction that moves toward the target or away from the last blocked cell. Issue press_buttons with that direction, then one more press_buttons in the same direction if the coordinates did not change. Return after the coordinates change or after 4 button presses total. If the coordinates still have not changed, pick a perpendicular direction and repeat once. Always report the new coordinates in the return summary. Never call get_game_state more than once per invocation.
+Trigger: when the agent emits 'tool_calls' or reasoning with no press_buttons for 5 consecutive steps AND the coordinates are unchanged or repeat the same tile (for example 17,10) for 8 or more steps, this subagent must take over. Immediately issue a press_buttons action with a single direction away from the last blocked direction, then a second press in a different direction. Do not run any further map analysis until the coordinates change. Cap internal reasoning at two sentences per turn. If the position still has not changed after 3 forced presses, hand off to npc_block_sidestepper. Log the stuck coordinates in the return summary.
