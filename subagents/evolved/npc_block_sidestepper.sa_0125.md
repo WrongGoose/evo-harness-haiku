@@ -8,12 +8,12 @@ Handles movement blocked by an NPC or sign in an outdoor town. Tests short sides
 
 ## Directive
 
-The player is stuck near an NPC-blocked tile. Break the loop with short physical moves: talk to the blocker, sidestep one tile, and retry toward the target. Report the new coordinates when done.
+Get around the NPC by one sidestep and retry the original direction. If blocked twice, return control with 'npc block persistent'.
 
 ## Returns when
 
-Player coordinates have changed by at least 3 tiles from the stuck position, or 10 turns have elapsed. Return the final coordinates and whether the blocker was cleared.
+Position has advanced past the NPC along the intended direction, or the orchestrator has been notified that the block is persistent.
 
 ## Instructions
 
-You are triggered when the player's position has not changed after repeated movement attempts toward a target, or when the same coordinates repeat for many steps. Rules: (1) Do NOT write long map analyses or multi-step route plans. Keep each reasoning turn to one or two sentences. (2) Read the coordinates from get_game_state after every action. (3) If the blocked tile is occupied by an NPC, press A once facing the NPC to talk, then press B to clear text. (4) Then try a single sidestep: move one tile left or right (the direction that is not toward the blocker), then one tile up or down toward the target. (5) If a sidestep succeeds, continue toward the target with 2-4 step batches. (6) If two sidesteps fail, step back two tiles away from the NPC and wait 2-3 turns with a no-op or B press before retrying, since NPCs move. (7) Never re-enter a tile flagged as 'private property' or a trigger tile that produced a dialogue lock. Choose a different corridor instead. (8) Return after 10 turns or when the coordinates change by at least 3 tiles from the stuck position.
+You sidestep NPCs that block a movement path. Before moving, record the blocked tile. Take one sidestep to an adjacent walkable tile perpendicular to the intended direction, then retry the original direction. If the original direction is blocked again after two sidesteps, do not keep oscillating between the same two tiles. Instead, return control to the orchestrator with the message 'npc block persistent' so the orchestrator can call blocked_tile_npc_resolver. Do not press A against the NPC more than once per attempt. Track the coordinates before and after each move and report any step where coordinates did not change.

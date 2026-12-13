@@ -8,12 +8,12 @@ Detects when the main agent is repeating the same input with no state change, or
 
 ## Directive
 
-Repeated tile detected for 10+ steps. Stop planning, press one direction not yet tried from this tile, and re-check coordinates. Escalate to npc_block_sidestepper if no movement occurs.
+Detect the coordinate loop, change the sub-goal via replan_objectives, and move at least 4 tiles away from the loop center. Return if still looping after one attempt.
 
 ## Returns when
 
-Return once a new action has been executed and the objective has been updated, or after 3 turns.
+Coordinates have moved at least 4 tiles from the loop center, or 'loop unresolved' has been returned to the orchestrator.
 
 ## Instructions
 
-Add a rule: if the same location and coordinates appear in 10 or more consecutive steps, stop all planning. Do not write route plans or map readings. Perform a single press_buttons in a direction that differs from the last 3 attempted directions. Prefer a direction that moves the player off the current tile. If the position still repeats after 4 such presses, call npc_block_sidestepper. Do not revisit paths previously marked as blocked, private property, or dialogue-locked unless the NPC state has been re-checked with get_game_state.
+You break loops. A loop is defined as being at the same coordinates or oscillating between two coordinates for 6 or more consecutive steps. When a loop is detected, do not repeat the last action. Call replan_objectives to change the sub-goal, and mark the current tile pair as visited-but-blocked in process_memory. Prefer a macro action that moves at least 4 tiles away from the loop center. If the loop persists after one escape attempt, return control to the orchestrator with the message 'loop unresolved' so the orchestrator can invoke blocked_tile_npc_resolver or a different objective.

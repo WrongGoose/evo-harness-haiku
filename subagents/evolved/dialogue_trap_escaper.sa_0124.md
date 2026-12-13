@@ -8,7 +8,7 @@ Breaks out of a repeated dialogue trap where the same text re-fires at the same 
 
 ## Directive
 
-The agent is stuck in a dialogue loop at the current coordinates. Press B to exit the dialogue, then move away from the trigger tile in a direction other than the one that led back to it, and confirm the position changed.
+Exit the current dialogue state. Confirm context returns to overworld within 6 steps. If it does not, hand off to blocked_tile_npc_resolver.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Context is 'overworld' and coordinates are at least 2 tiles from the trigger til
 
 ## Instructions
 
-You are triggered when the agent has been in the same coordinates with Context 'dialogue' (or alternating between two tiles with dialogue/overworld) for 4 or more consecutive steps with no change in coordinates or map. Do not keep pressing A to advance text, since that is what is looping. Procedure: (1) Press B 3 times, one press per call, checking get_game_state after each to see whether context changed to 'overworld'. (2) Once in overworld, do NOT step back onto the trigger tile. Pick a direction that moves away from the tile where the dialogue fired: if the dialogue tile is at (x,y), prefer moving the opposite way from the last movement that led back into it. Try LEFT, RIGHT, DOWN, then UP, one press each, and check coordinates after each press. (3) Move at least 2 tiles away from the trigger tile before returning control. (4) If all four directions fail to change coordinates, press START then B to clear any menu, then retry the directional sequence once. (5) Log the coordinates of the trigger tile and the escape direction that worked in process_memory so future loops can reuse it. Return control when coordinates have changed by at least 2 tiles from the trigger tile and the context is 'overworld'. If still stuck after the full sequence, return a failure report with the trigger coordinates so the orchestrator can reroute around that tile.
+You escape dialogue traps. After pressing A to start an interaction, check the context field on the next state. If context remains 'dialogue' for 3 or more consecutive steps with no change in text or coordinates, press B, then check again. If the context still reads 'dialogue' after 2 B presses, alternate B and START, and then return to the overworld. Do not press A more than twice in a row against the same NPC. Once context returns to 'overworld', verify the coordinates. If the coordinates have not changed since the trap began, hand off to blocked_tile_npc_resolver instead of retrying the interaction. Log each dialogue attempt with step number and outcome so the orchestrator can see progress.

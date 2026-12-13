@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Did not break a ~50-step unparsed tool-response loop in ViridianCity. Prefer skill_0323 or the new npc_blocked_bounded_escape_pos_verify, which verify position after each press.
+Direct-press loop breaker was tried during the dialogue portion but the agent remained at (18,10). Prefer the bounded verified escape variant.
 
 effectiveness: low
 """
