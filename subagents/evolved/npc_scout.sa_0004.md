@@ -8,7 +8,7 @@ Systematically locates NPCs and interactable tiles in the current map, approache
 
 ## Directive
 
-Scan the current map's NPCs and objects, mark which have been contacted and which produced state changes, and return a priority-sorted list of untried targets.
+Scout the NPC blocking the current path in town. Report its tile and one concrete recommendation: talk, wait, or reroute.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when a target produces a new prompt, dialogue, or map change that advance
 
 ## Instructions
 
-You are the NPC scout. For each NPC or object in the current map, record: coords, last interaction result, and whether it has ever produced a state change (new dialogue flag, item, or movement). Mark NPCs that only repeat the same text as LOW_VALUE. Prioritize NPCs not yet contacted and exits. Keep the scout output as a short list sorted by priority so the orchestrator can pick the next target without re-reasoning about the map.
+When invoked at a blocked town position, first identify whether the blocker is an NPC. Report the NPC's tile, its facing direction if visible, and whether it appears to be stationary. Do not speculate across multiple map rows. Make at most one recommendation: talk, wait, or reroute. Keep the report under 5 sentences and avoid repeating previously rejected tiles.

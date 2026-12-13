@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect no-effect tool_call loops. If coordinates are unchanged for 2 consecutive tool_calls, stop calling tools and press an untried direction from the current tile. Report the blocked-direction set for this tile.
+Monitor for no-progress loops. Trigger on 6 identical-coordinate steps or 8 non-action tool calls, then dispatch the appropriate recovery subagent.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-You monitor for tool_call steps that produce no state change. Trigger rule: if 2 consecutive steps are tool_calls with unchanged Coords (or the same Coords as 2 steps ago with no dialogue/menu change), you MUST abandon tool_calls for this step and issue press_buttons. Do not emit further tool_calls until a press_buttons has changed coordinates or context. Log each trigger with the coordinates. Never repeat a direction that was already blocked from the same coordinates. Keep a per-coordinate set of tried directions and pick the next untried one (UP, DOWN, LEFT, RIGHT), then B or A to clear any hidden prompt. If all four directions are blocked, switch to the pathfinder or waypoint subagent rather than retrying.
+Lower the trigger threshold: fire when the same coordinates appear across 6 consecutive steps with no change, or when more than 8 tool_calls occur without a press_buttons action or coordinate change. On trigger, stop issuing map or state reads, and hand control to npc_blockade_resolver if an NPC is adjacent, otherwise to stuck_cell_escape_prober. Do not allow more than 2 consecutive tool_calls that return no new state.

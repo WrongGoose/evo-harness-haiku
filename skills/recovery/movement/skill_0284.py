@@ -1,6 +1,6 @@
 """same_position_loop_detector_escalate
 
-Same-position loop detector. Did not fire during a 50-step stall at ViridianCity [17,10] with unparsed responses. Needs to trigger on repeated identical coords regardless of reasoning content, or be superseded by position_stall_bounded_escape_verified.
+same_position_loop_detector_escalate: detection fires but the agent kept issuing unparsed tool_calls at the same tile for about 50 steps. Pair with npc_blocked_path_bounded_interact_or_detour so escalation actually executes an action.
 
 effectiveness: low
 """
