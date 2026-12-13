@@ -1,6 +1,6 @@
 """stall_escape_verified_direction_sweep
 
-stall_escape_verified_direction_sweep was not effective in the Route22 no-output loop. Use bounded_direct_press_position_escape instead.
+Stall-escape direction sweep did not break the ViridianCity (17,10) loop across 50 steps. Prefer the position-verified sweep with an explicit stop condition.
 
 effectiveness: low
 """

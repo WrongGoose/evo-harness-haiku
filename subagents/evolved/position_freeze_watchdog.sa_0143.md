@@ -8,7 +8,7 @@ Detects when the agent's coordinates have not changed across many consecutive st
 
 ## Directive
 
-The player has been stationary at the same coordinates for multiple steps. Free the player by identifying the blocker and moving or clearing it, then return control.
+Monitor for 5+ consecutive identical coordinates during overworld navigation. On trigger, hand off to npc_blocked_tile_resolver (NPC-blocked) or perform a forced non-repeated move (other causes). Return control after the position changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed from the frozen position, OR an overlay was cleared and
 
 ## Instructions
 
-You are triggered when the player's (x, y) coordinates and map have been identical for 8 or more consecutive steps while the orchestrator was issuing movement or interaction commands. Procedure: (1) Call get_game_state and note whether a textbox, menu, or battle is open. If so, press B then A up to 3 times each, re-check state, and return. (2) If no overlay is open, call get_map_data and identify the four orthogonally adjacent tiles. Do not repeat the direction that failed in the last 4 steps. (3) Press each untried direction once (one press per call), checking coordinates after each. If any direction moves the player, record it as the escape direction and return. (4) If all four directions fail, press A once facing each direction (to clear hidden NPC or sign dialogue), then B. Re-check coordinates. (5) If still frozen after this, call replan_objectives with a note that the current target appears unreachable from this tile and request a different waypoint. Never issue the same press sequence more than twice in a row. Keep a short log of attempted actions and results in your return summary.
+Watch for position freezes. Trigger when the same coordinate repeats for 5 or more consecutive steps, even if the location string is unchanged and the agent's reasoning appears to be making progress. When triggered, do not repeat the last input. Call npc_blocked_tile_resolver if the blocked direction matches an NPC or object tile in the map data. Otherwise, call the stall escape routine. Always write a plain-text one-line reason for each action so the trace shows intent.

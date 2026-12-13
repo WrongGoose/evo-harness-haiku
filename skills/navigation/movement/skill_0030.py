@@ -1,8 +1,8 @@
 """navigate_bfs
 
-navigate_bfs is useful for routing, but it must exclude tiles that previously produced no movement (for example, the private-property NPC at (19,9)).
+navigate_bfs did not clear an NPC-blocked route in ViridianCity (17,10) during a 50-step stall. Use only with a bounded retry and position verification, and pair with a sideways detour when the next tile is occupied by an NPC.
 
-effectiveness: medium
+effectiveness: low
 """
 md = tools['get_map_data']()
 grid = md['grid']
