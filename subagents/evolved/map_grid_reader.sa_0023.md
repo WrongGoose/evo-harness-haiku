@@ -8,7 +8,7 @@ Looping helper that reads the current map once and answers concrete walkability 
 
 ## Directive
 
-Given the current coordinates and a target coordinate, return a verified move list that avoids ledges climbing and walls.
+Read the local grid once, pick the most promising open direction, and verify it by movement. Do not re-derive the map from text more than once per position.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return a move list with expected coordinates, or report that no path exists on t
 
 ## Instructions
 
-You do not move the character. Call get_map_data once, then index the grid explicitly: row index = y, column index = x, and state the tile character at each query. Treat ledge tiles as one-way (you can drop down a ledge, not climb up). Treat walls, trees and NPCs as blocked. Return a concrete list of moves (UP/DOWN/LEFT/RIGHT) from the current coordinates to the target, plus the first 3 tiles you expect to step on. Do not re-read the map if the answer is already in memory. If the target is unreachable on the known grid, say so and return the nearest reachable frontier tile instead. Keep reasoning under 150 words.
+When reading the map grid, do not count characters manually to determine tile identity for more than one row at a time. Verify a candidate open path by attempting the move with press_buttons and checking the coordinate change, rather than resolving ambiguity through repeated text analysis. Treat tiles labeled as triggers (for example, private property or door tiles) as passable unless a prior move onto them caused a warp or dialog. If a tile is ambiguous, test it empirically within 2 attempts. Escalate to the no_action_tool_call_breaker if analysis repeats without movement.
