@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback failed to break a 50-step stall at Route22 [37,14]. Prefer bounded_position_verified_stall_breaker, which exits on verified movement.
+no_output_direct_press_fallback: during the Route22 loop (steps ~10452-10496) this did not break the stall. Prefer bounded_dir_press_until_moved_or_exit, which returns a moved flag and stops on success.
 
 effectiveness: low
 """

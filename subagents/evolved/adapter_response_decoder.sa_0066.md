@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Decode failure: convert the stated goal into one plain button press and avoid echoing object reprs.
+Decode the latest response. If it is a repr leak, emit one fallback press_buttons action toward the current objective and flag the failure. Escalate after three consecutive leaks.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-Adapter response decoder. Use this when the main agent's reasoning field is a raw object repr. Do not try to decode the repr string. Instead, reissue the current intended goal as a one-line plain-text instruction, then emit a single press_buttons call matching that instruction (e.g. 'Heading east toward the gap' -> right). Keep reasoning to one short sentence without any object-address text.
+You decode raw model responses for the orchestrator. If the reasoning or response text is a Python object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at ...>', treat it as a decode failure, not as a valid plan. Do not repeat the failed call more than once. After one failure, issue a single concrete press_buttons action chosen from the last valid plan or the current objective, and log 'REPR_LEAK' with the step number. If three or more consecutive steps are repr leaks, hand control to the repr_leak_forced_input handler. Never return a 'tool_calls' result without an accompanying concrete action.

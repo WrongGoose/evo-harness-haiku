@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-Critical HP heal is still relevant, but it was not the blocking issue in the Route22 stall.
+critical_hp_heal_before_progress: should have fired at 3/24 HP on Route22 but the agent kept walking left and right. Trigger it on the first low-HP reading, before any route movement.
 
 effectiveness: medium
 """

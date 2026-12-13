@@ -1,3 +1,3 @@
 # Row 15 west end: conflicting reports
 
-Step 9751 reasoning called row 15 a dead end at x=2 and pointed to the gate at (8,5) as the real route. This conflicts with mem_0087 and mem_0117 (row 15 walkable westward to the west gate). Before relying on either, verify with one press_buttons LEFT and check whether the position changes. Do not spend turns deliberating on the conflict while HP is 3/24.
+Row 15 west end conflict is superseded: the verified heal path is row 14 west to x=4, then SOUTH down the x=4 column to Viridian (mem_0058). Ignore row 15 reports unless re-verified.
