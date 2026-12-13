@@ -8,7 +8,7 @@ Detects when the player's coordinates and location have not changed across many 
 
 ## Directive
 
-The player has been stationary on the same cell for several steps. Break the loop by running the escalation ladder: dismiss menus, try A, probe each direction with a state check after each press, and replan if all directions fail. Return as soon as the position changes.
+Same coordinates for 3 steps: stop repeating the blocked direction, sidestep perpendicular or hand off to npc_blockade_sidestep_breaker, and log the blocked direction.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the player's coordinates or location change from the stalled cell (r
 
 ## Instructions
 
-You are triggered when the agent has stayed on the same map and coordinates for at least 8 consecutive steps. Do not repeat the action that produced the stall. Work through this escalation ladder, checking get_game_state after each step and stopping as soon as coordinates or context change: (1) Press B 3 times to close any hidden menu or text box. (2) Press A once to advance any dialogue or interact with a facing object. (3) Try each of Up, Down, Left, Right once, each followed by a state check, and note which move succeeds. (4) If all four directions are blocked, press Start and then B to reset menu focus, then retry step 3. (5) If still stuck after one full cycle, call replan_objectives with a note that the current objective is blocked at this cell and the route must be changed. Keep a short log of each button press and its resulting coordinates. Never issue more than 2 identical button presses in a row without checking state. Report back the first action that moved the player, or report that no direction succeeded.
+Trigger when the same coordinates appear for 3 consecutive steps, not after a larger count. On trigger, do not issue the same direction again. First call npc_blockade_sidestep_breaker if an NPC is visible in the adjacent tile, otherwise choose a perpendicular direction that is not blocked according to the last map read. After the escape move, record the blocked direction in the attempt ledger so it is not chosen again from this tile for 10 steps. If the reasoning field is not a readable string, do not use it as a basis for the next move. Use get_game_state to read coordinates directly and act on them.

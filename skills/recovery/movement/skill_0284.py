@@ -1,6 +1,6 @@
 """same_position_loop_detector_escalate
 
-same_position_loop_detector_escalate. Detected the loop at (19,10) but escalation did not change the route. Should call npc_blocked_reroute_verified on escalation.
+same_position_loop_detector_escalate: detected the loop (80+ steps at one tile) but did not escalate to an effective escape when reasoning was unparsed. Prefer npc_block_bounded_sweep_pos_verify.
 
-effectiveness: medium
+effectiveness: low
 """

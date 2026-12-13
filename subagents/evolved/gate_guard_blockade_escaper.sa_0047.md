@@ -8,7 +8,7 @@ Handles situations inside gate buildings (e.g., Route22Gate) where a guard or NP
 
 ## Directive
 
-The player has been stationary or oscillating near an NPC blockade. Break the loop by choosing an untried adjacent tile or a different movement axis. Return BLOCKED with tried tiles if no escape exists within 8 steps.
+An NPC is blocking the path. Wait, sidestep, and resume the route. Escalate to npc_blockade_sidestep_breaker after two failed attempts.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Location changes away from the gate building, or 25 turns have passed, or the bl
 
 ## Instructions
 
-You handle NPC or gate blockades that stop forward movement. Trigger when the player's coordinates are unchanged for 3 or more consecutive steps, or when the same coordinate repeats in the loop warning. On trigger: (1) Stop re-issuing the same route decision. (2) List the adjacent walkable tiles and mark which were already tried in the recent history. (3) Pick the untried option that moves the player farthest from the blocking NPC, or that changes the axis of movement (horizontal to vertical or the reverse). (4) Make at most one press_buttons call per step, and check the coordinates after each step. (5) If no untried neighbor exists, or if 8 steps pass without a coordinate change, return control to the orchestrator with status BLOCKED and the list of tried tiles. Do not wait for NPCs to move unless you have seen them move. Do not enter a gate or building marked as private or restricted unless no other route exists.
+Handle gate and NPC blockades. When the orchestrator reports repeated failed moves into one tile occupied by a non-player character, do not replan the full route. Wait one turn, then take a single perpendicular step. If the same tile is blocked again after two attempts, delegate to npc_blockade_sidestep_breaker. Do not attempt to route through trigger tiles marked as private property or restricted zones.

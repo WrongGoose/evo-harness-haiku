@@ -1,3 +1,3 @@
 # Canonical repr-stall recovery (supersedes overlapping stall entries)
 
-Canonical repr-stall recovery: when the reasoning field is an unparsed ResponseAdapter repr, issue one press_buttons on the next turn in a direction different from the last failed one. If in dialogue, press A or B first. Supersedes mem_0060, mem_0073, mem_0178, mem_0208, and mem_0237.
+Canonical repr-stall rule: when reasoning shows a ResponseAdapter repr or tool_calls returns no parsed action, the next turn must be a press_buttons call with a single direction. Do not write further analysis first. Supersedes the per-tile stall entries (mem_0221, mem_0237, mem_0225, mem_0213, mem_0229, mem_0239, mem_0241, mem_0231, mem_0174, mem_0234).

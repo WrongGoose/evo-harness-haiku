@@ -8,7 +8,7 @@ Fires when the player's coordinates have not changed for several consecutive ste
 
 ## Directive
 
-The agent has been at the same or adjacent coordinates for many steps (ViridianCity around (19,10)/(20,10)). Break the position loop by moving to an unvisited adjacent tile that avoids known dialogue triggers, and confirm the move.
+Frozen position detected (5+ steps unchanged). Break the pattern with a different-direction step, then replan if still frozen.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the (x,y) position has changed from the frozen position (report new 
 
 ## Instructions
 
-Lower the activation threshold. Activate when the same coordinates appear for 6 or more consecutive steps, regardless of whether the reasoning looks meaningful. Before moving, check whether the candidate tile is a known dialogue or warp trigger from prior trajectory history (for example the tile directly above a dialogue trigger) and avoid it. Prefer moving to a tile adjacent to the current one that has not been visited in the last 10 steps. Once you have moved, call get_game_state to confirm the coordinates changed. Return control after the first confirmed position change.
+Fire when coordinates are identical across 5 or more consecutive steps, regardless of the reasoning text. On trigger, stop the current plan. Read the game state and identify which direction was blocked. Take one step in a different direction that is walkable. If no progress happens within 3 more steps, call replan_objectives with the note 'stuck at (x,y), NPC or wall blocking, need alternate route'.
