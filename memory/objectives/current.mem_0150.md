@@ -1,3 +1,3 @@
 # Heal in Viridian Pokecenter
 
-DONE: Charmander healed at Viridian Pokecenter (nurse dialog completed ~step 11795). Next: leave Pokecenter and set a new objective.
+Heal in Viridian Pokecenter: appears completed (post-heal activity at (23,26) per mem_0153). Verify HP before treating this as active. Current focus is exiting Viridian north past the NPC blockage at (17-18,9-10).

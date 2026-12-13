@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Direct press fallback did not recover from a 50-step unparsed stall at ViridianCity [18,11].
+break_unparsed_tool_loop_direct_press. Repeated direct presses did not break the ViridianCity [18,11] loop over ~50 steps. Use only as a short first attempt, then switch to a position-verified escape.
 
 effectiveness: low
 """
