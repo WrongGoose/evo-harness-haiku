@@ -8,7 +8,7 @@ Looping subagent that activates when the reasoning field contains an unparsed ad
 
 ## Directive
 
-Walk toward the current objective with committed press_buttons inputs while the repr-leak pattern is active.
+Repr-leak state on a straight route segment. Walk the segment with committed press_buttons batches of 5. Do not use tool_calls. Return on segment end or after 2 blocked batches.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change and the response parser shows normal output again
 
 ## Instructions
 
-Committed walker for repr-leak stalls. Choose one direction toward the objective and commit to it with press_buttons for up to 4 consecutive presses. If the coordinates do not change after 2 presses, switch direction. Do not use tool_calls while committed. Keep the Pokemon Center objective active when HP is low.
+Committed walker for repr-leak conditions on straight-line routes. Trigger: reasoning contains 'ResponseAdapter object' and the agent is on a known straight route segment (for example, Route22 row 15 westward). Behavior: Do not interpret the stalled reasoning. Compute the target direction from the route objective and walk it in committed batches of 5 press_buttons. After every batch, read coords. Stop and hand back to the orchestrator only when coords show the segment endpoint or a wall has blocked 2 consecutive batches. Never emit a tool_call while committed, since tool_calls are the failure mode in this state.

@@ -1,6 +1,6 @@
 """no_idle_tool_call_guard
 
-no_idle_tool_call_guard did not stop repeated tool calls with no output during a 50-step loop. It should trigger a bounded verified unstick routine, not just a warning.
+Did not prevent the repeated no-output tool_calls stall at Route22 [30,15] and [29,15] (steps 9252-9300). Prefer bounded_direct_press_unstick_verified.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Fires immediately when the previous turn's reasoning is an unparsed ResponseAdap
 
 ## Directive
 
-Break the repr-leak stall: issue one decoded press per turn, rotate directions when position is unchanged, and escalate low HP immediately.
+The reasoning text is corrupted and coords have not changed for 2+ steps. Issue press_buttons now in the last planned direction, batch 3 to 5 presses, and verify coords before any other action.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return after one press_buttons call, reporting the button pressed and the new co
 
 ## Instructions
 
-Forces exactly one concrete press_buttons action per turn when the response adapter returns an unparsed repr. Do not send a tool call without a decoded action. If the same coordinate persists for 3 consecutive turns, rotate the direction: try a perpendicular move first, then the reverse, and log each attempt. Never re-issue a move that has already left the position unchanged twice in a row. If HP is below 25%, hand control to low_hp_item_heal_interrupt before any further movement. This subagent must not spend more than 10 consecutive turns without changing coordinates or HP.
+Purpose: break tool_call deadlocks where the agent's reasoning is an unreadable ResponseAdapter repr and it keeps issuing tool_calls without advancing. Trigger: two or more consecutive steps with reasoning that is a ResponseAdapter repr (or empty) AND unchanged coords. Behavior: (1) Do NOT issue another tool_call. Immediately issue press_buttons with a single direction that matches the last stated plan (for example, if the plan was 'row 15 left', press LEFT). (2) Send 3 to 5 button presses in one batch for a committed direction when the plan is a straight line. (3) After each press_buttons, check coords. If coords changed, keep the same direction. If unchanged, rotate to the next-best direction from the plan (for example, UP or DOWN to step around a blocker) and log it. (4) Never return to tool_calls until coords have changed at least once after the forced press. (5) Keep reasoning to one short plain-text sentence so the next step is not corrupted by a repr leak.

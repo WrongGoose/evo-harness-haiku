@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-Direct press fallback works only when a press_buttons call is actually issued. Pair with plain-string reasoning, and verify position after each press.
+Direct press fallback for no-output responses. Combine with position verification (see bounded_direct_press_unstick_verified) so the loop ends once the player moves.
 
 effectiveness: medium
 """

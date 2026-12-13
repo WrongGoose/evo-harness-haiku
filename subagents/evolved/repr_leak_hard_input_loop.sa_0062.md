@@ -8,7 +8,7 @@ Looping recovery for when the reasoning channel repeatedly returns a Python obje
 
 ## Directive
 
-Escape a stuck coordinate: choose an untried direction each turn, record failures, and do not repeat blocked pairs.
+Hard loop detected at the current coords with a repr-leak reasoning stream. Use press_buttons only, 4 presses per call, toward the last planned route direction. Report coords changes and return after 3 tiles of progress or 12 calls.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Normal plain-text reasoning returns for 3 consecutive turns, or the player's coo
 
 ## Instructions
 
-Triggered after a repr leak persists for more than 5 consecutive turns at the same coordinate. Issue a concrete movement sequence, alternating between a press toward an unexplored or open neighbor and a press back. Track each (coordinate, direction) pair tried, and treat any pair that failed twice as blocked. Do not return control to the orchestrator until the coordinate changes or 12 turns have passed. Do not spend turns on the ledge at (37,13) or any other cell already marked as one-way blocked from this direction.
+Hard input-loop breaker for repr-leak stalls. Trigger: 6 or more consecutive tool_call steps with unchanged coords and reasoning that is a repr string. Behavior: Hard-cap tool_calls at 0 for this subagent. Use only press_buttons. Choose the direction from the most recent non-repr plan text (search backward through recent reasoning). If no plan exists, default to the direction that moves toward the current route objective. Send press_buttons with 4 presses per call. After each call, if coords changed, repeat the same direction. If coords did not change after 2 calls in one direction, switch to a perpendicular direction for 2 presses, then resume the original direction. Return to the orchestrator once coords have changed by at least 3 tiles total or after 12 press_buttons calls, whichever comes first.
