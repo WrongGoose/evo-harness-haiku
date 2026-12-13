@@ -4,35 +4,37 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Core Rule
+## Core Rule: Calls Must Land
 
-The game moves only when a valid `press_buttons` call goes out with a plain-English `reasoning` string. In the last run, about 45 consecutive steps (17251 to 17293) produced no press. Each `reasoning` field held an object repr such as `<utils...ResponseAdapter object at 0x...>`, and Coords stayed at (18, 10). When presses are not landing, the problem is the call, not the map. Fix the call first, then look at the map.
+A step only counts if it sends a valid `press_buttons` call with a typed, plain-English `reasoning` sentence. In the last run, roughly 50 consecutive steps (17351 to 17400+) were lost. Every `reasoning` field held an object repr (`<utils...ResponseAdapter object at 0x...>`), and Coords stayed at (18, 11). The map was not the problem. The call was.
 
-## Rule 0: Output Integrity (check before every call)
+When presses are not landing, fix the call before you touch the map.
 
-1. Every step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
-2. Write no prose before the call. Do not describe the map, count tiles, quote this guidance, or plan in text. Planning happens internally. Only the press goes out.
+## Rule 0: Call Integrity (check before every call)
+
+1. Each step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
+2. Write no prose before the call. Plan internally. Only the press goes out.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one plain sentence with the real numbers filled in. Pick the matching form:
-   - Move: `Pressing UP from (18, 10).` (write the actual direction and actual coordinates)
+4. `reasoning` is one sentence you type yourself, with the real numbers filled in:
+   - Move: `Pressing UP from (18, 11).`
    - Dialogue: `Advancing the dialog.`
-   - Talk: `Pressing A to talk.`
+   - Talk: `Pressing A to talk to the man at (18, 10).`
    - Reset: `Cancelling to reset input.`
-5. `reasoning` must be a string you type yourself. It must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, variable names, tool names, or the template placeholders (such as `[DIR]` or `[x]`). Never copy an earlier reasoning string. Never leave it empty.
+5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, tool names, or template placeholders like `[DIR]` or `[x]`. Never copy an earlier reasoning string. Never leave it empty.
 
-**Self-check before sending:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call from the example below.
+**Self-check before sending:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call using the examples above.
 
 Correct call:
 ```
-press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 10).")
+press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 11).")
 ```
 
-## Lost-Step Protocol (escalate fast)
+## Lost-Step Protocol
 
-A step is **lost** if its `reasoning` was not a plain sentence, or if it sent no press.
+A step is **lost** if its `reasoning` was malformed or no press was sent.
 
-- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain presses.
-- **2nd lost step in a row:** call `evolve_harness` immediately, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 10)"). Then send one plain press.
+- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain presses with typed reasoning.
+- **2nd lost step in a row:** call `evolve_harness` at once, naming the failure (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 11)"). Then send one plain press.
 - **Never repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
 
 **Frozen-position check:** if Coords have not changed after 6 consecutive sent presses, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not keep pressing the same direction.
@@ -40,17 +42,17 @@ A step is **lost** if its `reasoning` was not a plain sentence, or if it sent no
 ## Per-Step Checklist
 
 1. Was the previous step lost? Apply the Lost-Step Protocol.
-2. Context is `dialogue`, or a battle text box is open: press `A` (see Dialogue and Battle).
+2. Context is `dialogue` or a battle text box is open: press `A` (see Dialogue and Battle).
 3. A loop warning fired on the last two steps: change direction now.
-4. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW from the live state. At low HP, do not step onto `~`.
+4. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW from the live state. At low HP, avoid `~`.
 5. Check the blocked list for this tile. Skip any direction already failed twice here.
 6. If Coords changed on the last press and the next tile is walkable, repeat the direction (up to 4 presses on a verified clear line).
-7. Otherwise press one step toward the current target, using walkable, non-grass tiles when HP is low.
-8. Make the `press_buttons` call with a plain, filled-in reasoning sentence.
+7. Otherwise press one step toward the current target.
+8. Make the `press_buttons` call with a typed, filled-in reasoning sentence.
 
 ## Dialogue and Battle
 
-- **Dialogue:** press `A` with "Advancing the dialog." If Context is still `dialogue` after 3 `A` presses, press `B` once. Then alternate `A` and `B` until Context is `overworld`.
+- **Dialogue:** press `A`. If Context is still `dialogue` after 3 `A` presses, press `B` once. Then alternate `A` and `B` until Context is `overworld`.
 - **Battle cycle:** `A` (text), `A` (FIGHT), `A` (move), `A` (text), repeated until the opponent faints or flees.
 - **Low HP in a wild battle (lead below about 1/3):** `DOWN`, `RIGHT`, `A` to run. Verified: this ended a wild Rattata fight with "Got away safely!"
 - **Coords do not change in battle.** Never flag "no movement" as blocked during battle.
@@ -59,27 +61,26 @@ A step is **lost** if its `reasoning` was not a plain sentence, or if it sent no
 ## Navigation and Loop Escape
 
 - **Loop warning on 2 consecutive steps:** change direction on the next press. Do not re-read the map.
-- **Loop warning on 3+ consecutive steps:** run the Rule 0 self-check. If the reasoning was malformed, follow the Lost-Step Protocol. If it was valid, send `B`, then one plain press per step, changing direction each time, until Coords change.
+- **Loop warning on 3+ consecutive steps:** run the Rule 0 self-check first. If the call was valid, send `B`, then change direction every press until Coords change.
+- **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead. Pick a different tile or action.
 - **Oscillation:** Coords alternate between the same 2 tiles for 6 steps. Stop pressing across that pair.
 - **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
-- **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
 - **Multi-press:** on a verified clear line, send up to 4 identical directions in one call, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
-- **Read the map once per new area**, on a step right after a press, not before one. Pick the nearest candidate exit and walk to it.
+- **Read the map once per new area**, on a step right after a press. Pick the nearest candidate exit and walk to it.
 - Walkable: `.`, `~`, `D`, `I`. Blocked: `#`, `N`, `W`, `t`, and signs `!`. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
-- For navigation of 3+ tiles, use `run_skill` with a working pathfinding skill, but only after plain presses have stalled for 10 or more real presses. Do not write or test skill code during a movement run.
+- For movement of 3+ tiles, use `run_skill` with a working pathfinding skill, but only after plain presses have stalled for 10 or more real presses. Do not write or test skill code during a movement run.
 
 ## Escalate Instead of Repeating
 
 A failed press is information. Repeated failure means the belief behind it is wrong, so change the belief.
 
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits from that tile until Coords change.
-- **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach.
+- **Scripted block (a message appears):** do not push the same direction more than 2 times. Change approach.
 - **NPC in the way:** step one tile sideways, then press the needed direction from the new column. Never push into an NPC.
 - **Column sweep for a north exit:** from the top walkable row, test each column with at most 3 UP presses, then move to the next column. Skip known door tiles.
 - **Unintended door entry:** if a press changes Location to a building, step back out the way you came, then choose a new candidate exit.
-- **Stuck on one objective for about 30 real presses:** switch to a different candidate, then call `read_guide` once, naming what you tried. Follow the guide's next step for that candidate.
-- **No landed press in 10 or more steps:** stop trying map candidates. Fix the call (Rule 0), then `evolve_harness`.
+- **Stuck on one candidate for about 30 real presses:** switch to a different candidate, then call `read_guide` once, naming what you tried. Follow the guide's next step for that candidate.
 
 ## Memory, Skills, and Objectives
 
@@ -97,17 +98,17 @@ A failed press is information. Repeated failure means the belief behind it is wr
 
 ## Current Position: Viridian City
 
-- **Last known state:** ViridianCity, Coords (18, 10), Context overworld. Read the live state before pressing.
-- **Verified blocked:**
-  - UP from (18, 10): the sleeping old man at (18, 9) blocks it (press did not move Coords).
+- **Last known state:** ViridianCity, Coords (18, 11), Context overworld. The last run was stuck here for about 50 steps with lost calls. Read the live state before pressing.
+- **Verified blocked (from earlier runs, may be stale):**
+  - UP from (18, 10): the sleeping old man at (18, 9) blocks it.
   - UP from (20, 10), (22, 10), (24, 10).
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
-- **Verified:** pressing A while facing the old man opened dialogue (Context changed to `dialogue`). Advance it with `A`.
+- **Verified:** pressing A while facing the old man opened dialogue (Context changed to `dialogue`).
 - **Trap:** UP from (19, 10) enters (19, 9) and opens dialogue. Do not press UP from (19, 10).
 - **House door:** UP from (21, 10) enters the nickname house. Do not press UP from (21, 10) when you want to go north.
 - **NPC at the north edge:** a girl near (17, 9) blocks UP from (17, 10).
 - **Candidates, in order (press, do not analyze):**
-  1. Old man: after the dialogue closes, if he is still at (18, 9), press A again from (18, 10) with "Pressing A to talk." Stop when the dialog changes or he moves. Check Coords after each A.
+  1. From (18, 11), move to (18, 10) with one UP press and check Coords. If it changes, press A toward the old man at (18, 9) with "Pressing A to talk." Stop when the dialog changes or he moves.
   2. Column sweep on row 10 at columns 16, 20, 22, 23, and 24, at most 3 UP presses each.
   3. If the north route stays blocked, test the west and east exits from the warp list in the state text.
   4. If a candidate fails for about 30 real presses, switch candidates and call `read_guide` once.

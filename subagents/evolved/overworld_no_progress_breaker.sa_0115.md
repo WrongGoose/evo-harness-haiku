@@ -8,7 +8,7 @@ Detects when the player's coordinates have not changed across several consecutiv
 
 ## Directive
 
-The player has been stationary at the same coordinates for multiple steps. Break the loop by trying untested directions and interactions, logging each result, and return once coordinates change or all options are exhausted.
+Trigger when the same coords repeat for 6+ steps or the reasoning is a leaked object repr. Clear menus with B, rotate through directions, verify each move, and escalate if still stuck.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stalled position, or all directions and interactions
 
 ## Instructions
 
-You are triggered when the player has stayed on the same coordinates for 3 or more consecutive steps in the overworld. Do NOT re-read map rows or re-derive the blockage. Execute the following in order, one action per turn, checking coordinates after each: (1) Try each of the three non-blocked directions once by pressing the direction button (e.g., left, right, or back) and record whether coordinates change. (2) If all directions are blocked, press A once to interact with whatever is in front of you (NPC, sign, or object) and check for dialogue; advance dialogue with A/B. (3) If still stuck, press B to clear menus, then try a 2-step detour: move one free direction, then try north/the target direction again. (4) Record every tried direction and result in process_memory under key 'stall_attempts' so the same moves are not repeated. Always write a short plain-text sentence describing what you are doing and the result of each action. Never output raw object representations. Return control as soon as the coordinates change.
+Trigger on the first sign of a stall, not after a long delay. Stall signals, in order of priority: (a) reasoning is a leaked object repr such as '<utils.agent_infrastructure...>', which means the model response was not decoded and no intent is available; (b) the same Location and Coords repeat for 6 or more consecutive steps while the action is tool_calls. When triggered, do not re-plan the route. First press B to clear any menu or dialogue, then issue a single directional press in a direction that was not the last one tried, and verify with get_game_state. Escalate to the repr_leak_position_watchdog approach if the coords stay the same after 3 attempts. Record the blocked direction so it is not retried immediately.
