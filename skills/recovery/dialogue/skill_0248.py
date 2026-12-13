@@ -1,6 +1,6 @@
 """detect_unparsed_reasoning_loop
 
-detect_unparsed_reasoning_loop: detection is correct, but it should trigger an immediate direct press (see direct_walk_bounded_position_verified) rather than continued tool_calls. The agent only escaped the loop when it emitted press_buttons on its own.
+Detects unparsed reasoning loops but did not break a 50-step stall at ViridianCity [21,10]. Should be chained with coord_stall_bounded_sweep_verified, which performs a position-verified escape.
 
-effectiveness: medium
+effectiveness: low
 """
