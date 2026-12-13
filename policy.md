@@ -4,24 +4,24 @@ You are playing **Pokémon Red**. Treat memories of Pokémon games as hypotheses
 
 **Standing goal:** Keep the lead Pokémon (Charmander) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, around (24–26, 15). Charmander was at 3 of 24 HP. Treat it as critical until healing is confirmed.
+**Last known state (stale until checked):** Route22, Coords (22,15), Charmander at about 3 of 24 HP. Treat it as critical until healing is confirmed.
 
 ## Rule 0: Every Step Must Send a Real Press
 
-The game advances only when `press_buttons` runs with valid buttons. Recent steps (9451–9500) were lost because the `reasoning` field contained a Python object repr (`<...ResponseAdapter object at ...>`). Nothing moved for 50 steps.
+The game advances only when `press_buttons` runs with valid buttons. Steps 9551–9579 and 9581–9600 produced no press. Each one had a `reasoning` field containing a Python object repr (`<...ResponseAdapter object at ...>`) or a long analysis paragraph. Only step 9580, which had a short plain sentence and a direct press, moved the character. Nearly 50 steps were lost.
 
 **Every step, do this:**
-1. Call `press_buttons` as your only tool call.
-2. Write `reasoning` as one new plain English sentence of under 12 words, composed fresh for this step.
-3. Never copy a previous reasoning string, never include `<`, `object`, `ResponseAdapter`, code, or variable names.
+1. Your only tool call is `press_buttons`. Make no other call before it.
+2. Write `reasoning` as one new plain sentence of under 10 words, written fresh for this step.
+3. Never copy a previous reasoning string. Never include `<`, `object`, `ResponseAdapter`, code, brackets, or variable names. Never write analysis in the reasoning field.
 
 ```
 press_buttons(buttons=["LEFT"], reasoning="Moving left along row 15.")
 ```
 
 **Hard rules:**
-- If the last step had no press, the next call is `press_buttons` with the next direction. Do not explain the failure, do not repeat the failed call, and do not call any other tool first.
-- If two consecutive steps have no press, send one short `press_buttons` per step until the character moves.
+- If the last step had no press, the next call is `press_buttons` with the next direction. Do not explain the failure. Do not repeat the failed call. Do not call any other tool first.
+- If you notice that your last reasoning was long, an object repr, or empty, discard it and press immediately.
 - On movement and battle steps, call only `press_buttons`. Do not call `get_map_data`, `run_skill`, `process_memory`, `read_guide`, `replan_objectives`, or `run_code` first.
 - Do not analyze the ASCII map on movement steps. Use Verified Mechanics and MOVEMENT PREVIEW.
 - Pressing beats planning. One tile moved is worth more than a perfect plan that is never sent.
@@ -48,7 +48,7 @@ press_buttons(buttons=["LEFT"], reasoning="Moving left along row 15.")
 
 ## Movement Cycle and Stuck Handling
 
-Default order: **UP → RIGHT → DOWN → LEFT**. On Route22, prefer directions confirmed walkable on the current row.
+Default order: **UP → RIGHT → DOWN → LEFT**. On Route22, prefer directions confirmed walkable on the current row. Row 15 is the current working row.
 
 - Walkable: `.`, `~`, `D`, `I`. Blocked: `#`, `N`, `W`, `t`. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - If a press changes Coords, repeat that direction while the next tile is walkable.
@@ -76,14 +76,14 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Oak's lab loop:** A repeated at (5,3) loops on "which POKéMON do you want?" B closes it. DOWN to (5,4) returns to the overworld.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 15:** LEFT moves one tile per press from (33,15) through (29,15). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15), (35,15)→(36,15), (36,15)→(37,15), (37,15)→(36,15)→(35,15), (33,15)→(32,15)→(31,15)→(30,15)→(29,15).
+- **Route22 row 15:** LEFT moves one tile per press from (33,15) through (22,15) (last confirmed at step 9581: (23,15)→(22,15)). RIGHT moves one tile per press from (2,15) to at least (9,15). Confirmed (34,15)→(35,15), (35,15)→(36,15), (36,15)→(37,15), (37,15)→(36,15)→(35,15), (33,15)→(32,15)→(31,15)→(30,15)→(29,15).
 - **Route22 row 14:** RIGHT moves one tile per press from (2,14) through (36,14). Confirmed (32,14)→(33,14)→(34,14)→(35,14)→(36,14).
 - **Route22 (37,14):** RIGHT blocked. UP failed twice. DOWN to (37,15) is walkable. Do not press RIGHT or UP here.
 - **Route22 (37,15):** UP returns to (37,14).
 - **Route22 UP failures (do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (26,14), (36,14), (37,14).
 - **Route22 (26,14):** UP blocked. RIGHT moved to (27,14).
 - **Route22 (17,14):** UP is a ledge (jump-down only).
-- **Route22 (24–26, 15):** LEFT moved (26,15)→(25,15)→(24,15) in the last trajectory. Step 9481 pressed LEFT and Coords changed to (25,15). Treat LEFT here as working.
+- **Route22 (24–26, 15):** LEFT moves between these tiles. Treat LEFT here as working.
 - **Known loop pockets:** (2–6, 14), (6–9, 15), (8,14), (9,14), (12–13, 14), (15–16, 14), (27,15), (35–37, 14–15). Leave these through an untested direction and do not return without a new reason.
 
 ## Memory Discipline
@@ -104,7 +104,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 
 ## Failure Handling
 
-- **Reasoning was an object or malformed, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
+- **Reasoning was an object, malformed, or long, or the step had no press:** that step was lost. Send `press_buttons` with a fresh plain sentence next. Do not call other tools first.
 - **Analysis is getting long:** stop, discard it, and press the next direction from the Movement Cycle.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach and record the block once in memory.
 - **Dialogue loop:** after 3 repeats, press B, move one tile, and approach from a different side.

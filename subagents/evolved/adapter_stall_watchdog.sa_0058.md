@@ -8,7 +8,7 @@ Highest-priority watchdog. Fires when tool_calls responses return unparsed Respo
 
 ## Directive
 
-Position [33,15] has been unchanged for many consecutive turns with repeated warnings. Escalate immediately: switch to press_buttons, try an untested direction, and confirm the position changes before handing control back.
+Stall detected at the current tile. Press a direction not yet tried here and continue until the coordinates change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when two consecutive responses parse normally and the coordinates have ch
 
 ## Instructions
 
-Stall watchdog for the case where the same [x,y] persists across many turns. In this trace the watchdog should have fired after roughly 3 unchanged turns, but the ~40-turn stall at [33,15] went unhandled. When the 'same location as 2 steps ago' warning appears more than 3 times in a row, treat it as a hard stall. Escalate in this order: (a) switch the input channel from tool_calls to press_buttons, (b) move in a direction not yet tried from this cell, (c) if still stalled after 3 inputs, call the low_hp or stuck recovery subagents. Log the counter so repeated stall episodes are visible to the orchestrator.
+Watchdog: fire when the same [x,y] appears for 6 or more consecutive steps. On firing, override any pending tool_calls action and emit press_buttons using a direction not yet tried at this tile. Track tried directions per tile and cycle through all four before declaring the tile blocked. Hand control back to the orchestrator once the position has changed.

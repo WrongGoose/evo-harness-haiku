@@ -1,3 +1,3 @@
 # Heal Charmander before any further exploration
 
-PRIORITY at 3/24 HP on Route22 (steps 9050+): walk LEFT along row 15 to x=4, then south to Viridian Center to heal Charmander. Do not explore. Use press_buttons on every repr-output turn.
+Heal Charmander before any further exploration. Status as of step 9580: 3 HP, at Route22 (22-23,15) heading west toward Viridian Center. Prioritize reaching the Viridian heal over any other route.

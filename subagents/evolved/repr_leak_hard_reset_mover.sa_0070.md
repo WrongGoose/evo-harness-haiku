@@ -8,7 +8,7 @@ Breaks any run of consecutive steps whose reasoning contains a raw Python object
 
 ## Directive
 
-Repr-leaked tool_calls have produced no movement for 3+ turns at Route22 [33,15]. Hard reset to press_buttons. Move LEFT or toward the route target, verify position change, and only resume tool_calls after two confirmed effective inputs. Prioritize HP recovery because the lead Pokemon is at 3/24 HP.
+Break the loop at the current tile. Alternate direction presses until the coordinates change. Check party HP on each change.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates have changed by at least 2 tiles from the start position, OR 12 turn
 
 ## Instructions
 
-Priority rule: if the last 3 or more consecutive turns show a repr-leak in reasoning AND the position is unchanged, hard-reset to press_buttons. Do not use tool_calls until at least 2 consecutive press_buttons calls have produced a position change or screen change. Choose directions that lead away from the current stuck cell, prefer the route direction, and avoid repeating a direction that produced no movement. Low-HP state (Charmander at 3/24 HP on Route22 in the most recent trace) should bias the choice toward heading to a Pokemon Center, not toward navigation sprints. Return once tool_calls has been re-verified to produce an effect.
+Use when the repr-leak pattern persists for more than 10 steps at the same coordinates. Priority order: (1) emit press_buttons with a direction different from the last 3 attempts, (2) if no coordinate change after 6 presses, try the perpendicular direction, (3) if HP is below 25% for any Pokemon, route to the nearest Pokemon Center or use a potion before further exploration. Never emit a tool_calls-only turn. Log the coordinate sequence so the orchestrator can detect a wall or ledge.

@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback failed to break a roughly 50-step same-tile stall on Route22 [27,15] when reasoning was garbled. Prefer bounded_position_change_unstick, which verifies movement after each press.
+no_output_direct_press_fallback did not break the 50-step no-output loop at Route22 [23,15]/[22,15]. Prefer the new bounded position-verified sweep (no_output_bounded_direction_sweep_position_verified).
 
 effectiveness: low
 """
