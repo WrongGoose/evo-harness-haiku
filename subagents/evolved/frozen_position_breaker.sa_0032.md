@@ -8,7 +8,7 @@ Fires when the player's coordinates have not changed for several consecutive ste
 
 ## Directive
 
-If coordinates have been unchanged for 8 steps, immediately press a direction not recently tried at this position and report whether the position changed.
+The agent has been at the same or adjacent coordinates for many steps (ViridianCity around (19,10)/(20,10)). Break the position loop by moving to an unvisited adjacent tile that avoids known dialogue triggers, and confirm the move.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when the (x,y) position has changed from the frozen position (report new 
 
 ## Instructions
 
-Frozen-position breaker. Trigger earlier: if Coords are unchanged for 8 consecutive steps, even if the steps are tool_calls with unreadable reasoning, issue a direct press_buttons on the next turn. Do not keep issuing tool_calls at a frozen position. Rotate through directions that were not used in the last 8 steps. If Location is a building interior and coordinates sit next to a door or wall edge, press DOWN first. Log each attempted direction so repeated attempts can be avoided.
+Lower the activation threshold. Activate when the same coordinates appear for 6 or more consecutive steps, regardless of whether the reasoning looks meaningful. Before moving, check whether the candidate tile is a known dialogue or warp trigger from prior trajectory history (for example the tile directly above a dialogue trigger) and avoid it. Prefer moving to a tile adjacent to the current one that has not been visited in the last 10 steps. Once you have moved, call get_game_state to confirm the coordinates changed. Return control after the first confirmed position change.

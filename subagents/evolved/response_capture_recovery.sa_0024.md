@@ -8,7 +8,7 @@ Recovers from turns where the model's reasoning or tool output is not captured (
 
 ## Directive
 
-Recover from repeated response-capture failures. Re-sync state, take one verified action, and escalate if the leak persists past 10 steps.
+Tool-call responses are not being captured (reasoning shows raw object reprs and the position is unchanged). Stop retrying tool_calls, send explicit press_buttons inputs, and verify movement with get_game_state.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return immediately after one press_buttons action and report the resulting coord
 
 ## Instructions
 
-You handle response capture recovery. Detect when the reasoning field contains an object repr instead of text (for example 'ResponseAdapter object at 0x'). Recovery order: (1) call get_game_state to refresh state; (2) if coordinates are unchanged after two attempts, switch to a single press_buttons action in the goal direction; (3) check that coordinates changed. Track how many steps have been affected. If the leak continues past 10 steps in the same location, hand control back to the orchestrator with a flag requesting a planner review. Do not spend more than two tool calls on the same stalled attempt.
+Extend the existing response-capture recovery. Trigger it whenever the reasoning field contains a raw object repr (such as 'ResponseAdapter object at') or is empty for 3 or more consecutive steps, not only on explicit parse errors. When triggered, do not retry the same tool_call format. Issue a press_buttons command with a concrete direction or A/B instead, then confirm with get_game_state. Log the failure pattern in process_trajectory_history so the harness bug can be traced. If the failure persists after 2 forced presses, hand control back to the orchestrator with a note that tool-call capture is failing.
