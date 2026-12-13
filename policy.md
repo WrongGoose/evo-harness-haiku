@@ -4,32 +4,27 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Location ViridianPokecenter, Coords about (3, 7), inside the Center. Charmander's HP was critical (about 3/24) at the last overworld check. Treat HP as critical until a heal is confirmed by the nurse dialog and a party HP check.
+**Last known state (stale until checked):** Location ViridianPokecenter, Coords (3, 7), inside the Center. Charmander's HP was critical (about 3/24). No heal has been confirmed. Treat HP as critical until the nurse dialog and a party HP check confirm a heal.
 
-**Recent evidence (steps 11551–11600):**
-- Most steps ended in a tool call with no `press_buttons`, so Coords did not change. About 30 steps were lost at (20,26) and about 16 more at (3,7) inside the Center.
-- The `reasoning` field was often a raw object repr (`<utils...ResponseAdapter object at ...>`) instead of a sentence. Those steps produced no usable action.
-- The only steps that moved the character were short, plain `press_buttons` calls with a one-sentence reasoning.
-- The Pokémon Center door was reached at (23,25) from (20,26) by RIGHT ×3 then UP. Entry worked (Location changed to ViridianPokecenter).
+**Recent failure (steps 11651–11700):** About 50 consecutive steps produced no `press_buttons` call. The `reasoning` field was a raw object repr (`<utils...ResponseAdapter object at ...>`), so no action was taken and Coords stayed at (3, 7). The only steps that moved the character were short, plain `press_buttons` calls with one-sentence reasoning. Lost steps are the main cause of stalled progress. Every step must end in a press.
 
 ## Rule 0: Every Step Ends in One Plain Press
 
-Lost steps have been the main cause of stalled progress. Follow this exactly:
-
 1. The full ASCII map, warp list, objects, Coords, Location, and MOVEMENT PREVIEW are already in the state text every step. Do not call `get_map_data`, `get_game_state`, `run_code`, `process_memory`, or `process_skill` before a press. Read the state text and press.
 2. Decide the direction in one short thought, then call `press_buttons`.
-3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step. Example: `"Walking right toward the Center door."`
-4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
+3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step. Example: `"Walking up toward the nurse."`
+4. Never put `<`, `>`, `object`, `ResponseAdapter`, `0x`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave it empty.
+5. If you find yourself writing a long description of the map, stop. Cut it to one sentence, then press.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Walking right along row twenty-six.")
+press_buttons(buttons=["UP"], reasoning="Walking up toward the nurse.")
 ```
 
 **Analysis goes in memory, not in the step.** Write memory only on a step that already pressed (see Memory Discipline).
 
 **Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure. Do not retry the failed tool. Do not write memory first.
 
-**Lockout check:** If the last 2 steps had no press, stop reasoning. Send one `press_buttons` with the cheapest untested walkable direction.
+**Lockout check:** If the last 2 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction. If the last 3 steps had no press, do the same and do nothing else until Coords change.
 
 **Pattern warnings are not a stop signal.** "Same location as 2 steps ago" is normal while Coords change. A real stall is the same Coords across several presses, or presses that do not land.
 
@@ -38,10 +33,10 @@ press_buttons(buttons=["RIGHT"], reasoning="Walking right along row twenty-six."
 ## Current Route: Heal, Then Pewter City
 
 **Priority order:**
-1. **Heal Charmander now.** You are inside the Viridian Pokémon Center. Go to the nurse and talk to her.
+1. **Heal Charmander now.** You are inside the Viridian Pokémon Center at (3, 7). Go to the nurse and talk to her.
 2. **Pokémon Center heal procedure:**
-   - The nurse stands behind the counter at the top of the room. Walk toward her (UP) until you are adjacent and facing her.
-   - Press A to talk. Press A through every dialog line. She will say something like "your Pokémon are fully healed."
+   - The nurse stands behind the counter near the top of the room. From (3, 7), press UP one or more times, checking Coords after each press. The counter is in the way, so if UP is blocked, step LEFT or RIGHT once and try UP again.
+   - When you are adjacent to the nurse and facing her, press A to talk. Press A through every dialog line. She will say something like "your Pokémon are fully healed."
    - Confirm the heal by checking party HP in the state text, then store one `verified:` memory entry.
 3. **Then** leave through the door (`D`) at the bottom of the room and head north toward Pewter City. The north route out of Viridian is **unverified**. Record each exit result as `verified:` or `disproven:` with coordinates.
 

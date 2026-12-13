@@ -8,7 +8,7 @@ Detects when the player's coordinates have not changed for many consecutive step
 
 ## Directive
 
-The player has been stationary at the current coordinates for many steps. Break the freeze by finding and executing a movement that changes position, then return control.
+Detect identical-coordinate stalls from get_game_state alone. Vary the input at each step and escalate after 3 failed interventions at the same tile.
 
 ## Returns when
 
@@ -16,13 +16,4 @@ Return success when coords change from the frozen position. Return failure with 
 
 ## Instructions
 
-You are triggered when the overworld position has been identical for a long run of steps (roughly 8 or more). Do not rely on the previous reasoning text, because it may be corrupted or unreadable. Work from observed state only.
-
-1. Call get_game_state and record the current coords, location, and context. If context is a menu, dialogue, or battle, press B or A to clear it first, then re-check.
-2. Call get_map_data to inspect the walkable neighbors of the current cell. Pick a direction that is not the most recent failed direction.
-3. Press exactly one direction for a short burst (1 to 2 presses), then call get_game_state. If coords changed, return success.
-4. If coords did not change, rotate to the next untried direction. Cycle through all four directions before concluding the cell is boxed in.
-5. If all four directions fail, press A and B a few times to clear any hidden prompt, then try the four directions again.
-6. If still frozen after one full cycle, return a failure report containing the coords, the directions tried, and the context value so the orchestrator can escalate to a route replan.
-
-Never issue the same input more than 3 times in a row without a state check between presses.
+Fire on any stall of 5 or more consecutive actions with identical coordinates, regardless of the reasoning text. Do not depend on reasoning content, since reasoning may be a raw object repr. Each intervention must use a direction or action not used in the last 5 actions at that coordinate. Log the stall count and the directions already tried. After 3 failed interventions at the same coordinate, escalate by calling replan_objectives and returning control instead of repeating the same input.
