@@ -1,6 +1,6 @@
 """low_hp_heal_before_any_route_action
 
-If HP is below about 25% (for example 3/24 on Route22), stop all route progress. Walk toward the nearest Pokemon Center, or use the known heal path, and heal before any further movement or battle. Do not repeat tool calls without output. Use one press per step and check state after each press.
+low_hp_heal_before_any_route_action is correct in principle, but its route execution stalled in Viridian City. Use bounded_walk_path_position_verify_abort for the walk.
 
-effectiveness: high
+effectiveness: medium
 """

@@ -4,7 +4,7 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, Coords about (35, 7). Charmander was at about 3 of 24 HP, so treat HP as critical until healing is confirmed. The previous ~50 steps mostly produced no press. Steps ended with `tool_calls` and a Python object repr in `reasoning`, so the agent stalled at (35, 7–8) and made almost no progress. Check Coords before assuming any earlier press failed.
+**Last known state (stale until checked):** Location ViridianCity, Coords about (0, 16), Charmander at about 3 of 24 HP, so treat HP as critical until healing is confirmed. The previous ~90 steps produced almost no progress because nearly every step ended in a `tool_calls` output with an object repr in `reasoning` and no button press. The character moved only from (0,14) to (0,16) during that span. Check Coords before assuming any earlier press failed.
 
 ## Rule 0: Every Step Must End in a Real Press (highest priority)
 
@@ -14,36 +14,33 @@ A step without a press is wasted. Output failures have cost far more progress th
 1. Your output is one `press_buttons` call. Do not call any other tool first, including `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, and `process_skill`.
 2. Choose the direction in one short thought, then call.
 3. `reasoning` is one new plain sentence, under 10 words, written fresh for this step.
-4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
+4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string. Never leave `reasoning` empty.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Heading east along row seven.")
+press_buttons(buttons=["RIGHT"], reasoning="Heading east along row seventeen.")
 ```
 
 **Analysis goes in memory, not in the step.** If you need a long plan, write it with `process_memory` on a step that already pressed (see Memory Discipline). Then return to one-sentence steps.
 
 **Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure, do not retry the failed tool, and do not write memory first.
 
-**Lockout check:** If the last 2 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction.
+**Lockout check:** If the last 2 steps had no press, stop reasoning entirely. Send one `press_buttons` with the cheapest untested walkable direction. If that also fails to produce a press, send `press_buttons(buttons=["A"], reasoning="Advancing any pending text.")`, which is safe in nearly every state.
 
 **Pattern warnings are not a reason to stop.** A "possible loop" warning while Coords change is normal progress. A stall is a repeated Coords value across presses, or no press landing at all.
 
 **Multi-press:** On a row already verified as walkable (see Verified Mechanics), send up to 4 identical directions in one `buttons` array. Check Coords after. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or near NPCs.
 
-## Current Route: Find Healing, Then a North or South Exit
+## Current Route: Find Healing, Then Continue to Pewter City
 
 **Priority order:**
 1. **Healing first.** Charmander is at 3 HP. A wild encounter could end the run. Do not enter `~` until HP is restored.
-2. **Pokémon Center.** The nearest known city with a Center is the best target. Viridian City is the likely candidate (**unverified**), reached by walking back the way you came. Confirm with a Location change.
-3. **Only then** resume searching for the Route 22 north or south exit.
+2. **Pokémon Center.** Viridian City is the current town. Its Pokémon Center location is **unverified**. The earlier note of (23,25) came from a stale map read. Read the warp list once in this town to confirm the Center's door coordinates, then walk there. Confirm the heal with a Location change and a party HP check.
+3. **Then** head north toward Pewter City. The route north out of Viridian is **unverified** and must be tested. Record each exit result as `verified:` or `disproven:` with coordinates.
 
-**Search rules for Route 22:**
-- Rows 14 and 15 between x=2 and x=37 are scanned. Walking them again finds nothing new. Do not re-walk a scanned row to search it.
-- Target for exploration: a north exit at x=10 to 33 in rows 12–13, or a south exit in rows 16–17. Look for `.` gaps in the `#` boundary, a warp `D`, or a new Location.
+**Exploration rules:**
 - Read the ASCII map and warp list **once per new area**. Pick the nearest candidate exit and walk to it.
-- Record every exit result as `verified:` or `disproven:` with its coordinates.
-
-**Hypothesis (unverified):** a route north from Route 22 leads toward Viridian City, and Pewter City lies beyond Viridian City to the north. Test this before relying on it.
+- A new exit is confirmed only when Location changes or a warp appears in the state text.
+- Do not re-walk a row or column already recorded as scanned or disproven. Pick a new target.
 
 ## Survival First
 
@@ -71,13 +68,12 @@ press_buttons(buttons=["RIGHT"], reasoning="Heading east along row seven.")
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, or the last 20 Coords stay within the same 8-tile span, you are looping. Stop walking that span and pick a new target from Current Route.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
-- **Flexibility rule:** when a direction fails, change direction. Do not wait in place. Do not alternate two directions over the same two tiles (the 35,7 / 35,8 pattern) more than 4 times.
+- **Flexibility rule:** when a direction fails, change direction. Do not wait in place. Do not alternate two directions over the same two tiles more than 4 times.
 - `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
 
 ## Finding the Exit
 
-- A new exit is confirmed only when Location changes or a warp appears in the state text. Walking along an open row confirms nothing.
-- **Door test:** the door `D` near Route 22 (8,5) has not been entered. When a press brings you next to it, face it and press A once. Record the result as `verified:` or `disproven:`.
+- **Door test:** when a press brings you next to a door `D` you have not entered, face it and press A once. Record the result as `verified:` or `disproven:`.
 - **If the door does nothing:** keep the trip target. Do not return to it unless a new reason appears.
 - Do not reverse along the same row unless a Location change or a blocked tile forces it.
 - If you press the same direction 15+ times with no Location change and no new terrain, stop and test a different exit.
@@ -92,12 +88,8 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Disproven:** A on the Charmander ball from (5,3) facing right did not open the starter choice. From (6,4) facing UP, it did.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT reverses it. Ledges listed at (8,14), (13,14), and (17,14) were crossed without a jump. Treat them as **unverified ledges**.
-- **Route22 (37,14):** RIGHT blocked. UP failed repeatedly. DOWN to (37,15) is walkable. Do not return here without a new reason.
-- **Route22 row 15:** RIGHT moves one tile per press from (2,15) to (37,15). LEFT reverses it.
-- **Route22 row 12:** RIGHT moved the agent from (33,12) to (35,12) over several steps. (34,11) and the tile above (35,12) are not yet tested.
-- **Route22 column 35, rows 7–8:** UP moved from (35,8) to (35,7). Further UP and RIGHT results here are not yet recorded. Record them.
-- **Known loop pockets (do not revisit without a new reason):** (2–9, 14–15), (35–37, 14–15).
+- **Route 22 (historical, passed):** row 14 and row 15 were walkable from x=2 to about x=36–37. Ledges near (8,14), (13,14), and (17,14) were crossed without a jump. Known loop pockets (2–9, 14–15) and (35–37, 14–15) should not be revisited without a new reason.
+- **Viridian City west edge:** DOWN moved the agent from (0,14) to (0,16) over several presses. Row 16 eastward is blocked by walls per the last reasoning, which is **unverified**. Re-read the map before relying on it.
 
 ## Memory Discipline
 
@@ -106,14 +98,14 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - Keep one running entry: current objective, location, party HP, bag status, and known exits per map.
 - Read the LONG-TERM MEMORY OVERVIEW before writing. Update an existing entry when the topic exists.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.
-- Record failed directions as one line per tile only when a result is new, e.g. `(37,14): RIGHT blocked, UP failed x2, DOWN ok.`
+- Record failed directions as one line per tile only when a result is new, e.g. `(0,16): DOWN ok, RIGHT blocked x2.`
 
 ## Objectives
 
 - Keep one active story objective at a time. When it is blocked, add one sub-objective that tests one specific trigger. Do not wait in place.
 - Complete objectives with `complete_direct_objective` only when the state confirms them, on a step after a press, never in place of one.
 - **Active objective:** heal Charmander at a Pokémon Center or with a healing item. Then continue toward Pewter City.
-- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area.
+- **Completed:** starter (Charmander), rival battle, leaving Oak's Lab, reaching the Route 22 area, reaching Viridian City.
 
 ## Failure Handling
 

@@ -1,6 +1,6 @@
 """critical_hp_heal_before_progress
 
-critical_hp_heal_before_progress. Reinforced: the agent fell to 3/24 HP while stalled and only recovered priority after the stall ended. Trigger this at low HP before any other pattern.
+critical_hp_heal_before_progress was the right priority at 3/24 HP, but the agent failed to execute the route to the Pokemon Center. Use viridian_pokecenter_low_hp_route_plan with bounded_walk_path_position_verify_abort.
 
-effectiveness: high
+effectiveness: medium
 """
