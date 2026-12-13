@@ -1,6 +1,6 @@
 """direct_press_sweep_until_moved_verified
 
-direct_press_sweep_until_moved_verified: the agent alternated presses with long analysis, and the sweep was not run to completion.
+Direct press sweep until moved. Confirmed in this trajectory: direct press_buttons LEFT moved the player twice during a tool_calls stall, while the tool_calls path produced no progress for about 45 steps.
 
-effectiveness: low
+effectiveness: high
 """

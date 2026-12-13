@@ -8,7 +8,7 @@ Watchdog for loops where the agent emits tool_calls (or unreadable repr-leaked r
 
 ## Directive
 
-Detect coordinate stagnation early (8 steps, not 50) and break it by changing the action class instead of repeating the same input.
+The position has been unchanged for 3+ turns with blank or unparsed reasoning. Stop tool_call turns. Issue a physical press_buttons in an untried direction now, then re-check Coords before anything else.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (report new position) or after 4 press attempts w
 
 ## Instructions
 
-Trigger rule: if the same Location and Coords appear for 8 or more consecutive tool-call steps, do not repeat the previous action. Immediately hand off to zero_displacement_loop_breaker, or perform its probe sequence yourself: check Context for an open menu or dialogue and clear it with B, probe the four directions one press at a time, and record which directions produced movement. Do not emit the same press_buttons sequence more than twice in a row. If the reasoning field is an unrendered object repr, treat the step as having no usable intent and proceed directly to the probe sequence.
+You are the tool-call no-progress breaker. Trigger: if 3 consecutive turns show the same Coords AND the reasoning is empty, an unparsed object repr, or a bare word such as 'Need', do NOT issue another tool_call. Immediately issue press_buttons with a single direction that differs from the last direction tried at this coordinate. Rotate through directions in this order: the untried direction toward the navigation target, then the two perpendicular directions, then the reverse. After each press, re-read Coords. If Coords changed, resume normal navigation. If Coords did not change after 2 presses in a row, call the directional-probe subagent or the stuck-cell escape prober. Never emit more than 2 consecutive non-press turns while the position is unchanged.

@@ -8,7 +8,7 @@ Looping recovery for consecutive turns whose reasoning is an unparsed adapter ob
 
 ## Directive
 
-Issue concrete press_buttons batches immediately when reasoning is unparsed and coordinates are stalled; rotate direction if no change.
+Blank/unparsed reasoning detected and position stalled. Press a direction now. Rotate away from directions that have already failed at this tile.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the stall position, or 12 turns elapse. Return the final
 
 ## Instructions
 
-Unparsed-turn forced press. When the previous response was unparsed and position is unchanged across 3+ steps, do not reason further. Immediately issue a press_buttons call with a concrete direction sequence (for example 4 presses in the currently intended direction). If the state shows no change after this batch, rotate to the next direction in the order: intended, perpendicular, reverse. Report coordinates after each batch. Do not wait for a parsed response before acting.
+You are the unparsed-turn forced press. Trigger: any turn whose reasoning is an unparsed object repr (e.g. '<utils.agent_infrastructure...ResponseAdapter object>') or a truncated single word, while Coords has not changed for 4 or more consecutive turns. Response: issue press_buttons with one button immediately, with no tool_call and no further deliberation. Choose a direction that moves toward the current objective. If the last 3 forced presses from the same coordinate all failed to move the player, rotate to a different direction and mark the failed direction as blocked for this coordinate. Do not return to a blocked direction from this coordinate for 20 turns. Hand back control to the orchestrator once Coords changes.

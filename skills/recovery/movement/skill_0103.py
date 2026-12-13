@@ -1,6 +1,6 @@
 """verified_press_until_position_changes
 
-verified_press_until_position_changes. Repeats the same press into an NPC-blocked tile and loops. Should exclude the blocked direction after one failed attempt.
+Verified press until position changes. Direct press is the reliable escape path when tool_calls return no output.
 
-effectiveness: low
+effectiveness: high
 """

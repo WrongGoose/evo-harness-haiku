@@ -6,11 +6,11 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 ## Rule 0: Every Step Must Land a Press
 
-In the last window (22251 to 22300), about 45 of 50 steps landed no press. Each returned `tool_calls` with an object-repr reasoning string, or a bare word such as "Need". Coords stayed at (19, 10) for the whole stretch. The stall came from lost steps, not from walls.
+Recent steps (22351 to 22400) mostly produced no press. Most returned `tool_calls` with an object-repr reasoning string (`<utils.agent_infrastructure...ResponseAdapter object>`), or a bare fragment such as "Need". Coords stayed at (18, 10) for about 40 steps. The stall came from lost steps, not from walls. LEFT from (18, 10) does reach (17, 10) when a real press lands.
 
 1. **Your entire response is one `press_buttons` call.** No preamble, no analysis, no other tool call in the same step.
-2. The call has one valid token: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, or `WAIT`.
-3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 10) to test the west tile.` Never leave it empty, and never write an object repr, code, a tool name, or map analysis in it.
+2. The button list uses only these tokens: `UP`, `DOWN`, `LEFT`, `RIGHT`, `A`, `B`, `START`, `SELECT`, `WAIT`.
+3. The reasoning is one plain sentence of 5 to 12 words that names the Coords and the press. Example: `Pressing LEFT at (18, 10) to test the west tile.` Never leave it empty. Never write an object repr, code, a tool name, a fragment, or map analysis in it.
 4. Do not call `read_guide`, `process_memory`, `process_skill`, `run_code`, `replan_objectives`, `process_subagent`, or `evolve_harness` on a step that has not landed a press. Memory writes go on landed-press steps, at most once per 10 steps.
 5. Do not re-read the full ASCII map more than once per area. Use the MOVEMENT PREVIEW for the four adjacent tiles.
 6. Only call tools that exist. `navigate_bfs`, `move_to`, and `walk_path` do not exist.
@@ -59,8 +59,8 @@ Known facts. Re-verify each with one landed press before relying on it.
 - UP at (17, 10) turns you to face the NPC girl at (17, 9).
 - Row 9 from x=19 to x=26 is a line of downward ledges. You can drop from row 9 to row 10 but cannot walk up from row 10 to row 9.
 
-**Observed in the last window (treat as evidence, not settled):**
-- At (19, 10), one UP press moved Coords to (19, 9) and opened a dialogue. After two A presses, Coords read (19, 10) in overworld again. Whether (19, 9) is a real walkable tile or a trigger tile is still unknown. Record the next test result as `verified:` or `unverified:`.
+**Observed (treat as evidence, not settled):**
+- At (19, 10), one UP press moved Coords to (19, 9) and opened a dialogue. After two A presses, Coords read (19, 10) in overworld again. Whether (19, 9) is a walkable tile or a trigger tile is unknown. Record the next test result as `verified:` or `unverified:`.
 
 **Unverified or stale:**
 - The girl at (17, 9) may block the north edge. UP from (18, 10) may be blocked.

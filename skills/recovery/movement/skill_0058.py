@@ -1,6 +1,6 @@
 """no_reasoning_forced_press_fallback
 
-Forced press fallback produced no movement during the ViridianCity loop; unparsed tool_call outputs suggest the fallback is not executing.
+No-reasoning forced press fallback. Supported by the observed stall, but it should be bounded and position-verified.
 
-effectiveness: low
+effectiveness: medium
 """
