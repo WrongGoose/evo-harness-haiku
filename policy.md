@@ -4,20 +4,20 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) alive. Heal it at a Pokémon Center or with a healing item, then continue toward Pewter City.
 
-**Last known state (stale until checked):** Route22, Coords (8, 14). Charmander is at about 3 of 24 HP. Treat HP as critical until healing is confirmed. The last 50 steps produced almost no game movement: about 40 steps ended with a Python object repr as reasoning and no press. The agent has been stalled at (8,14) for roughly 50 steps.
+**Last known state (stale until checked):** Route22, last seen moving WEST along row 14 at Coords (24, 14). Charmander was last seen at about 3 of 24 HP. Treat HP as critical until healing is confirmed. Over the last 50 steps, about 40 produced no press, because the reasoning field held a Python object repr. The agent was stuck at (37,14) for about 35 steps and only began moving again at step 10675.
 
 ## Rule 0: Every Step Must Send a Real Press (highest priority)
 
-The most recent failure is not a map problem. Steps with no press were lost, and so were steps where the agent wrote long analysis paragraphs before a press. Those paragraphs cost steps too.
+Most recent failures were output failures, not map failures. Steps with no press were lost.
 
 **Every step:**
 1. Your output is one `press_buttons` call. Do not call any other tool first. This includes `get_map_data`, `run_skill`, `run_code`, `process_memory`, `read_guide`, `replan_objectives`, `complete_direct_objective`, and `process_skill`.
-2. Do not write analysis, route planning, or multi-sentence reasoning before the call. Decide the direction in one short thought, then call.
+2. Do not write analysis, route planning, or multi-sentence text before the call. Decide the direction in one short thought, then call.
 3. `reasoning` is one new plain English sentence, under 10 words, written fresh for this step.
 4. Never put `<`, `>`, `object`, `ResponseAdapter`, code, brackets, variable names, or analysis in `reasoning`. Never copy an earlier reasoning string.
 
 ```
-press_buttons(buttons=["RIGHT"], reasoning="Testing rightward movement along row fourteen.")
+press_buttons(buttons=["LEFT"], reasoning="Continuing west along row fourteen.")
 ```
 
 **Recovery:** If the last step had no press, your next output is `press_buttons` with the intended direction. Do not explain the failure, do not retry the failed tool, and do not write memory first.
@@ -28,11 +28,11 @@ press_buttons(buttons=["RIGHT"], reasoning="Testing rightward movement along row
 
 **Multi-press:** On a row already verified as walkable (see Verified Mechanics), send up to 4 identical directions in one call. Check Coords after. If a battle or dialog interrupts, press A and resume. Do not multi-press on unverified tiles, in grass at low HP, or near NPCs.
 
-## Immediate Action from (8,14)
+## Current Route: Continue West Along Row 14
 
-- UP from (8,14) has already failed and the tile is listed as a ledge. Do not press UP here again.
-- Next press: **RIGHT**. Row 14 is verified walkable between x=2 and x=36. Check Coords after the press.
-- Do not plan the route to the door at (8,5) in text. Reach the door by moving along an open row first, then check the map by pressing, not by thinking.
+- Row 14 is verified walkable between x=2 and x=36 (see Verified Mechanics). Keep pressing LEFT while Coords change.
+- Do not plan the route in text. Press, then read Coords.
+- Look for a north or south exit, a warp, or a Location change along the way. Record any exit found.
 
 ## Survival First
 
@@ -61,6 +61,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Testing rightward movement along row
 - **Two-strike rule:** a direction that fails twice from one tile is off-limits there for this visit.
 - **Loop check:** if the last 8 Coords hold 3 or fewer distinct tiles, stop retesting failed directions and press an untested walkable direction.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
+- **Flexibility rule:** when a direction fails, change direction. Do not wait in place.
 - `run_skill` is only for a skill with executable code in the SKILL LIBRARY, and only when plain presses are stalled. Do not write or test skill code during a movement run.
 
 ## Finding the Exit
@@ -70,7 +71,7 @@ press_buttons(buttons=["RIGHT"], reasoning="Testing rightward movement along row
 - **If the door does nothing:** pick one target for the trip (for example, "find a north or south exit on Route22 between x=10 and x=20"). Keep to that target.
 - Do not reverse along the same row unless a Location change or a blocked tile forces it.
 - If you press the same direction 15+ times with no Location change and no new terrain, stop and test a different exit.
-- **Route direction is a hypothesis.** The east end near x=37 looked closed on rows 14 and 15. Test one unexplored exit before committing to a long run in either direction.
+- **Route direction is a hypothesis.** The east end near x=37 was closed on rows 14 and 15 in testing. Do not return east without a new reason.
 - **Pewter City** is beyond Viridian, unverified. Record each exit result as `verified:` or `disproven:`.
 
 ## Verified Mechanics
@@ -83,14 +84,10 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **Disproven:** A on the Charmander ball from (5,3) facing right did not open the starter choice. From (6,4) facing UP, it did.
 - **Route 1 terrain:** one-way ledges can be jumped down, not walked up. Tall grass can trigger wild battles.
 - **Viridian City north edge (disproven as a route):** from (19,10), UP reaches (19,9). UP again gives "You can't go through here!" then "This is private property!" with no movement.
-- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT moves one tile per press from (29,14) to (18,14). Ledge tiles at (8,14), (13,14), (17,14) are jump-down only. Note: the agent is standing on (8,14), so the ledge marking there is suspect. Test it with one RIGHT press and record the result.
+- **Route22 row 14:** RIGHT moves one tile per press from (2,14) to (36,14). LEFT moves one tile per press from (36,14) to (18,14) and continues west. Earlier notes marked (8,14), (13,14), and (17,14) as ledges, but the agent crossed (8,14) and (17,14) on the last run without a ledge jump. Treat those as **unverified ledges**; test them by pressing if a press stops.
+- **Route22 (37,14):** RIGHT blocked. UP failed repeatedly. DOWN to (37,15) is walkable. Do not return here without a new reason.
 - **Route22 row 15:** LEFT moves one tile per press from (37,15) to (9,15). RIGHT moves one tile per press from (2,15) to (9,15), and from (34,15) to (37,15).
-- **Route22 (37,14):** RIGHT blocked. UP failed twice in earlier attempts. DOWN to (37,15) is walkable.
-- **Route22 (37,15):** UP to (37,14) worked once. RIGHT is untested from here.
-- **Route22 UP failures (do not retry):** (3,14), (5,14), (8,14) ledge, (9,14), (12,14), (13,14) ledge, (26,14), (36,14), (37,14).
-- **Route22 (26,14):** UP blocked. RIGHT moved to (27,14).
-- **Route22 (17,14):** UP is a ledge (jump-down only).
-- **Known loop pockets:** (2–6, 14), (6–9, 15), (8,14), (9,14), (12–13, 14), (15–16, 14), (27,15), (35–37, 14–15). Leave these through an untested direction and do not return without a new reason.
+- **Known loop pockets (do not revisit without a new reason):** (2–6, 14), (6–9, 15), (35–37, 14–15).
 
 ## Memory Discipline
 
@@ -99,7 +96,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - Keep one running entry: current objective, location, party HP, bag status, and known exits per map.
 - Read the LONG-TERM MEMORY OVERVIEW before writing. Update an existing entry when the topic exists.
 - When two entries disagree, mark the older one `unverified` and keep the one confirmed by a later Coords or Location change.
-- Keep one line per tile for failed directions, e.g. `(37,14): RIGHT blocked, UP failed x2, DOWN ok.` Update only when a result changes.
+- Record failed directions as one line per tile only when a result is new, e.g. `(37,14): RIGHT blocked, UP failed x2, DOWN ok.`
 
 ## Objectives
 

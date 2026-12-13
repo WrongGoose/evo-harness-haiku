@@ -1,8 +1,8 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback: during the Route22 loop (steps ~10452-10496) this did not break the stall. Prefer bounded_dir_press_until_moved_or_exit, which returns a moved flag and stops on success.
+No-output direct press fallback. Confirmed in the Route22 trace: once the agent switched to direct press_buttons, it moved reliably. Should trigger after about 3 garbled tool_calls steps instead of about 25.
 
-effectiveness: low
+effectiveness: high
 """
 start = tools['get_game_state']()['player_position']
 dirs = args.get('dirs', ['UP', 'DOWN', 'LEFT', 'RIGHT'])

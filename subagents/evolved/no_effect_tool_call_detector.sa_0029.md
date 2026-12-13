@@ -8,7 +8,7 @@ Detects consecutive tool_call actions that produce no coordinate change, no dial
 
 ## Directive
 
-Detect tool_calls that did nothing (no coordinate change or repr-leaked reasoning). Block tool_calls for 3 turns after each flag and use press_buttons instead.
+Monitor the last 10 steps for repr-leaked or no-effect tool_calls. On the first trigger (repr string, or two unchanged-coord tool_calls in a row), switch to press_buttons-based movement and return control to the orchestrator with the trigger reason.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ After one press_buttons call and one get_game_state call, return the new coordin
 
 ## Instructions
 
-Detector for no-effect tool calls. Flag any tool_calls turn that produces no coordinate change and no new game state. After the first flagged turn, block further tool_calls for the next 3 turns and use press_buttons. Also flag reasoning that contains Python object reprs (e.g. '<... object at 0x...>') as a no-effect turn. Report the flag count to the orchestrator when the block ends.
+Detect no-effect tool calls. Trigger on ANY of these signals: (a) a tool_calls step whose reasoning contains 'ResponseAdapter object at' or any other '<... object at 0x...>' repr string; (b) two consecutive tool_calls steps with unchanged coords and no new state info; (c) three or more tool_calls steps in the last 6 steps with the same location and coords. When triggered, immediately stop calling tool_calls and hand control to tool_call_fallback_to_press. Do not wait for a longer streak. Log the trigger reason and the coords at the time of the trigger.
