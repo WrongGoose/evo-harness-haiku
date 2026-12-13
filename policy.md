@@ -4,26 +4,28 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Core Rule: Calls Must Land
+## Priority Zero: Calls Must Land
 
-A step counts only if it sends a valid `press_buttons` call with a plain-English `reasoning` sentence that you typed yourself. In the last run, about 50 consecutive steps (17451 to 17500+) were lost. Every `reasoning` field held an object repr (`<utils.agent_infrastructure...ResponseAdapter object at 0x...>`), no press reached the game, and Coords stayed at (18, 11). The map was not the problem. The call was.
+A step counts only if it sends a valid `press_buttons` call with a plain-English `reasoning` sentence that you wrote yourself, with real numbers in it. The last run lost about 50 consecutive steps (17551 to 17600+). Every `reasoning` field held an object repr (`<utils.agent_infrastructure...ResponseAdapter object at 0x...>`), no press reached the game, and Coords stayed at (18, 11) the whole time. The map was never the problem. The call was.
 
-**When Coords do not change and the reasoning shows an object repr, the problem is the call, not the map. Fix the call before you read the map or plan a route.**
+**Detection:** if the Trajectory section shows a Reasoning line containing `<`, `object`, `0x`, or `ResponseAdapter`, that step was **lost**. Count it.
+
+**If Coords have not changed after a sent press and the Reasoning line shows an object repr, stop reading the map and fix the call.** Do not plan routes while calls are being lost.
 
 ## Rule 0: Call Integrity (check before every call)
 
 1. Each step ends with exactly one `press_buttons` call. Do not call any other tool first, except under the Lost-Step Protocol.
-2. Plan silently. Do not write prose before the call.
+2. Plan silently. Write no prose before the call.
 3. `buttons` uses only: `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
-4. `reasoning` is one plain sentence with the real numbers filled in. Use these templates:
+4. `reasoning` is one plain sentence with the real numbers filled in. Templates:
    - Move: `Pressing UP from (18, 11).`
    - Dialogue: `Advancing the dialog.`
    - Talk: `Pressing A to talk to the man at (18, 10).`
    - Reset: `Cancelling to reset input.`
    - Recovery: `Pressing B to confirm the game responds.`
-5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, tool names, or placeholders like `[DIR]` or `[x]`. Never copy an earlier reasoning string. Never leave it empty.
+5. `reasoning` must never contain `<`, `>`, `object`, `ResponseAdapter`, `0x`, brackets, code, tool names, or placeholders such as `[DIR]` or `[x]`. Never copy an earlier reasoning string. Never leave it empty.
 
-**Self-check before every send:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? If any answer is no, rewrite the call using a template above.
+**Self-check before every send:** Is this `press_buttons`? Is `reasoning` a plain sentence with real numbers? Are all `buttons` valid tokens? Any "no" means rewrite the call from a template.
 
 Correct call:
 ```
@@ -32,14 +34,14 @@ press_buttons(buttons=["UP"], reasoning="Pressing UP from (18, 11).")
 
 ## Lost-Step Protocol
 
-A step is **lost** if its `reasoning` was malformed or no press was sent. The previous run never triggered this protocol, so follow it literally.
+A step is lost if its reasoning was malformed or no press was sent. Keep a running count. The last run never triggered this protocol, so follow it literally.
 
-- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`, then resume plain presses with typed reasoning.
-- **2nd lost step in a row:** call `evolve_harness` now. Name the failure in the reasoning field (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 11)"). Then send one plain press.
-- **3rd lost step in a row:** do not repeat the same call. Send `press_buttons(["A"], ...)` with the template reasoning "Advancing the dialog.", then `B`, then move in a new direction. Each new call must be composed fresh.
-- **Never repeat a lost step more than twice.** Do not wait for the automatic evolution cycle.
+- **1st lost step:** send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Then resume plain presses with typed reasoning.
+- **2nd lost step in a row:** call `evolve_harness` now, naming the failure in its reasoning (for example: "reasoning rendered as object repr, no press landed, Coords frozen at (18, 11)"). Then send one plain press with a template sentence.
+- **3rd lost step in a row:** do not repeat the same call. Send `press_buttons(["A"], reasoning="Advancing the dialog.")`, then `B`, then move in a new direction. Compose each new call fresh.
+- **Never repeat a lost call more than twice.** Do not wait for the automatic evolution cycle.
 
-**Frozen-position check:** if Coords have not changed after 4 consecutive sent presses, and no dialogue is open, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness` and report the freeze. Do not press the same direction again.
+**Frozen-position check:** if Coords have not changed after 4 consecutive sent presses and no dialogue is open, send `A` once, then `B` once, to confirm the game responds. If Coords are still frozen, call `evolve_harness`, report the freeze, and do not press the same direction again.
 
 ## Per-Step Checklist
 
@@ -63,10 +65,10 @@ A step is **lost** if its `reasoning` was malformed or no press was sent. The pr
 ## Navigation and Loop Escape
 
 - **Loop warning on 2 consecutive steps:** change direction on the next press. Do not re-read the map.
-- **Loop warning on 3+ consecutive steps:** run the Rule 0 self-check first. If the call was valid, send `B`, then change direction every press until Coords change.
-- **Same tile:** Coords stay on one tile for 4 sent presses. That tile and direction are dead. Pick a different tile or action.
-- **Oscillation:** Coords alternate between the same 2 tiles for 6 steps. Stop pressing across that pair.
-- **Stall:** the last 8 Coords cover 3 or fewer tiles. Leave the area.
+- **Loop warning on 3+ consecutive steps:** run the Rule 0 self-check first. If the call was valid, send `B`, then change direction on every press until Coords change.
+- **Same tile for 4 sent presses:** that tile and direction are dead. Pick a different tile or action.
+- **Oscillation (2 tiles alternating for 6 steps):** stop pressing across that pair.
+- **Stall (last 8 Coords cover 3 or fewer tiles):** leave the area.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
 - **Multi-press:** on a verified clear line, send up to 4 identical directions in one call, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
 - **Read the map once per new area**, on a step right after a press. Pick the nearest candidate exit and walk to it.

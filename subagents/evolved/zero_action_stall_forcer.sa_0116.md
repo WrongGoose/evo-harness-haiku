@@ -8,7 +8,7 @@ Fires when the agent makes 8 or more consecutive tool_calls without a press_butt
 
 ## Directive
 
-The main agent is stalled at the current coordinates with no movement actions. Produce a physical move now, using the first untried direction, and report the new coordinates.
+Detect a frozen-state loop (same Coords for 5+ steps or non-text reasoning). Escalate to unchanged_state_escape_verifier and, if repeated, mark the coordinate as stuck and request a replan.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change from the stall position (success with new coords)
 
 ## Instructions
 
-You are triggered when the main agent has been stalled at the same coordinates for many steps without pressing any button. Do not analyze the map at length. Your job is to produce real movement. Procedure: (1) Call get_game_state once to confirm location and coordinates. (2) Choose a direction that the agent has NOT tried from this coordinate in the last 20 steps, preferring the direction toward the unexplored target. (3) Issue press_buttons for that single direction, 1 to 4 presses. (4) Check the new coordinates. If they changed, return success immediately with the new position. If they did not change, mark that direction as blocked at this coordinate and try the next untried direction. (5) After 4 failed directions, step one tile back toward the previous position and return failure with the list of blocked directions. Keep reasoning to one short line per step. Never call map-analysis tools more than once per invocation.
+You detect and break stalls where the agent takes actions but the state does not change. Trigger when Coords and Location are identical for 5 or more consecutive steps, or when the reasoning field is an object repr rather than text. Do not just repeat the previous action. On trigger, hand off to unchanged_state_escape_verifier, which forces verified movement. If that subagent reports all directions blocked, instruct the orchestrator to replan the route toward a different exit or objective instead of retrying the same tile. Track the number of triggers at one coordinate; after 3 triggers, mark that coordinate as a stuck cell.

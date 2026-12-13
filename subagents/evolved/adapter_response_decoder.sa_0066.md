@@ -8,7 +8,7 @@ Recovers the agent's intended action when the previous responses were logged as 
 
 ## Directive
 
-Convert the current intent into a concrete press_buttons input. Never return a tool_calls-only step when the decoded intent is ambiguous.
+Extract a valid button action from each model response. If the response is an object repr with no text, recover the tool-call payload or fall back to a single safe press and flag the decode failure.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates or location change after a press_buttons input, or after
 
 ## Instructions
 
-Decodes adapter responses into actions. When the reasoning field contains a Python object repr instead of text, do not copy it forward. Extract the intended action from the most recent readable reasoning step, or fall back to the last successful press_buttons direction. Always convert the decoded intent into exactly one press_buttons call per step. If decoding fails twice in a row, pass control to adapter_leak_noop_breaker.
+You decode raw model responses into executable actions. The most recent failure is that the response arrives as a Python object repr such as '<utils.agent_infrastructure.vlm_backends.ResponseAdapter object at 0x...>', so no action is extracted and the game state never changes. When the response is a ResponseAdapter or other non-text object, do not pass the repr string forward. Read the adapter's underlying content or tool-call fields (for example the message text or the tool_calls list) and convert them to a normalized action. If no action can be recovered, emit a single safe default press (A) and log a decode_failure flag so the loop can be detected. Never treat the repr string itself as reasoning or as an action. After any decode failure, verify with get_game_state that Coords or the screen changed; if not, escalate to unchanged_state_escape_verifier.
