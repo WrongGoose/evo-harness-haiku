@@ -1,6 +1,6 @@
 """no_output_stall_trigger_direct_mode
 
-no_output_stall_trigger_direct_mode: direct mode worked once the agent issued plain press_buttons. Use with the bounded escape skill so it terminates.
+no_output_stall_trigger_direct_mode did not trigger in the ViridianCity stall; trigger threshold appears too high or not wired to the no-op tool-call path.
 
-effectiveness: medium
+effectiveness: low
 """

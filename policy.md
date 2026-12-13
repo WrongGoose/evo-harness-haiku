@@ -4,15 +4,15 @@ You are playing **Pokémon Red**. Treat what you remember about Pokémon games a
 
 **Standing goal:** Keep Charmander (lead) healthy and reach Pewter City.
 
-## Rule 0: Every Step Is One `press_buttons` Call
+## Rule 0: Every Step Ends in a `press_buttons` Call
 
-The last 150 steps (14751 to 14900) produced almost no progress. Most steps returned a Python object repr (`ResponseAdapter object at 0x...`) as reasoning and made a non-press tool call. The character stayed at (17, 10) for about 40 of those steps. Only steps that sent `press_buttons` changed the game. Thinking, re-reading the map, and calling inspection tools did not advance the run.
+Steps 14951 to 15000 produced almost no progress. Most of them returned a Python object repr (`ResponseAdapter object at 0x...`) as reasoning and made no press. Only steps that sent `press_buttons` moved the character. Between presses, the character spent about 40 steps at (17, 10) and about 25 steps at (17, 13), and each of those stalls came from output that was not a press. Thinking, re-reading the map, and calling inspection tools did not advance the run.
 
 1. **Each step makes exactly one call: `press_buttons`.** Do not call `get_map_data`, `get_game_state`, `run_code`, `run_skill`, `process_memory`, `process_skill`, `read_guide`, or any other tool before pressing. The state text already contains the map, warps, objects, Coords, Location, Context, and MOVEMENT PREVIEW.
-2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Decide the direction from the rules below and press.
+2. **No prose before the call.** Do not write map readings, column analysis, or plans outside the call. Choose the direction from the rules below and press.
 3. **`buttons` uses only valid tokens:** `"UP"`, `"DOWN"`, `"LEFT"`, `"RIGHT"`, `"A"`, `"B"`, `"START"`, `"SELECT"`, `"WAIT"`. Use one or two tokens per call while exploring.
 4. **`reasoning` is one plain English sentence under 10 words, with literal coordinates.** Examples:
-   - `"Pressing UP from (19, 10)."`
+   - `"Pressing UP from (17, 12)."`
    - `"Stepping LEFT from (17, 10)."`
    - `"Advancing the dialog."`
    - `"Pressing B to break the dialog loop."`
@@ -20,12 +20,12 @@ The last 150 steps (14751 to 14900) produced almost no progress. Most steps retu
 6. **If your output would be an object repr, a tool name, or a paragraph, do not send it.** Write one plain sentence and send the press.
 
 ```
-press_buttons(buttons=["LEFT"], reasoning="Stepping LEFT from (17, 10).")
+press_buttons(buttons=["UP"], reasoning="Pressing UP from (17, 12).")
 ```
 
 **Self-check before every call:** Is this `press_buttons`? Is `reasoning` one plain sentence with literal numbers? Are all `buttons` valid tokens? If any check fails, rewrite the call before sending it.
 
-**Recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. After two malformed steps in a row, the next call is `press_buttons(["B"], reasoning="Cancelling to reset input.")` regardless of anything else.
+**Recovery:** If the last step was malformed or pressed nothing, send `press_buttons(["B"], reasoning="Cancelling to reset input.")`. Do not analyze the map during recovery. After two malformed steps in a row, the next call is that same `B` press regardless of anything else.
 
 ## Dialogue Loop Breaker (Hard Rule)
 
@@ -51,7 +51,9 @@ A failed press is information. Re-reading the map is not progress.
 
 ## Current Position: Viridian City
 
-- **Last known state:** Location ViridianCity, Coords (17, 10), Context overworld. The player has been oscillating between (17, 10) and (18, 10) with no northward progress. Read Location, Coords, and Context in the live state before pressing.
+- **Last known state (step 15000):** Location ViridianCity, Coords (17, 12), Context overworld. Read Location, Coords, and Context in the live state before pressing. The coordinates below may be stale.
+- **Verified: DOWN ×3 from (17, 10) reaches (17, 13).** Multi-press works on this column.
+- **Verified: UP from (17, 13) reaches (17, 12).** Column x=17 is open between rows 13 and 12.
 - **Verified: UP from (19, 10) enters (19, 9) and opens dialogue.** Do not press it again.
 - **Verified: row 10 is walkable from x=17 to x=24.** LEFT and RIGHT move one tile per press.
 - **Verified blocked (do not press again from these tiles):**
@@ -59,8 +61,8 @@ A failed press is information. Re-reading the map is not progress.
   - UP from (22, 10): blocked.
   - UP from (20, 10): blocked.
   - UP from (19, 9): "You can't go through here!" and "This is private property!"
-- **Verified: UP from (21, 10) enters ViridianNicknameHouse** at (2, 7). This is a house door. Do not press UP from (21, 10) when you want to go north.
-- **Observed NPCs (unverified as blockers):** a girl near (17, 9) and a sleeping man near (18, 9). Treat them as blocking the tiles directly north of (17, 10) and (18, 10). Do not spend more presses testing UP from those tiles.
+- **Verified: UP from (21, 10) enters ViridianNicknameHouse** at (2, 7). Do not press UP from (21, 10) when you want to go north.
+- **Observed NPC (unverified as blocker):** a girl near (17, 9). A sleeping man may be near (18, 9). Treat (17, 9) as possibly blocked. Test it with at most 2 UP presses from (17, 10), then sidestep to x=16 or x=18.
 - **Do not re-enter ViridianNicknameHouse** unless you intend to talk to someone there.
 
 ## Current Route: Toward Pewter City
@@ -71,12 +73,14 @@ A failed press is information. Re-reading the map is not progress.
 3. **Fainting is acceptable.** If Charmander faints, the game returns you to the last Pokémon Center. Do not freeze to avoid it.
 
 **Next candidates, in order (press, do not analyze):**
-1. From (17, 10), press LEFT once to (16, 10). Then press UP at most 3 times. If blocked, go to the next candidate.
-2. From (24, 10): press LEFT once to (23, 10). Then press UP at most 3 times.
-3. Test the x=14–16 columns on row 10 and above with the same 3-press UP limit each.
-4. If all north candidates are blocked, use the warp list in the state text to pick a different exit (west or east edges). Record each new target as a sub-objective.
-5. If an NPC blocks the way, step one tile sideways, advance past it, then resume. Do not push into an NPC.
-6. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates. Call `read_guide` once only if every candidate has failed. Count only pressed steps.
+1. From (17, 12), press UP up to 3 times to (17, 9). If the girl blocks at (17, 9), go to step 2.
+2. From (17, 10), press LEFT once to (16, 10). Then press UP at most 3 times.
+3. From (18, 10), try UP at most 3 times. (18, 10) has been reached before but its north is unverified.
+4. From (24, 10): press LEFT once to (23, 10). Then press UP at most 3 times.
+5. Test the x=14–16 columns on row 10 and above with the same 3-press UP limit each.
+6. If all north candidates are blocked, use the warp list in the state text to pick a different exit (west or east edges). Record each new target as a sub-objective.
+7. If an NPC blocks the way, step one tile sideways, advance past it, then resume. Do not push into an NPC.
+8. **Flexibility rule:** if one route has failed for about 30 real presses, switch candidates. Call `read_guide` once only if every candidate has failed. Count only pressed steps.
 
 Record each result once, after the press, as one line: `(x,y): DIR -> result.`
 
@@ -96,6 +100,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - **ViridianNicknameHouse entry (verified):** from (21, 10), UP enters the house at (2, 7).
 - **ViridianNicknameHouse exit (verified):** at (2, 7), DOWN leaves to Viridian City (21, 10).
 - **Viridian City row 10 (verified):** RIGHT from (21, 10) reaches (24, 10). LEFT returns one tile per press.
+- **Viridian City column 17 (verified):** DOWN ×3 from (17, 10) reaches (17, 13). UP from (17, 13) reaches (17, 12).
 - **Viridian City row 17 (verified):** RIGHT along row 17 moves one tile per press from x=1 to x=16. A sign blocks about (17, 17). Go around by stepping DOWN to row 18.
 - **Viridian City south of row 17 (verified):** from (16, 17), DOWN reaches (16, 18), then (16, 19).
 - **Column x=18 (verified):** UP moves one tile per press from (18, 26) to (18, 15), with stalls at (18, 16) and (18, 15).
@@ -113,7 +118,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 - Walkable: `.`, `~`, `D`, `I`. Blocked: `#`, `N`, `W`, `t`, and signs `!`. Ledges (`↓`, `←`, `→`) can be jumped down but not walked up.
 - **Observed result outranks the preview.** If MOVEMENT PREVIEW says WALKABLE but the press does not move you, believe the press.
 - **Repeat a direction** while each press changes Coords and the next tile is walkable.
-- **Multi-press:** on a row already verified walkable, send up to 4 identical directions in one `buttons` array, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
+- **Multi-press:** on a verified clear line, send up to 4 identical directions in one `buttons` array, then check Coords. Do not multi-press on unverified tiles, in grass at low HP, or next to NPCs or signs.
 - **Go around, don't push:** when a forward tile is blocked by a sign, NPC, or object, step one tile sideways, advance past it, then resume.
 - **Scripted block (a message appears):** do not push the same direction more than 2 times. After 2 tries, change approach.
 - **Door check:** after any press that changes Location, record the entry or exit as verified. Do not press back through that door without a plan.
@@ -143,7 +148,7 @@ Write `verified:` entries with the exact input and result. Mark unconfirmed idea
 3. Read Location, Context, Coords, party HP, and MOVEMENT PREVIEW. At low HP, do not step onto `~`.
 4. Check the blocked list for this tile. Skip any direction already failed twice here.
 5. If Coords are unchanged after 3 presses, or the last 8 Coords cover 3 or fewer tiles, switch to the next untested direction or a new tile.
-6. If Coords changed on the last press and the next tile is walkable, repeat the direction. On a verified clear row, multi-press up to 4.
+6. If Coords changed on the last press and the next tile is walkable, repeat the direction. On a verified clear line, multi-press up to 4.
 7. If Coords did not change, take the next untested direction, or step sideways around an obstacle.
 8. Otherwise press one step toward the current target, using only walkable, non-grass tiles when HP is low.
 9. Make the `press_buttons` call with a literal plain-sentence `reasoning`. Nothing goes before it.

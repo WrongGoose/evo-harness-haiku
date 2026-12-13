@@ -1,6 +1,6 @@
 """unparsed_response_tool_loop_detector
 
-unparsed_response_tool_loop_detector: detected the unparsed ResponseAdapter pattern but did not force a press. Should be paired with a forced direction press.
+Failed to break the ViridianCity no-output loop (steps 14951-15000). Superseded by unparsed_stall_direct_north_walk_verified.
 
 effectiveness: low
 """

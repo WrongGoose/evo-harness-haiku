@@ -8,7 +8,7 @@ Looping subagent that forces physical movement when the orchestrator has made se
 
 ## Directive
 
-Clear stuck dialogue with A presses, and clear blocked overworld moves by rotating through untried directions.
+Unstick the agent after 5 steps without position change by pressing toward the goal, sidestepping if blocked.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change (success, report new coords) or after 4 failed pr
 
 ## Instructions
 
-Unstick the agent when repeated inputs produce no movement. Extend coverage to the dialogue context: if context is 'dialogue' and coords are unchanged for 3 or more steps, press A (not directional keys). If context is 'overworld' and a directional press leaves coords unchanged, do not repeat the same direction. Switch to a different direction or press A to clear any hidden prompt. Limit this subagent to 10 presses before returning control.
+Trigger on any position unchanged for 5 or more consecutive steps regardless of the reason logged. Issue press_buttons in the direction of the stated goal. If the goal direction is blocked (no coordinate change after 2 presses), sidestep one tile perpendicular to the goal and retry. Report the position history to the orchestrator when finished.

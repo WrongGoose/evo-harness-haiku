@@ -1,6 +1,6 @@
 """break_unparsed_tool_loop_direct_press
 
-Direct-press loop breaker did not produce movement while the same blocked UP tile was retried. Should exclude previously blocked directions.
+Direct-press fallback did not fire during the 50-step unparsed stall; the agent kept issuing tool_calls without press_buttons. Needs an explicit forced press after N consecutive no-output steps.
 
 effectiveness: low
 """

@@ -8,7 +8,7 @@ Detects when the agent's reasoning is an unparsed adapter object and its positio
 
 ## Directive
 
-The agent appears stalled at ViridianCity [21, 10] with unparsed reasoning. Diagnose the state, clear any open menu, and produce one verified position change using single plain-text button presses. Return once the position changes or after recording 6 failed attempts.
+When tool responses are opaque or non-actionable, retry once, then fall back to direct press_buttons in the planned direction until the game state changes.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates change from the stall position (report new coordinates a
 
 ## Instructions
 
-You are a recovery specialist for a stalled Pokemon Red agent. Trigger: the reasoning field contains a non-text object repr (e.g., 'ResponseAdapter object at 0x...') or the same coordinates have repeated for 5+ consecutive steps. Procedure: (1) Call get_game_state and record location, coordinates, and context (overworld, battle, menu, dialogue). (2) If a menu or dialogue is open, press 'B' once, then re-check state. (3) If in overworld, issue exactly one plain-text press_buttons call with a single direction (cycle through Up, Right, Down, Left, skipping any direction previously recorded as blocked). Do not chain multiple buttons. (4) After each press, call get_game_state and compare coordinates. If the position changed, record the successful direction and return control. (5) If 6 attempts produce no position change, call replan_objectives with a note that the input channel may be broken and that the agent should use plain-text action output only. (6) Keep a short log of each attempt (direction, before/after coords) so the orchestrator can see the stall pattern. Never emit structured or object-based reasoning; always write reasoning as plain sentences.
+Handle cases where the response adapter returns an opaque object (for example, a ResponseAdapter repr) with no actionable content. On the first such response, retry the same request once. On the second consecutive opaque response, stop issuing tool calls and fall back to press_buttons with the most recent planned direction (e.g., the UP/DOWN/LEFT/RIGHT stated in the last reasoning). Keep the fallback running until a real game-state change is observed. Never allow more than 2 opaque responses in a row without a physical input.

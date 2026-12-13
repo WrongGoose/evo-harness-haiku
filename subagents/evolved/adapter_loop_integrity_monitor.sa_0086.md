@@ -8,7 +8,7 @@ Detects when the agent's responses are unparsed adapter objects or when coordina
 
 ## Directive
 
-Watch for tool_call loops with no state change and for unparsed reasoning. Interrupt at 3 consecutive no-change tool_calls and route to a stall breaker.
+Detect and break any tool-call streak of 3+ steps with unchanged coordinates by forcing a direct press_buttons move toward the current goal, then confirm the coordinate change before resuming normal planning.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Position has changed on at least 3 consecutive verified moves, or HP has been re
 
 ## Instructions
 
-Monitor the agent loop for integrity failures. Flag these conditions: (a) reasoning field contains an unparsed object (e.g., ResponseAdapter) rather than text, which means intent is not being recorded; (b) 3 or more consecutive tool_calls with unchanged coordinates and context; (c) a 'possible loop' pattern lasting over 10 steps. When any of these fire, stop the current loop and hand off to dialogue_stall_breaker if context is dialogue or overworld, or to forced_press_unsticker otherwise. Do not allow tool_calls to repeat more than 3 times without a state change.
+Monitor for no-op tool-call streaks. If 3 or more consecutive steps return tool_calls with an unchanged Location and Coords and no press_buttons issued, treat the loop as a hard failure. Do not issue another tool_call. Immediately issue a press_buttons command that moves in a direction not yet tried from the current cell (prefer the direction toward the stated goal; if none is known, cycle UP, RIGHT, LEFT, DOWN). Repeat one press per step until coords change. Log the streak length and the chosen direction. Do not return control to the orchestrator until coords have changed at least once after the forced press.
