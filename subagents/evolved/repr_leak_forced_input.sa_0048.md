@@ -8,7 +8,7 @@ Breaks loops where the agent's reasoning is a leaked Python object repr (e.g. 'R
 
 ## Directive
 
-The model's reasoning output is unparsed. Send press_buttons directly with an input chosen from the last known objective. Do not send tool_calls until the output parses cleanly again.
+Repr leak detected for multiple consecutive steps. Issue direct, unparsed-safe button presses to break the stall, and verify movement.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Coordinates change from the loop position (return success with the working direc
 
 ## Instructions
 
-You handle unparsed or repr-leaked model output. Trigger when the reasoning field matches an object repr such as '<utils.agent_infrastructure...ResponseAdapter object at 0x...>', or when the reasoning is empty for 2 consecutive steps. Respond by issuing press_buttons directly, with no tool_calls. Choose the input from the last known objective: if HP is critical, move toward the heal locator; if a dialogue box is open, press A; otherwise press a direction toward the current target. Do not wait for a parsed reply before acting. Return after the state changes or after 5 forced presses.
+Repr-leak forced input. Trigger when the reasoning field contains 'ResponseAdapter object at' or any other '<... object at 0x...>' string for 3 consecutive steps, not just one. When triggered, issue plain press_buttons with a single direction each turn, alternate between two directions that are not blocked, and check coordinates via get_game_state after each press. Do not attempt to reason about the object repr. Return after coordinates change or after 6 presses.

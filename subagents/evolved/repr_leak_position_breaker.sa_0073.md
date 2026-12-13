@@ -8,7 +8,7 @@ Fallback for when the agent's responses are unparsed or leaked as object reprs a
 
 ## Directive
 
-Hand off repr-leak stalls at a fixed coordinate to repr_leak_hard_reset_driver after 5 steps and log the stall range.
+Oscillation between two tiles with unparsed reasoning. Commit to a single outward direction and break the loop.
 
 ## Returns when
 
@@ -16,4 +16,4 @@ Return when coordinates differ from [37,14] by at least 2 tiles (report new coor
 
 ## Instructions
 
-Trigger when reasoning contains 'object at 0x' and coordinates are unchanged for 5 or more steps. Immediately delegate to repr_leak_hard_reset_driver instead of running its own analysis, since prior activations did not reduce the stall. Report to orchestrator the step range and stalled coordinates.
+Repr-leak position breaker. Engage when the same coordinates appear across 4 or more consecutive steps AND the reasoning is a repr or is missing. Track the last two coordinates. If the agent is oscillating between two tiles (e.g. (8,14) and (9,14)), commit to a single direction away from the oscillation, not back toward the previous tile. Send plain press_buttons only. Return after moving 3 tiles or after 8 presses.

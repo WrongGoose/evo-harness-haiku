@@ -1,6 +1,6 @@
 """no_output_direct_press_fallback
 
-no_output_direct_press_fallback did not break the 50-step no-output loop at Route22 [23,15]/[22,15]. Prefer the new bounded position-verified sweep (no_output_bounded_direction_sweep_position_verified).
+no_output_direct_press_fallback did not resolve the Route22 no-output loop (steps 9851-9900). Prefer skill bounded_position_verified_unstick, which stops on movement and caps attempts.
 
 effectiveness: low
 """
